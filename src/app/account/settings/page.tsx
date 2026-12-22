@@ -258,7 +258,7 @@ const ctaPrimary: React.CSSProperties = {
   gap: 6,
   padding: '10px 16px',
   borderRadius: 10,
-  background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+  background: 'var(--brand-violet-action)',
   color: 'white',
   fontSize: 13,
   fontWeight: 700,

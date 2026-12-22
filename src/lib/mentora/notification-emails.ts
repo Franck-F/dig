@@ -19,6 +19,9 @@ export const EMAIL_ENABLED = [
   'SESSION_CANCELLED',
   'SESSION_COMPLETED',
   'MENTOR_APPROVED',
+  'MENTORSHIP_RESUMED',
+  'MENTORSHIP_COMPLETED',
+  'MENTORSHIP_TERMINATED',
 ] as const satisfies readonly NotificationType[];
 
 export type EmailNotificationType = (typeof EMAIL_ENABLED)[number];
@@ -32,6 +35,9 @@ const TEMPLATE_KEYS: Record<EmailNotificationType, string> = {
   SESSION_CANCELLED: 'sessionCancelled',
   SESSION_COMPLETED: 'sessionCompleted',
   MENTOR_APPROVED: 'mentorApproved',
+  MENTORSHIP_RESUMED: 'mentorshipResumed',
+  MENTORSHIP_COMPLETED: 'mentorshipCompleted',
+  MENTORSHIP_TERMINATED: 'mentorshipTerminated',
 };
 
 /** The other person the notification is about (sender, other party). */
@@ -66,6 +72,9 @@ export type EmailPayloads = {
     scheduledAt: string;
   };
   MENTOR_APPROVED: { mentorProfileId: string };
+  MENTORSHIP_RESUMED: { mentorshipId: string; counterpartUserId: string };
+  MENTORSHIP_COMPLETED: { mentorshipId: string; counterpartUserId: string };
+  MENTORSHIP_TERMINATED: { mentorshipId: string; counterpartUserId: string };
 };
 
 export type EmailLocale = 'fr' | 'en';
@@ -109,6 +118,10 @@ function targetPath(type: EmailNotificationType, payload: Record<string, unknown
       return `/mentora/dashboard/sessions/${payload.sessionId}`;
     case 'MENTOR_APPROVED':
       return '/mentora/dashboard';
+    case 'MENTORSHIP_RESUMED':
+    case 'MENTORSHIP_COMPLETED':
+    case 'MENTORSHIP_TERMINATED':
+      return `/mentora/dashboard/mentorships/${payload.mentorshipId}`;
   }
 }
 

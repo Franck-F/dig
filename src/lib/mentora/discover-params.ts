@@ -52,7 +52,7 @@ export function parseDiscoverParams(sp: Record<string, string | undefined>): Par
   const category = oneOf(CATEGORIES, sp.category);
   if (category) out.category = category;
 
-  const rating = Math.round(Number(sp.minRating));
+  const rating = Number(sp.minRating);
   if (Number.isFinite(rating) && rating >= 1 && rating <= 5) out.minRating = rating;
 
   const page = Math.trunc(Number(sp.page));

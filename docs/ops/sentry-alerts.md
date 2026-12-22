@@ -29,6 +29,13 @@ prochaine_revue: 2027-05-07
 
 ## Alertes à créer
 
+Les moniteurs Cron Sentry sont instrumentés automatiquement par le SDK
+Next.js à partir des entrées `crons` de `vercel.json`. Après le prochain
+déploiement, vérifier dans **Monitors → Cron** que les deux tâches
+(`sessions-reminder` et `community-digest`) ont des check-ins récents et
+que les échecs déclenchent une notification. Une requête manuelle aux
+routes ne doit pas compter comme un check-in Cron.
+
 > Sentry → Project → Alerts → **Create Alert**. Le squelette JSON ci-dessous
 > peut être collé dans **Alerts → Migrate from rules → Import** quand
 > l'éditeur visuel est trop lent à cliquer.

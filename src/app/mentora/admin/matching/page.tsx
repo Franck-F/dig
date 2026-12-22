@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { MentorshipRequestStatus } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
+import ResponsiveFilter from '@/components/ResponsiveFilter';
 
 import RematchButton from './RematchButton';
 
@@ -240,44 +241,16 @@ export default async function AdminMatchingPage({
       </div>
 
       {/* ── Status filters ──────────────────────────────────────────── */}
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '0 4px' }}>
-        {filters.map((f) => {
-          const active = filter === f.key;
-          const label = STATUS_LABELS[f.key].label;
-          return (
-            <Link
-              key={f.key}
-              href={`/mentora/admin/matching?status=${f.key}`}
-              style={{
-                padding: '5px 12px',
-                borderRadius: 999,
-                border: 'none',
-                background: active ? 'rgba(115,1,255,0.10)' : 'transparent',
-                color: active ? '#7301FF' : '#545b7a',
-                fontSize: 11,
-                fontWeight: 600,
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              {label}
-              <span
-                style={{
-                  fontSize: 10,
-                  padding: '1px 6px',
-                  borderRadius: 999,
-                  background: active ? 'rgba(115,1,255,0.18)' : 'rgba(115,1,255,0.08)',
-                  color: '#7301FF',
-                }}
-              >
-                {countByStatus.get(f.key) ?? 0}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
+      <ResponsiveFilter
+        label="Filtrer les demandes"
+        value={filter}
+        options={filters.map((item) => ({
+          value: item.key,
+          label: item.label,
+          count: countByStatus.get(item.key) ?? 0,
+          href: `/mentora/admin/matching?status=${item.key}`,
+        }))}
+      />
 
       {/* ── Propositions list ───────────────────────────────────────── */}
       <div className="dz-card" style={{ padding: 22 }}>

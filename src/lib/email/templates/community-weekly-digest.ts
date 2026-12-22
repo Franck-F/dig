@@ -127,7 +127,7 @@ export function communityWeeklyDigestEmail({
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;">
             <tr>
               <td align="center">
-                <a href="${escapeAttr(siteUrl)}/community" style="display:inline-block;padding:12px 24px;border-radius:12px;background:linear-gradient(135deg,#7301FF,#A34BF5);color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;">
+                <a href="${escapeAttr(siteUrl)}/community" style="display:inline-block;padding:12px 24px;border-radius:12px;background:#6243A8;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;">
                   Voir le fil de la communauté
                 </a>
               </td>

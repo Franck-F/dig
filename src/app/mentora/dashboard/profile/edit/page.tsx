@@ -94,6 +94,7 @@ export default async function ProfileEditPage() {
           photoUrl: profile.photoUrl,
           linkedinUrl: profile.linkedinUrl,
           languages: profile.languages,
+          supportedFormats: profile.supportedFormats,
           isAcceptingMentees: profile.isAcceptingMentees,
           maxConcurrentMentees: profile.maxConcurrentMentees,
           responseTime: profile.responseTime,

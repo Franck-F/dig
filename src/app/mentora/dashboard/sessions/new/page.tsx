@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { getAvailableSlots } from '@/lib/mentora/scheduling';
+import { getViewerFormat } from '@/lib/mentora/viewer-format';
 import SlotPicker from './SlotPicker';
 
 /**
@@ -35,7 +36,7 @@ export default async function NewSessionPage({
   // profiles so the empty-state copy can speak to "no active mentees"
   // (mentor) vs "no mentor yet" (mentee). Without this we'd default to
   // a generic "rien à afficher" which the user flagged as confusing.
-  const [mentorships, viewer] = await Promise.all([
+  const [mentorships, viewer, format] = await Promise.all([
     prisma.mentorship.findMany({
       where: {
         status: 'ACTIVE',
@@ -57,6 +58,7 @@ export default async function NewSessionPage({
         menteeProfile: { select: { id: true } },
       },
     }),
+    getViewerFormat(userId),
   ]);
 
   const viewerIsMentor = Boolean(viewer?.mentorProfile);
@@ -165,7 +167,7 @@ export default async function NewSessionPage({
               marginTop: 6,
               padding: '10px 18px',
               borderRadius: 10,
-              background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+              background: "var(--brand-violet-action)",
               color: 'white',
               fontSize: 13,
               fontWeight: 700,
@@ -188,6 +190,7 @@ export default async function NewSessionPage({
       </div>
 
       <div
+        className="dz-new-session-grid"
         style={{
           display: 'grid',
           gridTemplateColumns: 'minmax(0, 280px) minmax(0, 1fr)',
@@ -237,10 +240,16 @@ export default async function NewSessionPage({
               durationMinutes={durationMinutes}
               slots={slots}
               iAmMentor={iAmMentor}
+              viewerFormat={format}
             />
           )}
         </section>
       </div>
+      <style>{`
+        @media (max-width: 760px) {
+          .dz-new-session-grid { grid-template-columns: minmax(0, 1fr) !important; }
+        }
+      `}</style>
     </div>
   );
 }

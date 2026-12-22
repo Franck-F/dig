@@ -206,7 +206,7 @@ export default function AccessChooserForm({ needsBirthYear = false }: { needsBir
             borderRadius: 12,
             border: 'none',
             background: canSubmit
-              ? 'linear-gradient(135deg, #7301FF, #F46FB1)'
+              ? "var(--brand-violet-action)"
               : 'rgba(255,255,255,0.10)',
             color: 'white',
             fontSize: 15,

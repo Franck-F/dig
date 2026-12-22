@@ -1,16 +1,18 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { actAs, createMentor, createSkill, createUser, prisma, resetData } from '@/test-setup/db';
+import { actAs, createMentee, createMentor, createMentorship, createSkill, createUser, prisma, resetData } from '@/test-setup/db';
 import {
   adminApproveMentor,
   adminRejectMentor,
+  addMentorSkill,
   submitMentorApplication,
 } from '@/lib/actions/mentora/profile';
-import { suspendMentor } from '@/lib/actions/mentora/moderation';
+import { reactivateMentor, suspendMentor } from '@/lib/actions/mentora/moderation';
 import { nudgePendingMentorshipRequests } from '@/lib/actions/mentora/requests';
 import { getCurrentRoleProfile } from '@/lib/mentora/getCurrentRoleProfile';
 import { mentorApplicationState } from '@/lib/mentora/mentor-application';
+import { discoverMentors } from '@/lib/actions/mentora/discovery';
 
 beforeEach(resetData);
 
@@ -111,11 +113,84 @@ test('M6 : un non-admin est refusé, même avec un cookie 2FA', async () => {
 });
 
 test('B10 : la réactivation ne contourne pas la validation d’une candidature', async () => {
-  const { reactivateMentor } = await import('@/lib/actions/mentora/moderation');
   const candidate = await createUser();
   const { profile } = await createMentor({ userId: candidate.id, status: 'PENDING_REVIEW' });
   const admin = await createUser({ role: 'ADMIN' });
   actAs(admin.id, { fresh2fa: true });
   assert.deepEqual(await reactivateMentor({ id: profile.id }), { status: 'error', error: 'not_suspended' });
   assert.equal((await prisma.mentorProfile.findUniqueOrThrow({ where: { id: profile.id } })).status, 'PENDING_REVIEW');
+});
+
+test('la suspension et la réactivation notifient le mentor et expirent ses demandes', async () => {
+  const mentor = await createMentor();
+  const mentee = await createMentee();
+  const skill = await createSkill();
+  const request = await prisma.mentorshipRequest.create({
+    data: {
+      fromMenteeId: mentee.profile.id,
+      toMentorId: mentor.profile.id,
+      message: 'J’aimerais recevoir un accompagnement.',
+      expiresAt: new Date(Date.now() + 14 * 24 * 60 * 60_000),
+      topics: { create: [{ skillId: skill.id }] },
+    },
+  });
+  const admin = await createUser({ role: 'ADMIN' });
+  actAs(admin.id, { fresh2fa: true });
+  assert.deepEqual(await suspendMentor({ id: mentor.profile.id }), { status: 'success' });
+  assert.equal((await prisma.mentorshipRequest.findUniqueOrThrow({ where: { id: request.id } })).status, 'EXPIRED');
+  assert.equal(await prisma.notification.count({ where: { userId: mentor.user.id, type: 'MENTOR_SUSPENDED' } }), 1);
+  assert.deepEqual(await reactivateMentor({ id: mentor.profile.id }), { status: 'success' });
+  assert.equal(await prisma.notification.count({ where: { userId: mentor.user.id, type: 'MENTOR_REINSTATED' } }), 1);
+});
+
+test('la note minimale filtre avant pagination et renvoie le bon total', async () => {
+  const high = await createMentor();
+  const low = await createMentor();
+  await createMentor(); // no public reviews: excluded by minRating
+  const mentee = await createMentee();
+  const highPair = await createMentorship(high.profile.id, mentee.profile.id);
+  const lowMentee = await createMentee();
+  const lowPair = await createMentorship(low.profile.id, lowMentee.profile.id);
+  await prisma.review.create({
+    data: { mentorshipId: highPair.id, authorUserId: mentee.user.id, rating: 5, isPublic: true },
+  });
+  await prisma.review.create({
+    data: { mentorshipId: lowPair.id, authorUserId: lowMentee.user.id, rating: 3, isPublic: true },
+  });
+
+  const result = await discoverMentors({ minRating: 4, page: 1, pageSize: 1 });
+  assert.equal(result.status, 'success');
+  if (result.status !== 'success') return;
+  assert.equal(result.data?.total, 1);
+  assert.equal(result.data?.items.length, 1);
+  assert.equal(result.data?.items[0]?.mentorProfileId, high.profile.id);
+});
+
+test('le format de séance filtre les profils avant pagination', async () => {
+  const remote = await createMentor();
+  const inPerson = await createMentor();
+  await prisma.mentorProfile.update({
+    where: { id: inPerson.profile.id },
+    data: { supportedFormats: ['IN_PERSON'] },
+  });
+
+  const result = await discoverMentors({ format: 'IN_PERSON', page: 1, pageSize: 1 });
+  assert.equal(result.status, 'success');
+  if (result.status !== 'success') return;
+  assert.equal(result.data?.total, 1);
+  assert.equal(result.data?.items[0]?.mentorProfileId, inPerson.profile.id);
+  assert.notEqual(result.data?.items[0]?.mentorProfileId, remote.profile.id);
+});
+
+test('les compétences mises en avant restent limitées à trois même lors d’ajouts simultanés', async () => {
+  const mentor = await createMentor();
+  const skills = await Promise.all(Array.from({ length: 4 }, () => createSkill()));
+  actAs(mentor.user.id);
+
+  const results = await Promise.all(
+    skills.map((skill) => addMentorSkill({ skillId: skill.id, isFeatured: true })),
+  );
+
+  assert.ok(results.every((result) => result.status === 'success'));
+  assert.equal(await prisma.mentorSkill.count({ where: { mentorProfileId: mentor.profile.id, isFeatured: true } }), 3);
 });

@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { prisma } from '@/lib/prisma';
+import { getAppUrl } from '@/lib/app-url';
 import { enqueueEmails } from '@/lib/email/queue';
 import { buildUnsubscribeUrl } from '@/lib/email/unsubscribe-token';
 import {
@@ -92,10 +93,7 @@ export async function buildAndQueueWeeklyDigest(now: Date = new Date()): Promise
     where: { joinedAt: { gte: since7d }, status: { in: ['ACTIVE', 'MUTED'] } },
   });
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    process.env.NEXTAUTH_URL ??
-    'https://digizelle.fr';
+  const siteUrl = getAppUrl();
   const weekLabel = isoWeekLabel(now);
   const campaignTag = `community.weekly_digest.${isoWeekTag(now)}`;
 

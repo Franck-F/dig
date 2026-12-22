@@ -203,10 +203,7 @@ export default async function ManifestoPage() {
                     fontWeight: 800,
                     letterSpacing: '-0.04em',
                     lineHeight: 0.9,
-                    background: `linear-gradient(135deg, ${c}, ${c}99)`,
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
+                    color: 'var(--brand-violet-action)',
                   }}
                 >
                   {numLabel}

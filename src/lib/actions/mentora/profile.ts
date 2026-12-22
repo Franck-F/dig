@@ -3,23 +3,45 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { MenteeLevel, PreferredFormat, ResponseTime, SkillLevel, DiscoveredVia } from '@prisma/client';
-import { prisma } from '@/lib/prisma';
 import {
   type ActionResult,
   errorResult,
   handleError,
-  MentoratError,
   requireAdmin,
   requireMentorOwner,
   requireUser,
   successResult,
 } from './_helpers';
-import { notify } from '@/lib/mentora/notifications';
 import { httpUrlSchema } from '@/lib/mentora/safe-url';
-import { ROLES_PROMOTED_ON_MENTOR_APPROVAL } from '@/lib/mentora/roles';
-import { isMentorApplicationComplete, isValidSlot } from '@/lib/mentora/mentor-application';
-import { logAdmin } from '@/lib/audit/log';
+import {
+  MentorServiceError,
+  approveMentor,
+  rejectMentor,
+  submitMentorForReview as submitForReview,
+} from '@/lib/mentora/services/mentors';
+import { isValidSlot } from '@/lib/mentora/mentor-application';
+import {
+  createMentorProfile as createProfile,
+  findMentorProfile,
+  ProfileServiceError,
+  removeMentorSkill as removeSkill,
+  removeMenteeGoalSkill as removeGoalSkill,
+  submitMentorApplication as submitApplication,
+  updateMentorProfile as updateProfile,
+  upsertMentorSkill,
+  upsertMenteeGoalSkill,
+  upsertMenteeProfile,
+} from '@/lib/mentora/services/profiles';
 import { validateImageDataUri, imageReasonToErrorCode, IMAGE_CAPS } from '@/lib/images/validate';
+
+function handleProfileError(err: unknown): ActionResult<never> {
+  if (err instanceof ProfileServiceError) {
+    if (err.code === 'profileExists') return errorResult('duplicateRequest');
+    if (err.code === 'profileIncomplete') return errorResult('profileIncomplete');
+    return errorResult('notFound');
+  }
+  return handleError(err);
+}
 
 // ─────────────── Mentor profile ───────────────────────────────────────────
 
@@ -56,6 +78,7 @@ const createMentorProfileSchema = z.object({
   photoUrl: photoUrlSchema.optional().nullable(),
   linkedinUrl: httpUrlSchema.optional().nullable(),
   languages: z.array(z.string().min(2).max(5)).min(1),
+  supportedFormats: z.array(z.nativeEnum(PreferredFormat)).min(1).optional(),
   maxConcurrentMentees: z.number().int().min(1).max(20).optional(),
   responseTime: z.nativeEnum(ResponseTime).optional(),
 });
@@ -68,7 +91,7 @@ export async function createMentorProfile(
     const parsed = createMentorProfileSchema.safeParse(input);
     if (!parsed.success) return errorResult('invalidInput');
 
-    const existing = await prisma.mentorProfile.findUnique({ where: { userId: ctx.userId } });
+    const existing = await findMentorProfile(ctx.userId);
     if (existing) return errorResult('duplicateRequest');
 
     if (parsed.data.photoUrl?.startsWith('data:')) {
@@ -76,9 +99,7 @@ export async function createMentorProfile(
       if (!r.ok) return errorResult(imageReasonToErrorCode(r.reason));
     }
 
-    const created = await prisma.mentorProfile.create({
-      data: {
-        userId: ctx.userId,
+    const created = await createProfile(ctx.userId, {
         headline: parsed.data.headline,
         bio: parsed.data.bio,
         yearsExperience: parsed.data.yearsExperience,
@@ -88,16 +109,15 @@ export async function createMentorProfile(
         photoUrl: parsed.data.photoUrl ?? null,
         linkedinUrl: parsed.data.linkedinUrl ?? null,
         languages: parsed.data.languages,
+        supportedFormats: parsed.data.supportedFormats ?? ['REMOTE'],
         maxConcurrentMentees: parsed.data.maxConcurrentMentees ?? 5,
         responseTime: parsed.data.responseTime ?? 'WITHIN_WEEK',
         status: 'DRAFT',
-      },
-      select: { id: true },
     });
     revalidatePath('/mentora/dashboard');
     return successResult(created);
   } catch (err) {
-    return handleError(err);
+    return handleProfileError(err);
   }
 }
 
@@ -118,13 +138,9 @@ export async function updateMentorProfile(
       if (!r.ok) return errorResult(imageReasonToErrorCode(r.reason));
     }
 
-    const updated = await prisma.mentorProfile.update({
-      where: { id: mentorProfile.id },
-      data: {
+    const updated = await updateProfile(mentorProfile.id, {
         ...parsed.data,
         // strip undefined keys that are also nullable
-      },
-      select: { id: true, status: true, userId: true },
     });
     if (updated.status === 'ACTIVE') {
       revalidatePath(`/mentora/${updated.userId}`);
@@ -132,42 +148,21 @@ export async function updateMentorProfile(
     revalidatePath('/mentora/dashboard');
     return successResult({ id: updated.id });
   } catch (err) {
-    return handleError(err);
+    return handleProfileError(err);
   }
 }
 
 export async function submitMentorForReview(): Promise<ActionResult<{ id: string }>> {
   try {
     const { mentorProfile } = await requireMentorOwner();
-    if (mentorProfile.status !== 'DRAFT') return errorResult('invalidStatus');
-
-    // Completion guard: a headline, at least one bio character, >=3 skills,
-    // >=1 availability rule. The previous 120-char bio minimum was dropped
-    // — mentors are free to write a one-liner if that's their style.
-    const [skillCount, ruleCount] = await Promise.all([
-      prisma.mentorSkill.count({ where: { mentorProfileId: mentorProfile.id } }),
-      prisma.availabilityRule.count({ where: { mentorProfileId: mentorProfile.id } }),
-    ]);
-    if (
-      !isMentorApplicationComplete({
-        headline: mentorProfile.headline,
-        bio: mentorProfile.bio,
-        skillCount,
-        slotCount: ruleCount,
-      })
-    ) {
-      return errorResult('profileIncomplete');
-    }
-
-    const updated = await prisma.mentorProfile.update({
-      where: { id: mentorProfile.id },
-      data: { status: 'PENDING_REVIEW' },
-      select: { id: true },
-    });
+    const updated = await submitForReview(mentorProfile.userId);
     revalidatePath('/mentora/dashboard');
     return successResult(updated);
   } catch (err) {
-    return handleError(err);
+    if (err instanceof MentorServiceError) {
+      return errorResult(err.code === 'notFound' ? 'notFound' : err.code === 'profileIncomplete' ? 'profileIncomplete' : 'invalidStatus');
+    }
+    return handleProfileError(err);
   }
 }
 
@@ -179,6 +174,7 @@ const submitMentorApplicationSchema = z.object({
   yearsExperience: z.number().int().min(0).max(60),
   timezone: z.string().min(1),
   languages: z.array(z.string().min(2).max(5)).min(1),
+  supportedFormats: z.array(z.nativeEnum(PreferredFormat)).min(1).optional(),
   photoUrl: photoUrlSchema.optional().nullable(),
   linkedinUrl: httpUrlSchema.optional().nullable(),
   maxConcurrentMentees: z.number().int().min(1).max(20).optional(),
@@ -218,91 +214,26 @@ export async function submitMentorApplication(
     const parsed = submitMentorApplicationSchema.safeParse(input);
     if (!parsed.success) return errorResult('invalidInput');
 
-    const existing = await prisma.mentorProfile.findUnique({
-      where: { userId: ctx.userId },
-      select: { id: true },
-    });
-    if (existing) return errorResult('duplicateRequest');
-
-    if (parsed.data.photoUrl?.startsWith('data:')) {
-      const r = validateImageDataUri(parsed.data.photoUrl, IMAGE_CAPS.mentorPhoto);
-      if (!r.ok) return errorResult(imageReasonToErrorCode(r.reason));
-    }
-
-    // Resolve skill slugs → ids BEFORE the transaction (read-only, safe).
-    // Slugs not in DB are silently dropped — the wizard pre-fills curated
-    // chips that map to existing Skill rows, but custom-typed skills are
-    // already surfaced in the bio (see wizard), not as MentorSkill rows.
-    const skillIds: string[] =
-      parsed.data.skillSlugs.length > 0
-        ? (
-            await prisma.skill.findMany({
-              where: { slug: { in: parsed.data.skillSlugs } },
-              select: { id: true },
-            })
-          ).map((s) => s.id)
-        : [];
-
-    // A complete application goes straight to the admin review queue, in
-    // the same transaction as its creation (M15); otherwise it stays a
-    // DRAFT the candidate finishes from the profile page.
-    const readyForReview = isMentorApplicationComplete({
+    const created = await submitApplication({
+      userId: ctx.userId,
       headline: parsed.data.headline,
       bio: parsed.data.bio,
-      skillCount: skillIds.length,
-      slotCount: parsed.data.slots.length,
+      yearsExperience: parsed.data.yearsExperience,
+      timezone: parsed.data.timezone,
+      languages: parsed.data.languages,
+      supportedFormats: parsed.data.supportedFormats ?? ['REMOTE'],
+      photoUrl: parsed.data.photoUrl ?? null,
+      linkedinUrl: parsed.data.linkedinUrl ?? null,
+      maxConcurrentMentees: parsed.data.maxConcurrentMentees ?? 5,
+      responseTime: parsed.data.responseTime ?? ResponseTime.WITHIN_WEEK,
+      skillSlugs: parsed.data.skillSlugs,
+      skillLevel: parsed.data.skillLevel,
+      slots: parsed.data.slots,
     });
-
-    const created = await prisma.$transaction(async (tx) => {
-      const profile = await tx.mentorProfile.create({
-        data: {
-          userId: ctx.userId,
-          headline: parsed.data.headline,
-          bio: parsed.data.bio,
-          yearsExperience: parsed.data.yearsExperience,
-          hourlyRate: null,
-          timezone: parsed.data.timezone,
-          location: null,
-          photoUrl: parsed.data.photoUrl ?? null,
-          linkedinUrl: parsed.data.linkedinUrl ?? null,
-          languages: parsed.data.languages,
-          maxConcurrentMentees: parsed.data.maxConcurrentMentees ?? 5,
-          responseTime: parsed.data.responseTime ?? ResponseTime.WITHIN_WEEK,
-          status: readyForReview ? 'PENDING_REVIEW' : 'DRAFT',
-        },
-        select: { id: true },
-      });
-
-      if (skillIds.length > 0) {
-        await tx.mentorSkill.createMany({
-          data: skillIds.map((skillId) => ({
-            mentorProfileId: profile.id,
-            skillId,
-            level: parsed.data.skillLevel,
-          })),
-          skipDuplicates: true,
-        });
-      }
-
-      if (parsed.data.slots.length > 0) {
-        await tx.availabilityRule.createMany({
-          data: parsed.data.slots.map((s) => ({
-            mentorProfileId: profile.id,
-            dayOfWeek: s.dayOfWeek,
-            startMinute: s.startMinute,
-            endMinute: s.endMinute,
-            timezone: parsed.data.timezone,
-          })),
-        });
-      }
-
-      return profile;
-    });
-
     revalidatePath('/mentora/dashboard');
     return successResult(created);
   } catch (err) {
-    return handleError(err);
+    return handleProfileError(err);
   }
 }
 
@@ -323,42 +254,17 @@ export async function addMentorSkill(
     const parsed = addMentorSkillSchema.safeParse(input);
     if (!parsed.success) return errorResult('invalidInput');
 
-    // If isFeatured: cap to 3 (auto-unfeature oldest)
-    if (parsed.data.isFeatured) {
-      const featured = await prisma.mentorSkill.findMany({
-        where: { mentorProfileId: mentorProfile.id, isFeatured: true },
-        orderBy: { id: 'asc' },
-      });
-      if (featured.length >= 3) {
-        await prisma.mentorSkill.update({
-          where: { id: featured[0].id },
-          data: { isFeatured: false },
-        });
-      }
-    }
-
-    const row = await prisma.mentorSkill.upsert({
-      where: {
-        mentorProfileId_skillId: { mentorProfileId: mentorProfile.id, skillId: parsed.data.skillId },
-      },
-      create: {
-        mentorProfileId: mentorProfile.id,
-        skillId: parsed.data.skillId,
-        level: parsed.data.level ?? 'INTERMEDIATE',
-        yearsOfPractice: parsed.data.yearsOfPractice ?? 0,
-        isFeatured: parsed.data.isFeatured ?? false,
-      },
-      update: {
-        level: parsed.data.level,
-        yearsOfPractice: parsed.data.yearsOfPractice,
-        isFeatured: parsed.data.isFeatured,
-      },
-      select: { id: true },
+    const row = await upsertMentorSkill({
+      mentorProfileId: mentorProfile.id,
+      skillId: parsed.data.skillId,
+      level: parsed.data.level ?? 'INTERMEDIATE',
+      yearsOfPractice: parsed.data.yearsOfPractice ?? 0,
+      isFeatured: parsed.data.isFeatured ?? false,
     });
     revalidatePath('/mentora/dashboard/profile/edit');
     return successResult(row);
   } catch (err) {
-    return handleError(err);
+    return handleProfileError(err);
   }
 }
 
@@ -372,19 +278,11 @@ export async function removeMentorSkill(
     const parsed = removeMentorSkillSchema.safeParse(input);
     if (!parsed.success) return errorResult('invalidInput');
 
-    await prisma.mentorSkill
-      .delete({
-        where: {
-          mentorProfileId_skillId: { mentorProfileId: mentorProfile.id, skillId: parsed.data.skillId },
-        },
-      })
-      .catch(() => {
-        throw new MentoratError('notFound');
-      });
+    await removeSkill(mentorProfile.id, parsed.data.skillId);
     revalidatePath('/mentora/dashboard/profile/edit');
     return successResult();
   } catch (err) {
-    return handleError(err);
+    return handleProfileError(err);
   }
 }
 
@@ -433,17 +331,12 @@ export async function updateMenteeProfile(
       ...(parsed.data.photoUrl !== undefined ? { photoUrl: parsed.data.photoUrl } : {}),
     };
 
-    const row = await prisma.menteeProfile.upsert({
-      where: { userId: ctx.userId },
-      create: { userId: ctx.userId, ...data },
-      update: data,
-      select: { id: true },
-    });
+    const row = await upsertMenteeProfile(ctx.userId, data);
     revalidatePath('/mentora/dashboard');
     revalidatePath('/mentora/dashboard/profile/edit');
     return successResult(row);
   } catch (err) {
-    return handleError(err);
+    return handleProfileError(err);
   }
 }
 
@@ -460,28 +353,15 @@ export async function addMenteeGoalSkill(
     const parsed = addMenteeGoalSkillSchema.safeParse(input);
     if (!parsed.success) return errorResult('invalidInput');
 
-    const profile = await prisma.menteeProfile.findUnique({
-      where: { userId: ctx.userId },
-      select: { id: true },
-    });
-    if (!profile) return errorResult('profileIncomplete');
-
-    const row = await prisma.menteeGoalSkill.upsert({
-      where: {
-        menteeProfileId_skillId: { menteeProfileId: profile.id, skillId: parsed.data.skillId },
-      },
-      create: {
-        menteeProfileId: profile.id,
-        skillId: parsed.data.skillId,
-        priority: parsed.data.priority ?? 1,
-      },
-      update: { priority: parsed.data.priority },
-      select: { id: true },
+    const row = await upsertMenteeGoalSkill({
+      userId: ctx.userId,
+      skillId: parsed.data.skillId,
+      priority: parsed.data.priority,
     });
     revalidatePath('/mentora/dashboard/profile/edit');
     return successResult(row);
   } catch (err) {
-    return handleError(err);
+    return handleProfileError(err);
   }
 }
 
@@ -495,25 +375,11 @@ export async function removeMenteeGoalSkill(
     const parsed = removeMenteeGoalSkillSchema.safeParse(input);
     if (!parsed.success) return errorResult('invalidInput');
 
-    const profile = await prisma.menteeProfile.findUnique({
-      where: { userId: ctx.userId },
-      select: { id: true },
-    });
-    if (!profile) return errorResult('profileIncomplete');
-
-    await prisma.menteeGoalSkill
-      .delete({
-        where: {
-          menteeProfileId_skillId: { menteeProfileId: profile.id, skillId: parsed.data.skillId },
-        },
-      })
-      .catch(() => {
-        throw new MentoratError('notFound');
-      });
+    await removeGoalSkill(ctx.userId, parsed.data.skillId);
     revalidatePath('/mentora/dashboard/profile/edit');
     return successResult();
   } catch (err) {
-    return handleError(err);
+    return handleProfileError(err);
   }
 }
 
@@ -521,38 +387,12 @@ export async function removeMenteeGoalSkill(
 export async function adminApproveMentor(input: { mentorProfileId: string }): Promise<ActionResult> {
   try {
     const ctx = await requireAdmin();
-    const profile = await prisma.mentorProfile.findUnique({
-      where: { id: input.mentorProfileId },
-      select: { id: true, userId: true, publishedAt: true, status: true },
-    });
-    if (!profile) return errorResult('notFound');
-    if (profile.status !== 'PENDING_REVIEW') return errorResult('invalidStatus');
-
-    await prisma.$transaction([
-      prisma.mentorProfile.update({
-        where: { id: profile.id },
-        data: {
-          status: 'ACTIVE',
-          publishedAt: profile.publishedAt ?? new Date(),
-        },
-      }),
-      // Only the default STUDENT role is upgraded; ADMIN / PARTNER keep theirs (B5).
-      prisma.user.updateMany({
-        where: { id: profile.userId, role: { in: [...ROLES_PROMOTED_ON_MENTOR_APPROVAL] } },
-        data: { role: 'MENTOR' },
-      }),
-    ]);
-    await notify(profile.userId, 'MENTOR_APPROVED', { mentorProfileId: profile.id });
-    await logAdmin(ctx.userId, {
-      action: 'mentor.approve',
-      targetType: 'MentorProfile',
-      targetId: profile.id,
-      payload: { mentorUserId: profile.userId },
-    });
+    await approveMentor({ actorUserId: ctx.userId, mentorProfileId: input.mentorProfileId });
     revalidatePath('/mentora/discover');
     return successResult();
   } catch (err) {
-    return handleError(err);
+    if (err instanceof MentorServiceError) return errorResult(err.code === 'notFound' ? 'notFound' : 'invalidStatus');
+    return handleProfileError(err);
   }
 }
 
@@ -560,29 +400,10 @@ export async function adminRejectMentor(input: { mentorProfileId: string; review
   try {
     const ctx = await requireAdmin();
     if (!input.reviewNote || input.reviewNote.length < 5) return errorResult('invalidInput');
-    const profile = await prisma.mentorProfile.findUnique({
-      where: { id: input.mentorProfileId },
-      select: { id: true, userId: true, status: true },
-    });
-    if (!profile) return errorResult('notFound');
-    if (profile.status !== 'PENDING_REVIEW') return errorResult('invalidStatus');
-
-    await prisma.mentorProfile.update({
-      where: { id: profile.id },
-      data: { status: 'DRAFT', reviewNote: input.reviewNote },
-    });
-    await notify(profile.userId, 'MENTOR_REJECTED', { reviewNote: input.reviewNote });
-    await logAdmin(ctx.userId, {
-      action: 'mentor.reject',
-      targetType: 'MentorProfile',
-      targetId: profile.id,
-      payload: {
-        mentorUserId: profile.userId,
-        reviewNote: input.reviewNote.slice(0, 500),
-      },
-    });
+    await rejectMentor({ actorUserId: ctx.userId, mentorProfileId: input.mentorProfileId, reviewNote: input.reviewNote });
     return successResult();
   } catch (err) {
-    return handleError(err);
+    if (err instanceof MentorServiceError) return errorResult(err.code === 'notFound' ? 'notFound' : 'invalidStatus');
+    return handleProfileError(err);
   }
 }

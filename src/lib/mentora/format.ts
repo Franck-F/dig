@@ -43,6 +43,17 @@ export function fmtDateTime(d: DateInput, opts: FormatOptions = {}): string {
   }).format(toDate(d));
 }
 
+export function fmtDateTimeWithWeekday(d: DateInput, opts: FormatOptions = {}): string {
+  if (!d) return '—';
+  return formatter(opts, {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(toDate(d));
+}
+
 export function fmtDate(d: DateInput, opts: FormatOptions = {}): string {
   if (!d) return '—';
   return formatter(opts, { day: '2-digit', month: 'short', year: 'numeric' }).format(toDate(d));

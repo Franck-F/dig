@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
+import { fmtDate, type FormatOptions } from '@/lib/mentora/format';
+import { getViewerFormat } from '@/lib/mentora/viewer-format';
 import MessagePane from './MessagePane';
 
 export const dynamic = 'force-dynamic';
@@ -16,17 +18,17 @@ function initialsFor(name: string): string {
   return parts.map((p) => p[0]?.toUpperCase() ?? '').join('') || cleaned.slice(0, 2).toUpperCase();
 }
 
-function relativeTime(d: Date): string {
+function relativeTime(d: Date, t: ReturnType<typeof getTranslations> extends Promise<infer T> ? T : never, format: FormatOptions): string {
   const now = Date.now();
   const diffMin = Math.round((now - d.getTime()) / 60000);
-  if (diffMin < 1) return "à l'instant";
-  if (diffMin < 60) return `${diffMin} min`;
+  if (diffMin < 1) return t('justNow');
+  if (diffMin < 60) return t('minutesAgo', { n: diffMin });
   const diffH = Math.round(diffMin / 60);
-  if (diffH < 24) return `${diffH} h`;
+  if (diffH < 24) return t('hoursAgo', { n: diffH });
   const diffD = Math.round(diffH / 24);
-  if (diffD === 1) return 'Hier';
-  if (diffD < 7) return `${diffD} j`;
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+  if (diffD === 1) return t('yesterday');
+  if (diffD < 7) return t('daysAgo', { n: diffD });
+  return fmtDate(d, format);
 }
 
 /**
@@ -57,7 +59,10 @@ export default async function MessagesInboxPage({
   if (!session?.user?.id) redirect('/login?next=/mentora/dashboard/messages');
 
   const userId = session.user.id;
-  const t = await getTranslations('mentora.messages');
+  const [t, format] = await Promise.all([
+    getTranslations('mentora.messages'),
+    getViewerFormat(userId),
+  ]);
   const sp = await searchParams;
   const requestedThreadId = sp.c ?? null;
 
@@ -304,7 +309,7 @@ export default async function MessagesInboxPage({
                           {otherName}
                         </span>
                         <span style={{ fontSize: 11, color: '#8b91ad', flexShrink: 0 }}>
-                          {last ? relativeTime(last.sentAt) : ''}
+                          {last ? relativeTime(last.sentAt, t, format) : ''}
                         </span>
                       </div>
                       <div

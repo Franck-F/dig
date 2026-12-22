@@ -1,13 +1,11 @@
 import 'server-only';
 
 import { prisma } from '@/lib/prisma';
-import { sendEmail } from '@/lib/email/resend';
+import { getAppUrl } from '@/lib/app-url';
+import { enqueueEmails } from '@/lib/email/queue';
 import { buildRequestReminder } from '@/lib/email/templates/request-reminder';
 
-const APP_URL =
-  process.env.AUTH_URL ||
-  process.env.NEXT_PUBLIC_APP_URL ||
-  'https://digizelle.fr';
+const APP_URL = getAppUrl();
 
 const HOUR_MS = 3600 * 1000;
 
@@ -99,14 +97,12 @@ export async function sendRequestExpiryReminders(): Promise<RequestReminderRunRe
     });
 
     try {
-      const res = await sendEmail({
+      sent += await enqueueEmails(`mentora:request-expiry:${r.id}`, [{
         to: mentor.email,
         subject: built.subject,
         html: built.html,
         text: built.text,
-      });
-      if (res.ok) sent += 1;
-      else failed += 1;
+      }]);
     } catch (err) {
       console.error('[request-expiry-reminder] sendEmail threw', err);
       failed += 1;

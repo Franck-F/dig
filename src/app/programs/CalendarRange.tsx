@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import ResponsiveFilter from '@/components/ResponsiveFilter';
 
 export type CalendarRange = 'month' | 'quarter';
 
@@ -16,6 +17,7 @@ type Props = {
  */
 export default function CalendarRangeToggle({ onChange }: Props) {
   const t = useTranslations('programs.calendar');
+  const tCommon = useTranslations('common');
   const [value, setValue] = useState<CalendarRange>('month');
 
   const select = (v: CalendarRange) => {
@@ -24,23 +26,14 @@ export default function CalendarRangeToggle({ onChange }: Props) {
   };
 
   return (
-    <div className="dz-seg">
-      <button
-        type="button"
-        className={value === 'month' ? '--on' : ''}
-        onClick={() => select('month')}
-        aria-pressed={value === 'month' ? 'true' : 'false'}
-      >
-        {t('month')}
-      </button>
-      <button
-        type="button"
-        className={value === 'quarter' ? '--on' : ''}
-        onClick={() => select('quarter')}
-        aria-pressed={value === 'quarter' ? 'true' : 'false'}
-      >
-        {t('quarter')}
-      </button>
-    </div>
+    <ResponsiveFilter
+      label={tCommon('filter')}
+      value={value}
+      options={[
+        { value: 'month', label: t('month') },
+        { value: 'quarter', label: t('quarter') },
+      ]}
+      onChange={(next) => select(next as CalendarRange)}
+    />
   );
 }

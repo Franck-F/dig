@@ -99,6 +99,30 @@ export async function createMentorship(
   return prisma.mentorship.create({ data: { mentorProfileId, menteeProfileId, status } });
 }
 
+/** Create a session with the denormalized interval fields required by PostgreSQL. */
+export async function createSession(
+  mentorshipId: string,
+  scheduledAt: Date,
+  over: { durationMinutes?: number; status?: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW' | 'IN_PROGRESS' } = {},
+) {
+  const mentorship = await prisma.mentorship.findUniqueOrThrow({
+    where: { id: mentorshipId },
+    select: { mentorProfileId: true, menteeProfileId: true },
+  });
+  const durationMinutes = over.durationMinutes ?? 60;
+  return prisma.session.create({
+    data: {
+      mentorshipId,
+      mentorProfileId: mentorship.mentorProfileId,
+      menteeProfileId: mentorship.menteeProfileId,
+      scheduledAt,
+      endsAt: new Date(scheduledAt.getTime() + durationMinutes * 60_000),
+      durationMinutes,
+      status: over.status ?? 'SCHEDULED',
+    },
+  });
+}
+
 /** A UTC instant `days` ahead, on a 15-minute boundary at 10:00 UTC. */
 export function slotInDays(days: number, hourUtc = 10): Date {
   const d = new Date();

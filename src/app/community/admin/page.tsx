@@ -189,7 +189,7 @@ export default async function CommunityAdminDashboard() {
         href="/community/admin/moderation"
         style={{
           background:
-            'linear-gradient(135deg, rgba(244,111,177,0.12), rgba(115,1,255,0.08))',
+            "var(--brand-violet-action)",
           border: '1px solid rgba(244,111,177,0.20)',
           borderRadius: 16,
           padding: '14px 20px',

@@ -46,6 +46,9 @@ const SAMPLE_PAYLOADS: { [K in EmailNotificationType]: EmailPayloads[K] } = {
     reason: 'Empêchement de dernière minute',
   },
   MENTOR_APPROVED: { mentorProfileId: 'mp1' },
+  MENTORSHIP_RESUMED: { mentorshipId: 'm1', counterpartUserId: 'u2' },
+  MENTORSHIP_COMPLETED: { mentorshipId: 'm1', counterpartUserId: 'u2' },
+  MENTORSHIP_TERMINATED: { mentorshipId: 'm1', counterpartUserId: 'u2' },
   SESSION_COMPLETED: {
     sessionId: 's1',
     mentorshipId: 'm1',

@@ -17,6 +17,7 @@ type MentorStatus = 'DRAFT' | 'PENDING_REVIEW' | 'ACTIVE' | 'PAUSED' | 'SUSPENDE
 type ResponseTime = 'WITHIN_HOUR' | 'WITHIN_DAY' | 'WITHIN_WEEK' | 'WITHIN_MONTH';
 type SkillLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT';
 type SkillCategory = 'TECHNICAL' | 'SOFT' | 'CAREER' | 'BUSINESS' | 'CREATIVE';
+type PreferredFormat = 'REMOTE' | 'IN_PERSON' | 'HYBRID';
 
 type InitialProfile = {
   headline: string;
@@ -28,6 +29,7 @@ type InitialProfile = {
   photoUrl: string | null;
   linkedinUrl: string | null;
   languages: string[];
+  supportedFormats: PreferredFormat[];
   isAcceptingMentees: boolean;
   maxConcurrentMentees: number;
   responseTime: ResponseTime;
@@ -54,6 +56,7 @@ type Props = {
 
 const RESPONSE_TIMES: ResponseTime[] = ['WITHIN_HOUR', 'WITHIN_DAY', 'WITHIN_WEEK', 'WITHIN_MONTH'];
 const SKILL_LEVELS: SkillLevel[] = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT'];
+const PREFERRED_FORMATS: PreferredFormat[] = ['REMOTE', 'IN_PERSON', 'HYBRID'];
 
 /** Convert HourlyRate cents → display euros string. */
 function centsToEuros(cents: number | null): string {
@@ -74,6 +77,7 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
   const t = useTranslations('mentora.profileEdit');
   const tError = useActionErrorMessage();
   const tShared = useTranslations('mentora.dashboard.shared');
+  const tDiscover = useTranslations('mentora.discover.filters');
 
   const [headline, setHeadline] = useState(initial.headline);
   const [bio, setBio] = useState(initial.bio);
@@ -112,6 +116,7 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
   };
   const [linkedinUrl, setLinkedinUrl] = useState(initial.linkedinUrl ?? '');
   const [languagesCsv, setLanguagesCsv] = useState(initial.languages.join(', '));
+  const [supportedFormats, setSupportedFormats] = useState<PreferredFormat[]>(initial.supportedFormats);
   const [isAcceptingMentees, setIsAcceptingMentees] = useState(initial.isAcceptingMentees);
   const [maxConcurrentMentees, setMaxConcurrentMentees] = useState(initial.maxConcurrentMentees);
   const [responseTime, setResponseTime] = useState<ResponseTime>(initial.responseTime);
@@ -151,6 +156,7 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
           photoUrl: photoUrl.trim() || undefined,
           linkedinUrl: linkedinUrl.trim() || undefined,
           languages,
+          supportedFormats,
           isAcceptingMentees,
           maxConcurrentMentees,
           responseTime,
@@ -324,6 +330,7 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
 
       {/* Two-column layout: form + live preview */}
       <div
+        className="dz-mentor-profile-layout"
         style={{
           display: 'grid',
           gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)',
@@ -375,7 +382,7 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="dz-mentor-profile-fields" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div>
               <label htmlFor="prof-timezone" className="dz-label">{t('fields.timezone')}</label>
               <input
@@ -497,6 +504,26 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
 
           <h2 className="dz-h3" style={{ fontSize: 22, marginTop: 8 }}>{t('preferencesSectionTitle')}</h2>
 
+          <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend className="dz-label">{tDiscover('format')}</legend>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {PREFERRED_FORMATS.map((f) => (
+                <label key={f} style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 14 }}>
+                  <input
+                    type="checkbox"
+                    checked={supportedFormats.includes(f)}
+                    onChange={(e) => setSupportedFormats((current) =>
+                      e.target.checked
+                        ? [...current, f]
+                        : current.length > 1 ? current.filter((value) => value !== f) : current,
+                    )}
+                  />
+                  {tDiscover(f === 'REMOTE' ? 'formatRemote' : f === 'IN_PERSON' ? 'formatInPerson' : 'formatHybrid')}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: 'var(--ink-soft)' }}>
             <input
               type="checkbox"
@@ -506,7 +533,7 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
             {t('fields.isAcceptingMentees')}
           </label>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="dz-mentor-profile-fields" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div>
               <label htmlFor="prof-maxmentees" className="dz-label">{t('fields.maxConcurrentMentees')}</label>
               <input
@@ -581,6 +608,7 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
             {skills.map((s) => (
               <li
                 key={s.skillId}
+                className="dz-mentor-skill-row"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'minmax(160px, 1.4fr) repeat(3, minmax(120px, 1fr)) auto',
@@ -706,6 +734,19 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
           {feedback.message}
         </div>
       )}
+      <style>{`
+        @media (max-width: 900px) {
+          .dz-mentor-profile-layout { grid-template-columns: minmax(0, 1fr) !important; }
+          .dz-mentor-profile-layout > div:last-child { position: static !important; }
+        }
+        @media (max-width: 540px) {
+          .dz-mentor-profile-fields { grid-template-columns: minmax(0, 1fr) !important; }
+          .dz-mentor-skill-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+          .dz-mentor-skill-row > div:first-child,
+          .dz-mentor-skill-row > label,
+          .dz-mentor-skill-row > button { grid-column: 1 / -1; }
+        }
+      `}</style>
     </>
   );
 }

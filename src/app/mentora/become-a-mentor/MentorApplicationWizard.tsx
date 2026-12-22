@@ -11,6 +11,7 @@ import { resizeImageToDataUrl } from '@/lib/images/resize';
 import OnboardingShell from '@/components/app-shell/OnboardingShell';
 import { useTheme } from '@/components/ThemeProvider';
 import { useIsNarrow } from '@/hooks/useIsNarrow';
+import styles from './MentorApplicationWizard.module.css';
 
 const FORMATS = ['REMOTE', 'IN_PERSON', 'HYBRID'] as const;
 const RESPONSE_TIMES = ['WITHIN_HOUR', 'WITHIN_DAY', 'WITHIN_WEEK', 'WITHIN_MONTH'] as const;
@@ -446,6 +447,7 @@ export default function MentorApplicationWizard({ skills }: Props) {
           yearsExperience,
           timezone,
           languages,
+          supportedFormats: [format],
           maxConcurrentMentees: maxMentees,
           responseTime,
           photoUrl: photoUrl.trim() || undefined,
@@ -492,30 +494,14 @@ export default function MentorApplicationWizard({ skills }: Props) {
   };
 
   const Title = ({ kicker, h1, sub: s }: { kicker: string; h1: string; sub?: string }) => (
-    <div style={{ marginBottom: 24 }}>
-      <span
-        style={{
-          fontSize: 11,
-          fontWeight: 700,
-          letterSpacing: '0.10em',
-          textTransform: 'uppercase',
-          color: '#A34BF5',
-        }}
-      >
+    <div className={styles.titleGroup}>
+      <span className={styles.kicker}>
         {kicker}
       </span>
-      <h2
-        style={{
-          margin: '6px 0 8px',
-          fontSize: 26,
-          fontWeight: 800,
-          color: ink,
-          letterSpacing: '-0.02em',
-        }}
-      >
+      <h2 className={styles.heading}>
         {h1}
       </h2>
-      {s && <p style={{ margin: 0, fontSize: 14, color: sub, lineHeight: 1.6, maxWidth: 580 }}>{s}</p>}
+      {s && <p className={styles.subtitle}>{s}</p>}
     </div>
   );
 
@@ -528,14 +514,11 @@ export default function MentorApplicationWizard({ skills }: Props) {
     hint?: string;
     htmlFor?: string;
   }) => (
-    <div style={{ marginBottom: 6 }}>
-      <label
-        htmlFor={htmlFor}
-        style={{ display: 'block', fontSize: 12, fontWeight: 700, color: ink }}
-      >
+    <div className={styles.fieldLabelGroup}>
+      <label htmlFor={htmlFor} className={styles.fieldLabel}>
         {children}
       </label>
-      {hint && <div style={{ fontSize: 11, color: sub, marginTop: 4 }}>{hint}</div>}
+      {hint && <div className={styles.fieldHint}>{hint}</div>}
     </div>
   );
 
@@ -554,17 +537,9 @@ export default function MentorApplicationWizard({ skills }: Props) {
       type="button"
       onClick={onClick}
       title={title}
-      style={{
-        padding: '8px 14px',
-        borderRadius: 999,
-        fontSize: 12,
-        fontWeight: 600,
-        cursor: 'pointer',
-        border: active ? '1px solid #A34BF5' : cardBd,
-        background: active ? 'rgba(163,75,245,0.10)' : 'transparent',
-        color: active ? '#A34BF5' : sub,
-        fontFamily: 'inherit',
-      }}
+      aria-pressed={active}
+      className={styles.chip}
+      data-active={active}
     >
       {label}
     </button>
@@ -841,7 +816,7 @@ export default function MentorApplicationWizard({ skills }: Props) {
                 padding: '12px 18px',
                 borderRadius: 11,
                 border: 'none',
-                background: 'linear-gradient(135deg, #A34BF5, #24325F)',
+                background: "var(--brand-violet-action)",
                 color: 'white',
                 fontSize: 12,
                 fontWeight: 700,
@@ -1294,7 +1269,7 @@ export default function MentorApplicationWizard({ skills }: Props) {
               padding: '12px 28px',
               borderRadius: 11,
               border: 'none',
-              background: 'linear-gradient(135deg, #A34BF5, #24325F)',
+              background: "var(--brand-violet-action)",
               color: 'white',
               fontSize: 13,
               fontWeight: 700,

@@ -1,20 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import Link from "next/link";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
-
 /* ----------------------------------------------------------------
- * Magnetic primitive — same idea as upstream, no external deps.
- * Bails out cleanly under prefers-reduced-motion.
+ * CTA wrapper. Hover and focus states are handled in CSS, with no
+ * pointer-following movement that could distract or affect touch users.
  * ---------------------------------------------------------------- */
 type MagneticProps = React.HTMLAttributes<HTMLElement> &
   React.AnchorHTMLAttributes<HTMLAnchorElement> &
@@ -27,48 +21,6 @@ const Magnetic = React.forwardRef<HTMLElement, MagneticProps>(
   ({ className, children, as: Component = "button", ...props }, forwardedRef) => {
     const localRef = useRef<HTMLElement | null>(null);
 
-    useEffect(() => {
-      if (typeof window === "undefined") return;
-      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-      if (mq.matches) return;
-      const el = localRef.current;
-      if (!el) return;
-
-      const handleMove = (e: MouseEvent) => {
-        const rect = el.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        gsap.to(el, {
-          x: x * 0.35,
-          y: y * 0.35,
-          rotationX: -y * 0.12,
-          rotationY: x * 0.12,
-          scale: 1.04,
-          ease: "power2.out",
-          duration: 0.4,
-        });
-      };
-
-      const handleLeave = () => {
-        gsap.to(el, {
-          x: 0,
-          y: 0,
-          rotationX: 0,
-          rotationY: 0,
-          scale: 1,
-          ease: "elastic.out(1, 0.35)",
-          duration: 1.1,
-        });
-      };
-
-      el.addEventListener("mousemove", handleMove as EventListener);
-      el.addEventListener("mouseleave", handleLeave);
-      return () => {
-        el.removeEventListener("mousemove", handleMove as EventListener);
-        el.removeEventListener("mouseleave", handleLeave);
-      };
-    }, []);
-
     return (
       <Component
         ref={(node: HTMLElement) => {
@@ -76,10 +28,7 @@ const Magnetic = React.forwardRef<HTMLElement, MagneticProps>(
           if (typeof forwardedRef === "function") forwardedRef(node);
           else if (forwardedRef && node) (forwardedRef as React.MutableRefObject<HTMLElement | null>).current = node;
         }}
-        className={cn(
-          "cursor-pointer inline-block will-change-transform",
-          className,
-        )}
+        className={cn("cursor-pointer inline-block", className)}
         {...props}
       >
         {children}
@@ -111,62 +60,12 @@ function MarqueeRow({ items }: { items: string[] }) {
 /* ----------------------------------------------------------------
  * Curtain footer — replaces the old `CinematicFooter` from the upstream
  * 21st.dev component. Keeps the curtain-reveal trick (clip-path + fixed
- * footer underneath) and the GSAP scroll-triggered parallax, but every
+ * footer underneath) and CSS-only ambient motion, but every
  * piece of copy is locale-aware and the palette is Digizelle.
  * ---------------------------------------------------------------- */
 export function CinematicFooter() {
   const tFooter = useTranslations("footer");
   const tCommon = useTranslations("common");
-
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const giantTextRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!wrapperRef.current) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        giantTextRef.current,
-        { y: "10vh", scale: 0.85, opacity: 0 },
-        {
-          y: "0vh",
-          scale: 1,
-          opacity: 1,
-          ease: "power1.out",
-          scrollTrigger: {
-            trigger: wrapperRef.current,
-            start: "top 90%",
-            end: "bottom bottom",
-            scrub: 1,
-          },
-        },
-      );
-
-      gsap.fromTo(
-        [headingRef.current, contentRef.current],
-        { y: 60, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          stagger: 0.18,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: wrapperRef.current,
-            start: "top 50%",
-            end: "bottom bottom",
-            scrub: 1,
-          },
-        },
-      );
-    }, wrapperRef);
-
-    return () => ctx.revert();
-  }, []);
 
   const scrollToTop = () => {
     if (typeof window === "undefined") return;
@@ -185,7 +84,6 @@ export function CinematicFooter() {
       {/* eslint-disable-next-line react/no-danger */}
       <style dangerouslySetInnerHTML={{ __html: FOOTER_STYLES }} />
       <div
-        ref={wrapperRef}
         className="dz-cinematic-footer-wrap relative h-[100vh] w-full"
         style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}
       >
@@ -196,7 +94,6 @@ export function CinematicFooter() {
 
           {/* Giant background wordmark */}
           <div
-            ref={giantTextRef}
             className="dz-cinematic-giant pointer-events-none absolute -bottom-[6vh] left-1/2 z-0 -translate-x-1/2 select-none whitespace-nowrap"
           >
             {wordmark}
@@ -213,13 +110,12 @@ export function CinematicFooter() {
           {/* Center content */}
           <div className="relative z-10 mt-24 flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-6 mx-auto">
             <h2
-              ref={headingRef}
               className="dz-cinematic-heading mb-10 text-center text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter"
             >
               {tFooter("heading")}
             </h2>
 
-            <div ref={contentRef} className="flex w-full flex-col items-center gap-8">
+            <div className="dz-cinematic-footer-content flex w-full flex-col items-center gap-8">
               {/* Primary CTAs */}
               <div className="flex flex-wrap justify-center gap-3 md:gap-4">
                 <Magnetic
@@ -331,19 +227,20 @@ const FOOTER_STYLES = `
   line-height: 0.78;
   font-weight: 900;
   letter-spacing: -0.05em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255,255,255,0.10);
-  background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 60%);
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: rgba(255,255,255,0.06);
+  -webkit-text-stroke: 0;
+  background: none;
+  transform: translate(-50%, 0) scale(1);
 }
 
 .dz-cinematic-heading {
-  background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.45) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 30px rgba(255,255,255,0.18));
+  background: none;
+  color: #fff;
+  -webkit-text-fill-color: currentColor;
+  filter: none;
+}
+.dz-cinematic-footer-content {
+  transform: none;
 }
 
 @keyframes dz-cinematic-breathe {
@@ -375,46 +272,26 @@ const FOOTER_STYLES = `
   font-weight: 700;
   color: rgba(255,255,255,0.95);
   text-decoration: none;
-  background: linear-gradient(145deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%);
+  background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.14);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  box-shadow:
-    0 1px 0 rgba(255,255,255,0.18) inset,
-    0 -1px 1px rgba(0,0,0,0.30) inset,
-    0 14px 40px -12px rgba(0,0,0,0.45);
+  box-shadow: 0 8px 20px -12px rgba(0,0,0,0.40);
   transition: all 0.45s cubic-bezier(0.16,1,0.3,1);
   cursor: pointer;
 }
 .dz-cinematic-pill::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 50%, rgba(163,75,245,0.50) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+  content: none;
 }
 .dz-cinematic-pill:hover {
-  background: linear-gradient(145deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 100%);
+  background: rgba(255,255,255,0.14);
   border-color: rgba(255,255,255,0.30);
-  box-shadow:
-    0 1px 0 rgba(255,255,255,0.30) inset,
-    0 -1px 1px rgba(0,0,0,0.30) inset,
-    0 22px 50px -14px rgba(115,1,255,0.55);
+  box-shadow: 0 12px 24px -14px rgba(0,0,0,0.45);
 }
 .dz-cinematic-pill.--primary {
-  background: linear-gradient(145deg, rgba(115,1,255,0.95) 0%, rgba(163,75,245,0.85) 100%);
-  border-color: rgba(255,255,255,0.30);
-  box-shadow:
-    0 1px 0 rgba(255,255,255,0.45) inset,
-    0 -1px 1px rgba(0,0,0,0.30) inset,
-    0 16px 40px -10px rgba(115,1,255,0.65);
+  background: #6243A8;
+  border-color: #6243A8;
+  box-shadow: 0 8px 20px -10px rgba(98,67,168,0.65);
 }
+.dz-cinematic-pill.--primary:hover { background: #50378E; border-color: #50378E; }
 .dz-cinematic-pill.--static { cursor: default; }
 .dz-cinematic-pill.--static:hover { transform: none; }
 
@@ -425,16 +302,16 @@ const FOOTER_STYLES = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%);
+  background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.18);
   color: rgba(255,255,255,0.85);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  box-shadow: none;
   transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
   cursor: pointer;
 }
 .dz-cinematic-arrow:hover {
   color: #fff;
+  background: rgba(255,255,255,0.14);
   border-color: rgba(255,255,255,0.45);
   transform: translateY(-2px);
 }
@@ -448,6 +325,11 @@ const FOOTER_STYLES = `
   .dz-cinematic-aurora,
   .animate-footer-scroll-marquee,
   .animate-footer-heartbeat { animation: none !important; }
+  .dz-cinematic-giant,
+  .dz-cinematic-heading,
+  .dz-cinematic-footer-content {
+    transform: none;
+  }
 }
 `;
 

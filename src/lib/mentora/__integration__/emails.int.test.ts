@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { actAs, createMentee, createMentor, createMentorship, createSkill, prisma, resetData, slotInDays } from '@/test-setup/db';
 import { sendMentorshipRequest } from '@/lib/actions/mentora/requests';
 import { scheduleSession } from '@/lib/actions/mentora/sessions';
+import { drainEmailQueueFully } from '@/lib/email/queue';
+import { notify } from '@/lib/mentora/notifications';
 
 // B1 end to end: notify() renders the email and posts it to Resend. The
 // network is replaced by a stub that records the payload; the key is a
@@ -53,6 +55,8 @@ test('B1 : email de nouvelle demande, lisible, au mentor, avec nom de la mentor�
     topicSkillIds: [skill.id],
   });
   assert.equal(res.status, 'success');
+  assert.equal(sent.length, 0, 'transactional email is queued, not sent in the request');
+  await drainEmailQueueFully();
   assert.equal(sent.length, 1);
   const [mail] = sent;
   assertReadable(mail);
@@ -72,6 +76,7 @@ for (const tz of ['Europe/Paris', 'Europe/London']) {
     actAs(mentee.user.id);
     const res = await scheduleSession({ mentorshipId: mentorship.id, scheduledAtIso: at.toISOString(), durationMinutes: 45 });
     assert.equal(res.status, 'success');
+    await drainEmailQueueFully();
     const mail = sent.find((m) => m.to === mentor.user.email);
     assert.ok(mail, 'email au mentor');
     assertReadable(mail);
@@ -80,3 +85,30 @@ for (const tz of ['Europe/Paris', 'Europe/London']) {
     assert.match(mail.text, /\(45 min\) avec Alice Martin/);
   });
 }
+
+test('les emails utilisent la langue enregistrée du destinataire', async () => {
+  const { mentor, mentee } = await namedPair();
+  await prisma.user.update({ where: { id: mentor.user.id }, data: { locale: 'en' } });
+  const skill = await createSkill();
+  actAs(mentee.user.id);
+  await sendMentorshipRequest({
+    toMentorId: mentor.profile.id,
+    message: 'Hello, I would like to make progress in data.',
+    topicSkillIds: [skill.id],
+  });
+  await drainEmailQueueFully();
+  const mail = sent.find((item) => item.to === mentor.user.email);
+  assert.ok(mail);
+  assert.match(mail.subject, /New mentorship request/);
+  assert.match(mail.text, /Hello Bob,/);
+});
+
+test('un événement rejoué ne duplique ni notification ni email en file', async () => {
+  const { mentor } = await namedPair();
+  const payload = { requestId: 'request-dedupe', counterpartUserId: 'counterpart', message: 'Bonjour' };
+  const first = await notify(mentor.user.id, 'REQUEST_RECEIVED', payload, { dedupeKey: 'request-received:request-dedupe' });
+  const second = await notify(mentor.user.id, 'REQUEST_RECEIVED', payload, { dedupeKey: 'request-received:request-dedupe' });
+  assert.equal(first?.id, second?.id);
+  assert.equal(await prisma.notification.count({ where: { userId: mentor.user.id } }), 1);
+  assert.equal(await prisma.emailQueueItem.count({ where: { to: mentor.user.email } }), 1);
+});

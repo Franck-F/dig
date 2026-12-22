@@ -33,10 +33,10 @@ export default function NewsletterInline() {
         </button>
       </div>
       {state.status === 'success' && (
-        <div role="status" style={{ fontSize: 13, color: '#108a48' }}>{t('success')}</div>
+        <div role="status" className="dz-feedback dz-feedback--success">{t('success')}</div>
       )}
       {state.status === 'error' && (
-        <div role="alert" style={{ fontSize: 13, color: '#a8235e' }}>{t('error', { error: state.error })}</div>
+        <div role="alert" className="dz-feedback dz-feedback--error">{t('error', { error: state.error })}</div>
       )}
     </form>
   );

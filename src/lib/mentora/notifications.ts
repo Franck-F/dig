@@ -1,53 +1,76 @@
 import 'server-only';
+import { randomUUID } from 'node:crypto';
 import type { NotificationType, Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { getAppUrl } from '@/lib/app-url';
 import {
-  DEFAULT_EMAIL_LOCALE,
   DEFAULT_TIME_ZONE,
   buildEmailVars,
   displayName,
   isEmailEnabled,
   renderNotificationEmail,
-  type EmailLocale,
-  type EmailNotificationType,
   type EmailPayloads,
 } from './notification-emails';
 
-const APP_URL =
-  process.env.AUTH_URL ||
-  process.env.NEXT_PUBLIC_APP_URL ||
-  'https://digizelle.fr';
+const APP_URL = getAppUrl();
 
 export type NotifyOptions = {
-  /** `false` suppresses the email of an emailed type. Only the types in
-   *  `EMAIL_ENABLED` (notification-emails.ts) ever send one. */
-  email?: boolean | 'auto';
-  payload?: Prisma.InputJsonValue;
+  /** Suppress email delivery for this notification. */
+  email?: boolean;
+  /** Stable event key. Repeated delivery creates neither a second notification nor email. */
+  dedupeKey?: string;
+  /** Pass the domain transaction when the event must commit with its state change. */
+  tx?: Prisma.TransactionClient;
 };
 
 export type NotifyPayload = Record<string, unknown>;
-
-/** Emailed types must carry the fields their template needs. */
-export type NotifyPayloadFor<T extends NotificationType> = T extends EmailNotificationType
+export type NotifyPayloadFor<T extends NotificationType> = T extends keyof EmailPayloads
   ? EmailPayloads[T] & NotifyPayload
   : NotifyPayload;
 
-async function loadEmailMessages(locale: EmailLocale): Promise<Record<string, unknown>> {
+function stableEventKey(type: NotificationType, payload: NotifyPayload, explicit?: string): string | undefined {
+  if (explicit) return explicit;
+  const keys = ['requestId', 'sessionId', 'mentorshipId', 'mentorProfileId', 'messageId'];
+  const entity = keys.map((key) => payload[key]).find((value) => typeof value === 'string');
+  if (typeof entity !== 'string') return undefined;
+  if (type === 'NEW_MESSAGE' && typeof payload.mentorshipId === 'string') {
+    return `NEW_MESSAGE:thread:${payload.mentorshipId}`;
+  }
+  return `${type}:${entity}`;
+}
+
+async function loadEmailMessages(locale: 'fr' | 'en'): Promise<Record<string, unknown>> {
   const mod = locale === 'en'
     ? await import('../../../messages/en.json')
     : await import('../../../messages/fr.json');
   return mod.default as Record<string, unknown>;
 }
 
-async function sendNotificationEmail<T extends EmailNotificationType>(
+function htmlText(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+    .replace(/https?:\/\/[^\s]+/g, (url) => `<a href="${url}">${url}</a>`)
+    .replaceAll('\n', '<br>');
+}
+
+async function enqueueNotificationEmail<T extends keyof EmailPayloads>(
+  tx: Prisma.TransactionClient,
   userId: string,
   type: T,
   payload: EmailPayloads[T],
+  notificationId: string,
+  dedupeKey?: string,
 ): Promise<void> {
-  const user = await prisma.user.findUnique({
+  const user = await tx.user.findUnique({
     where: { id: userId },
     select: {
       email: true,
+      emailBouncedAt: true,
+      locale: true,
       firstName: true,
       lastName: true,
       name: true,
@@ -55,19 +78,16 @@ async function sendNotificationEmail<T extends EmailNotificationType>(
       menteeProfile: { select: { timezone: true } },
     },
   });
-  if (!user?.email) return;
+  if (!user?.email || user.emailBouncedAt) return;
 
   const counterpartUserId = (payload as { counterpartUserId?: unknown }).counterpartUserId;
   const counterpart = typeof counterpartUserId === 'string'
-    ? await prisma.user.findUnique({
+    ? await tx.user.findUnique({
         where: { id: counterpartUserId },
         select: { firstName: true, lastName: true, name: true },
       })
     : null;
-
-  // `User.locale` does not exist yet (phase 2e): every email goes out in
-  // the default locale, never in the acting user's request locale.
-  const locale = DEFAULT_EMAIL_LOCALE;
+  const locale = user.locale === 'en' ? 'en' : 'fr';
   const messages = await loadEmailMessages(locale);
   const vars = buildEmailVars(type, payload, {
     recipientName: user.firstName?.trim() || displayName(user),
@@ -77,62 +97,90 @@ async function sendNotificationEmail<T extends EmailNotificationType>(
     appUrl: APP_URL,
   });
   const { subject, body } = renderNotificationEmail(type, messages, vars);
+  const audienceTag = dedupeKey
+    ? `mentora:${type}:${dedupeKey}`
+    : `mentora:${type}:${notificationId}:${randomUUID()}`;
 
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: 'Mentorat <noreply@digizelle.fr>',
+  await tx.emailQueueItem.createMany({
+    data: [{
       to: user.email,
-      replyTo: process.env.CONTACT_TO_EMAIL || 'contact@digizelle.fr',
       subject,
+      html: `<p>${htmlText(body)}</p>`,
       text: body,
-    }),
+      audienceTag,
+    }],
+    skipDuplicates: true,
   });
-  if (!res.ok) {
-    const detail = await res.text().catch(() => '');
-    console.error('[mentora notify] Resend non-OK', res.status, detail);
-  }
 }
 
-/**
- * Create an in-app Notification row and, for the types listed in
- * `EMAIL_ENABLED`, send an email via Resend rendered in the recipient's
- * locale and time zone. Email failures never throw — they're logged.
- * Returns the created row id.
- */
+async function writeNotification<T extends NotificationType>(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  type: T,
+  payload: NotifyPayloadFor<T>,
+  opts: NotifyOptions,
+): Promise<{ id: string }> {
+  let notification: { id: string } | null = null;
+  if (opts.dedupeKey) {
+    notification = await tx.notification.findFirst({
+      where: { userId, dedupeKey: opts.dedupeKey },
+      select: { id: true },
+    });
+    if (notification && type === 'NEW_MESSAGE') {
+      await tx.notification.update({
+        where: { id: notification.id },
+        data: { payload: (payload as Prisma.InputJsonValue) ?? {}, createdAt: new Date(), readAt: null },
+      });
+    }
+  }
+  if (!notification) {
+    notification = await tx.notification.create({
+      data: {
+        userId,
+        type,
+        payload: (payload as Prisma.InputJsonValue) ?? {},
+        dedupeKey: opts.dedupeKey ?? null,
+      },
+      select: { id: true },
+    });
+  }
+  if (opts.email !== false && isEmailEnabled(type)) {
+    await enqueueNotificationEmail(
+      tx,
+      userId,
+      type,
+      payload as EmailPayloads[typeof type],
+      notification.id,
+      opts.dedupeKey,
+    );
+  }
+  return notification;
+}
+
+/** Persist the in-app notification and its transactional email in the outbox. */
 export async function notify<T extends NotificationType>(
   userId: string,
   type: T,
   payload: NotifyPayloadFor<T>,
   opts: NotifyOptions = {},
 ): Promise<{ id: string } | null> {
-  let row: { id: string } | null = null;
+  const effectiveOpts = { ...opts, dedupeKey: stableEventKey(type, payload, opts.dedupeKey) };
   try {
-    row = await prisma.notification.create({
-      data: {
-        userId,
-        type,
-        payload: (payload as Prisma.InputJsonValue) ?? {},
-      },
-      select: { id: true },
-    });
-  } catch (err) {
-    console.error('[mentora notify] failed to create Notification', err);
+    if (effectiveOpts.tx) return await writeNotification(effectiveOpts.tx, userId, type, payload, effectiveOpts);
+    return await prisma.$transaction((tx) => writeNotification(tx, userId, type, payload, effectiveOpts));
+  } catch (error) {
+    if (opts.tx) throw error;
+    // A concurrent retry may have inserted the same stable event key. Resolve
+    // the winner and leave its already-enqueued email as the single delivery.
+    const candidate = error as { code?: string };
+    if (candidate?.code === 'P2002' && effectiveOpts.dedupeKey) {
+      const existing = await prisma.notification.findFirst({
+        where: { userId, dedupeKey: effectiveOpts.dedupeKey },
+        select: { id: true },
+      });
+      if (existing) return existing;
+    }
+    console.error('[mentora notify] event persistence failed', error);
     return null;
   }
-
-  if (opts.email === false || !isEmailEnabled(type)) return row;
-  if (!process.env.RESEND_API_KEY) return row;
-
-  try {
-    await sendNotificationEmail(userId, type, payload as EmailPayloads[typeof type]);
-  } catch (err) {
-    console.error('[mentora notify] email error', err);
-  }
-
-  return row;
 }

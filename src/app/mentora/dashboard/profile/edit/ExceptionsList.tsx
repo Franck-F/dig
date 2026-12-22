@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { fmtDate } from '@/lib/mentora/format';
 import { useActionErrorMessage } from '@/lib/mentora/use-action-error';
 import {
   addAvailabilityException,
@@ -37,14 +38,9 @@ function parseTime(value: string): number | null {
   return total;
 }
 
-function formatDateFr(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  return date.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
-}
-
 export default function ExceptionsList({ initialExceptions }: Props) {
   const t = useTranslations('mentora.availability');
+  const locale = useLocale();
   const tError = useActionErrorMessage();
   const [exceptions, setExceptions] = useState<LocalException[]>(initialExceptions);
   const [pending, startTransition] = useTransition();
@@ -247,7 +243,7 @@ export default function ExceptionsList({ initialExceptions }: Props) {
                   >
                     {t(`kindLabels.${ex.kind.toLowerCase()}` as 'kindLabels.blocked' | 'kindLabels.extra')}
                   </span>
-                  {formatDateFr(ex.date)}
+                  {fmtDate(`${ex.date}T12:00:00Z`, { locale, timeZone: 'UTC' })}
                 </div>
                 <div className="dz-small">
                   {minutesToTime(ex.startMinute)} – {minutesToTime(ex.endMinute)}

@@ -229,7 +229,7 @@ function SocialButtons({
               opacity: !isEnabled ? 0.55 : isPending ? 0.7 : 1,
               // Glassmorphism layering
               background: isHover
-                ? `linear-gradient(135deg, ${tint}, rgba(255,255,255,0.55))`
+                ? "var(--brand-violet-action)"
                 : 'rgba(255, 255, 255, 0.55)',
               backdropFilter: 'blur(28px) saturate(180%)',
               WebkitBackdropFilter: 'blur(28px) saturate(180%)',
@@ -490,12 +490,12 @@ function VerificationModal({
       </div>
 
       {resendState.status === 'success' && (
-        <div role="status" style={{ marginTop: 12, fontSize: 13, color: '#108a48', textAlign: 'center' }}>
+        <div role="status" className="dz-feedback dz-feedback--success" style={{ marginTop: 12, textAlign: 'center' }}>
           {t('resendSuccess')}
         </div>
       )}
       {errText && (
-        <div role="alert" style={{ marginTop: 12, padding: 10, borderRadius: 10, background: 'rgba(217,78,146,0.10)', color: '#a8235e', fontSize: 13 }}>
+        <div role="alert" className="dz-feedback dz-feedback--error" style={{ marginTop: 12 }}>
           {errText}
         </div>
       )}
@@ -651,7 +651,7 @@ function ResetModal({
       )}
 
       {errText && (
-        <div role="alert" style={{ marginTop: 12, padding: 10, borderRadius: 10, background: 'rgba(217,78,146,0.10)', color: '#a8235e', fontSize: 13 }}>
+        <div role="alert" className="dz-feedback dz-feedback--error" style={{ marginTop: 12 }}>
           {errText}
         </div>
       )}
@@ -1050,17 +1050,17 @@ export default function LoginForm({ oauthEnabled }: { oauthEnabled: OAuthEnabled
       )}
 
       {state.status === 'success' && state.message && (
-        <div role="status" style={{ marginTop: 16, padding: 12, borderRadius: 10, background: 'rgba(35,197,94,0.10)', color: '#108a48', fontSize: 14 }}>
+        <div role="status" className="dz-feedback dz-feedback--success" style={{ marginTop: 16 }}>
           {t('feedback.successPrefix')}{state.message}
         </div>
       )}
       {(postVerifyBanner || postResetBanner) && (
-        <div role="status" style={{ marginTop: 16, padding: 12, borderRadius: 10, background: 'rgba(35,197,94,0.10)', color: '#108a48', fontSize: 14 }}>
+        <div role="status" className="dz-feedback dz-feedback--success" style={{ marginTop: 16 }}>
           {t('feedback.successPrefix')}{postVerifyBanner ?? postResetBanner}
         </div>
       )}
       {state.status === 'error' && (
-        <div role="alert" style={{ marginTop: 16, padding: 12, borderRadius: 10, background: 'rgba(217,78,146,0.10)', color: '#a8235e', fontSize: 14 }}>
+        <div role="alert" className="dz-feedback dz-feedback--error" style={{ marginTop: 16 }}>
           {t('feedback.errorPrefix')}{translateError(state.error)}
           {state.error === 'emailNotVerified' && (
             <>

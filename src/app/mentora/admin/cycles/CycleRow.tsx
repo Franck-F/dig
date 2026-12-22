@@ -245,7 +245,7 @@ export default function CycleRow({
                 borderRadius: 8,
                 border: '1px solid',
                 borderColor: active ? '#7301FF' : 'rgba(115,1,255,0.20)',
-                background: active ? 'linear-gradient(135deg, #7301FF, #A34BF5)' : 'transparent',
+                background: active ? "var(--brand-violet-action)" : 'transparent',
                 color: active ? '#fff' : '#7301FF',
                 fontSize: 11,
                 fontWeight: 700,

@@ -241,11 +241,17 @@ export default withSentryConfig(withIntlAndAnalyzer, {
     deleteSourcemapsAfterUpload: true,
   },
 
-  // The previous `disableLogger: true` and `automaticVercelMonitors: true`
-  // options are not supported under Turbopack (Next.js 16's default) — the
-  // SDK prints DEPRECATION warnings on every build and the options are no-
-  // ops anyway. Removed. If/when we regain webpack-based builds, the
-  // equivalents live under the `webpack` key:
+  // Create Sentry Cron Monitors for the jobs declared in vercel.json.
+  // The SDK recognizes Vercel cron requests and records their check-ins;
+  // ordinary requests to these routes do not create monitor check-ins.
+  _experimental: {
+    vercelCronsMonitoring: true,
+  },
+
+  // `automaticVercelMonitors` remains unsupported under Turbopack. Cron
+  // monitoring uses the separate SDK instrumentation option above.
+  // If/when we regain webpack-based builds, the other equivalents live
+  // under the `webpack` key:
   //   webpack: {
   //     treeshake: { removeDebugLogging: true },
   //     automaticVercelMonitors: true,

@@ -9,7 +9,8 @@
     "discoverAction": "DÉCOUVRIR",
     "mascotAlt": "Mascotte Digizelle",
     "backToTop": "Retour en haut",
-    "breadcrumbHome": "Accueil"
+    "breadcrumbHome": "Accueil",
+    "filter": "Filtrer"
   },
   "header": {
     "logoAlt": "Digizelle",
@@ -536,7 +537,7 @@
         "duration": "6 mois",
         "desc": "Programme de mentorat 1-to-1 pour être accompagné dans la durée.",
         "bullets": [
-          "Matching mentor/mentoré",
+          "Matching mentor/mentoré·e",
           "Suivi mensuel",
           "Plateforme dédiée",
           "Ressources illimitées"
@@ -783,7 +784,7 @@
           "brand": "Charte graphique",
           "brandMeta": "Logo, couleurs, signature mail",
           "viewCta": "Voir",
-          "menteeOnboarding": "Onboarding mentorées",
+          "menteeOnboarding": "Onboarding mentoré·es",
           "menteeOnboardingMeta": "Multi-étapes · 5 écrans",
           "mentorOnboarding": "Onboarding mentors",
           "mentorOnboardingMeta": "Multi-étapes · 4 écrans",
@@ -795,7 +796,7 @@
           "twoFaMeta": "Pour tous les rôles élevés",
           "sso": "SSO Google Workspace",
           "ssoMeta": "Pour les domaines @digizelle.fr",
-          "retention": "Conservation données mentorées",
+          "retention": "Conservation données mentoré·es",
           "retentionMeta": "3 ans après la fin du programme",
           "modifyCta": "Modifier",
           "auditLog": "Journal d'audit",
@@ -911,7 +912,7 @@
             "title": "Demo Day cohorte Tech",
             "tag": "Demo",
             "isLive": false,
-            "host": "14 mentorées présenteront · Présentiel · Station F"
+            "host": "14 mentoré·es présenteront · Présentiel · Station F"
           },
           "4": {
             "day": "14",
@@ -1000,7 +1001,7 @@
         "menteeTitle": "Ressources",
         "mentorTitle": "Mes ressources",
         "menteeSubtitle": "Sélection de ressources Digizelle pour t'aider à progresser.",
-        "mentorSubtitle": "Les ressources que tu partages avec tes mentorées.",
+        "mentorSubtitle": "Les ressources que tu partages avec tes mentoré·es.",
         "filterAll": "Tous",
         "filters": {
           "ux-ui": "UX/UI",
@@ -1076,12 +1077,12 @@
           "0": {
             "kind": "PDF",
             "title": "Guide UX 2026 — édition Karim",
-            "meta": "Partagé avec 8 mentorées · créé en mars 2026"
+            "meta": "Partagé avec 8 mentoré·es · créé en mars 2026"
           },
           "1": {
             "kind": "Notion",
             "title": "Template plan de carrière",
-            "meta": "Partagé avec 5 mentorées · mis à jour 12 mars"
+            "meta": "Partagé avec 5 mentoré·es · mis à jour 12 mars"
           },
           "2": {
             "kind": "Replay",
@@ -1091,7 +1092,7 @@
           "3": {
             "kind": "PDF",
             "title": "Cheatsheet entretien tech",
-            "meta": "Partagé avec 12 mentorées · créé en janvier"
+            "meta": "Partagé avec 12 mentoré·es · créé en janvier"
           }
         }
       },
@@ -1118,14 +1119,14 @@
           "logout": "Se déconnecter",
           "rolePill": {
             "mentor": "Mentor",
-            "mentee": "Mentoré",
+            "mentee": "mentoré·e",
             "guest": "Invité"
           }
         },
         "roleBanner": {
           "noProfileTitle": "Bienvenue sur votre espace Mentorat",
-          "noProfileBody": "Pour profiter pleinement du programme, créez votre profil de mentoré ou candidatez pour devenir mentor.",
-          "menteeOnboardingCta": "Créer mon profil de mentoré →",
+          "noProfileBody": "Pour profiter pleinement du programme, créez votre profil de mentoré·e ou candidatez pour devenir mentor.",
+          "menteeOnboardingCta": "Créer mon profil de mentoré·e →",
           "becomeMentorCta": "Devenir mentor →"
         },
         "tabs": {
@@ -1175,7 +1176,7 @@
         "nextSessionWith": "{date} avec {name}",
         "goFurtherTitle": "Pour aller plus loin",
         "tileEventsTitle": "Participer à une rencontre",
-        "tileEventsBody": "Rencontrez mentors et mentorées en ligne ou en physique.",
+        "tileEventsBody": "Rencontrez mentors et mentoré·es en ligne ou en physique.",
         "tileEventsCta": "Voir les événements",
         "tileDiscoverTitle": "Trouver un mentor",
         "tileDiscoverBody": "Parcourez les profils et envoyez une demande.",
@@ -1250,7 +1251,7 @@
       },
       "declineDialog": {
         "title": "Refuser cette demande",
-        "description": "Une raison aide le mentoré à comprendre votre décision.",
+        "description": "Une raison aide le mentoré·e à comprendre votre décision.",
         "reasonLabel": "Raison (5–500 caractères)",
         "reasonPlaceholder": "Ex. : je ne suis pas spécialisé sur ce sujet…",
         "submit": "Envoyer le refus"
@@ -1267,7 +1268,7 @@
       },
       "feedback": {
         "acceptedSuccess": "Demande acceptée. Un mentorat a été créé.",
-        "declinedSuccess": "Demande refusée. Le mentoré a été notifié.",
+        "declinedSuccess": "Demande refusée. Le mentoré·e a été notifié.",
         "withdrawnSuccess": "Demande annulée.",
         "actionError": "Une erreur est survenue, réessayez."
       }
@@ -1313,6 +1314,8 @@
         "messagesPlaceholder": "Écrivez votre message…",
         "messagesSend": "Envoyer",
         "messagesLocked": "Cette mentorat est clôturé : la conversation est en lecture seule.",
+        "loadOlderMessages": "Afficher les messages précédents",
+        "loadingOlderMessages": "Chargement…",
         "goalsTitle": "Objectifs",
         "goalsEmpty": "Aucun objectif défini. Ajoutez-en un pour cadrer le parcours.",
         "addGoalLabel": "Décrire l'objectif (max 500)",
@@ -1329,6 +1332,7 @@
         "pauseCta": "Mettre en pause",
         "resumeCta": "Reprendre",
         "completeCta": "Marquer comme terminé",
+        "terminateCta": "Mettre fin au mentorat",
         "closeDialog": {
           "title": "Clôturer ce mentorat ?",
           "noteLabel": "Mot de clôture (optionnel)",
@@ -1386,7 +1390,7 @@
         "subtitle": "Choisissez un créneau parmi les disponibilités du mentor.",
         "mentorshipLabel": "Mentorat",
         "mentorshipMissing": "Sélectionne un mentorat à gauche pour afficher ses créneaux.",
-        "noMentorshipsMentor": "Aucune mentorée active",
+        "noMentorshipsMentor": "Aucune mentoré·e active",
         "noMentorshipsMentorSub": "Tes créneaux apparaîtront ici dès qu'une demande de mentorat sera acceptée.",
         "noMentorshipsMentorCta": "Voir mes demandes →",
         "noMentorshipsMentee": "Aucun mentor encore",
@@ -1459,6 +1463,10 @@
       "placeholder": "Écrire un message…",
       "send": "Envoyer",
       "sending": "Envoi…",
+      "justNow": "À l'instant",
+      "minutesAgo": "il y a {n} min",
+      "hoursAgo": "il y a {n} h",
+      "daysAgo": "il y a {n} j",
       "yesterday": "Hier",
       "today": "Aujourd'hui",
       "unread": "{count, plural, one {# non lu} other {# non lus}}",
@@ -1495,17 +1503,23 @@
         "REQUEST_RECEIVED": "Vous avez reçu une nouvelle demande de mentorat.",
         "REQUEST_ACCEPTED": "Votre demande a été acceptée 🎉",
         "REQUEST_DECLINED": "Votre demande a été refusée.",
-        "REQUEST_WITHDRAWN": "Une demande a été annulée par le mentoré.",
+        "REQUEST_WITHDRAWN": "Une demande a été annulée par le mentoré·e.",
         "REQUEST_EXPIRED": "Une demande a expiré.",
         "SESSION_SCHEDULED": "Une session a été planifiée.",
         "SESSION_REMINDER": "Rappel : votre session a lieu dans 24 h.",
         "SESSION_CANCELLED": "Une session a été annulée.",
         "SESSION_RESCHEDULED": "Une session a été reprogrammée.",
         "SESSION_COMPLETED": "Session terminée : laissez votre avis",
+        "MENTORSHIP_PAUSED": "Votre mentorat a été mis en pause.",
+        "MENTORSHIP_RESUMED": "Votre mentorat a repris.",
+        "MENTORSHIP_COMPLETED": "Votre mentorat est terminé. Merci pour ce parcours partagé.",
+        "MENTORSHIP_TERMINATED": "Votre mentorat a pris fin.",
         "NEW_MESSAGE": "Nouveau message dans un mentorat.",
         "REVIEW_RECEIVED": "Vous avez reçu un nouvel avis.",
         "MENTOR_APPROVED": "Votre profil mentor a été validé 🎉",
         "MENTOR_REJECTED": "Votre profil mentor n'a pas été validé.",
+        "MENTOR_SUSPENDED": "Votre profil mentor a été suspendu. Contactez l'équipe Digizelle pour en savoir plus.",
+        "MENTOR_REINSTATED": "Votre profil mentor est de nouveau actif.",
         "POST_REPLY": "Nouvelle réponse à votre publication",
         "COMMENT_REPLY": "Nouvelle réponse à votre commentaire",
         "MENTION": "Vous avez été mentionné·e",
@@ -1547,11 +1561,23 @@
         },
         "sessionCompleted": {
           "subject": "[Mentorat] Comment s'est passée votre session ?",
-          "body": "Bonjour {recipientName},\n\nVotre session du {date} avec {otherName} est terminée.\n\nVotre avis aide votre mentor à progresser et les autres mentorés à choisir. Laissez-le ici :\n{url}\n\nL'équipe Digizelle Mentorat"
+          "body": "Bonjour {recipientName},\n\nVotre session du {date} avec {otherName} est terminée.\n\nVotre avis aide votre mentor à progresser et les autres mentoré·es à choisir. Laissez-le ici :\n{url}\n\nL'équipe Digizelle Mentorat"
         },
         "mentorApproved": {
           "subject": "[Mentorat] Votre profil mentor est validé 🎉",
           "body": "Bonjour {recipientName},\n\nFélicitations, votre profil mentor a été validé par notre équipe. Il est désormais visible publiquement sur Mentorat.\n\nGérez vos disponibilités et vos demandes :\n{url}\n\nL'équipe Digizelle Mentorat"
+        },
+        "mentorshipResumed": {
+          "subject": "[Mentorat] Votre mentorat a repris",
+          "body": "Bonjour {recipientName},\n\n{senderName} a repris votre mentorat. Vous pouvez continuer vos échanges et planifier vos prochaines sessions.\n\n{url}\n\nL'équipe Digizelle Mentorat"
+        },
+        "mentorshipCompleted": {
+          "subject": "[Mentorat] Votre mentorat est terminé",
+          "body": "Bonjour {recipientName},\n\nVotre mentorat avec {senderName} est terminé. Merci pour ce parcours partagé.\n\nConsultez vos objectifs et sessions :\n{url}\n\nL'équipe Digizelle Mentorat"
+        },
+        "mentorshipTerminated": {
+          "subject": "[Mentorat] Votre mentorat a pris fin",
+          "body": "Bonjour {recipientName},\n\nVotre mentorat avec {senderName} a pris fin. Consultez le détail pour revoir les informations utiles.\n\n{url}\n\nL'équipe Digizelle Mentorat"
         }
       },
       "bodies": {
@@ -1564,11 +1590,17 @@
         "SESSION_REMINDER": "Votre session approche. Préparez vos questions et rejoignez le créneau au moment voulu.",
         "SESSION_CANCELLED": "Une session a été annulée. Vous pouvez en planifier une autre depuis votre agenda.",
         "SESSION_RESCHEDULED": "Une session a été replanifiée. Vérifiez le nouveau créneau dans votre agenda.",
-        "SESSION_COMPLETED": "Votre session est terminée. Laissez votre avis : il aide votre mentor et les autres mentorés.",
+        "SESSION_COMPLETED": "Votre session est terminée. Laissez votre avis : il aide votre mentor et les autres mentoré·es.",
+        "MENTORSHIP_PAUSED": "Votre mentorat a été mis en pause par votre binôme.",
+        "MENTORSHIP_RESUMED": "Votre binôme a repris le mentorat. Vous pouvez reprendre vos échanges et planifier vos sessions.",
+        "MENTORSHIP_COMPLETED": "Votre mentorat est terminé. Consultez le détail pour revoir les objectifs et sessions passés.",
+        "MENTORSHIP_TERMINATED": "Votre mentorat a pris fin. Consultez le détail pour voir les prochaines étapes.",
         "NEW_MESSAGE": "Vous avez reçu un nouveau message.",
         "REVIEW_RECEIVED": "Vous avez reçu un nouvel avis. Consultez-le depuis votre profil.",
         "MENTOR_APPROVED": "Bienvenue dans le programme : votre candidature mentor a été acceptée.",
         "MENTOR_REJECTED": "Votre candidature mentor n’a pas été retenue cette fois-ci. L’équipe Digizelle peut vous accompagner pour réessayer.",
+        "MENTOR_SUSPENDED": "Votre profil est suspendu. Consultez votre profil ou contactez l’équipe Digizelle.",
+        "MENTOR_REINSTATED": "Votre profil est de nouveau actif et visible selon vos disponibilités.",
         "POST_REPLY": "Quelqu’un a répondu à votre publication. Ouvrez-la pour lire la suite de la discussion.",
         "COMMENT_REPLY": "Quelqu’un a répondu à votre commentaire.",
         "MENTION": "Quelqu’un vous a mentionné dans une discussion. Ouvrez-la pour voir le contexte.",
@@ -1587,7 +1619,7 @@
     },
     "reviews": {
       "rateTitle": "Laissez votre avis",
-      "rateSubtitle": "Votre retour aide les autres mentorés à choisir.",
+      "rateSubtitle": "Votre retour aide les autres mentoré·es à choisir.",
       "rateLabel": "Note",
       "commentLabel": "Commentaire (optionnel)",
       "commentPlaceholder": "Décrivez votre expérience…",
@@ -1600,7 +1632,7 @@
     "availability": {
       "metaTitle": "Mes disponibilités",
       "title": "Mes disponibilités",
-      "subtitle": "Définissez vos plages horaires hebdomadaires. Les mentorés ne peuvent réserver des sessions que pendant ces créneaux.",
+      "subtitle": "Définissez vos plages horaires hebdomadaires. Les mentoré·es ne peuvent réserver des sessions que pendant ces créneaux.",
       "weeklyTitle": "Planning hebdomadaire",
       "timezoneLabel": "Fuseau horaire : {tz}",
       "helpText": "Les heures sont enregistrées dans votre fuseau ({tz}). Ajoutez plusieurs plages par jour si nécessaire.",
@@ -1646,8 +1678,8 @@
     },
     "profileEdit": {
       "mentorTitle": "Modifier mon profil mentor",
-      "mentorSubtitle": "Soignez votre profil pour attirer les bons mentorés. Tous les champs marqués sont publiés sur votre fiche publique.",
-      "menteeTitle": "Modifier mon profil mentoré",
+      "mentorSubtitle": "Soignez votre profil pour attirer les bons mentoré·es. Tous les champs marqués sont publiés sur votre fiche publique.",
+      "menteeTitle": "Modifier mon profil mentoré·e",
       "previewLabel": "Aperçu public",
       "saveCta": "Enregistrer",
       "saveSuccess": "Profil enregistré.",
@@ -1695,7 +1727,7 @@
         "photoUrl": "URL de la photo",
         "linkedinUrl": "Profil LinkedIn",
         "isAcceptingMentees": "J'accepte de nouvelles demandes de mentorat",
-        "maxConcurrentMentees": "Mentorés simultanés (max)",
+        "maxConcurrentMentees": "mentoré·es simultanés (max)",
         "responseTime": "Délai de réponse habituel",
         "skillLevel": "Niveau",
         "yearsOfPractice": "Années de pratique",
@@ -1891,9 +1923,9 @@
         "availabilityHint": "Les créneaux exacts s'affichent après acceptation de votre demande."
       },
       "ctaRequest": "Demander un mentor",
-      "ctaRequestDisabled": "Le mentor n'accepte pas de nouveaux mentorés",
+      "ctaRequestDisabled": "Le mentor n'accepte pas de nouveaux mentoré·es",
       "ctaEditProfile": "Modifier mon profil",
-      "notAcceptingNotice": "Ce mentor ne prend pas de nouveaux mentorés pour le moment.",
+      "notAcceptingNotice": "Ce mentor ne prend pas de nouveaux mentoré·es pour le moment.",
       "modal": {
         "title": "Envoyer une demande à {name}",
         "description": "Présentez-vous brièvement et précisez ce que vous voulez travailler ensemble.",
@@ -1932,17 +1964,17 @@
       "upcomingSessions": "Prochaines sessions",
       "quickAccess": "Accès rapide",
       "noProfile": "Choisis ton parcours pour commencer",
-      "becomeMentee": "Devenir mentorée",
+      "becomeMentee": "Devenir mentoré·e",
       "becomeMentor": "Devenir mentor"
     },
     "onboarding": {
       "metaTitle": "Démarrer avec Mentorat",
-      "metaDescription": "Préparez votre profil mentoré pour recevoir des suggestions personnalisées.",
+      "metaDescription": "Préparez votre profil mentoré·e pour recevoir des suggestions personnalisées.",
       "breadcrumb": "Onboarding",
       "title": "Bienvenue sur",
       "titleHighlight": "Mentorat.",
       "subtitle": "Trois étapes pour personnaliser vos suggestions de mentors.",
-      "prefillNotice": "Vous avez déjà un profil mentoré. Mettez-le à jour si vos objectifs ont changé.",
+      "prefillNotice": "Vous avez déjà un profil mentoré·e. Mettez-le à jour si vos objectifs ont changé.",
       "stepIndicator": "Étape {current} / {total}",
       "step1": {
         "title": "Tes objectifs sur Mentorat",
@@ -2094,7 +2126,7 @@
       },
       "step1": {
         "title": "Profil mentor",
-        "subtitle": "Présentez-vous en quelques mots — ce que verront les mentorés.",
+        "subtitle": "Présentez-vous en quelques mots — ce que verront les mentoré·es.",
         "headlineLabel": "Titre du profil",
         "headlinePlaceholder": "Ex : Tech Lead — j'aide les juniors à structurer leur code",
         "headlineHint": "120 caractères maximum.",
@@ -2140,7 +2172,7 @@
           "IN_PERSON": "En présentiel",
           "HYBRID": "Hybride"
         },
-        "maxMenteesLabel": "Nombre maximum de mentorés simultanés",
+        "maxMenteesLabel": "Nombre maximum de mentoré·es simultanés",
         "responseTimeLabel": "Délai de réponse habituel",
         "responseTime": {
           "WITHIN_HOUR": "Sous une heure",
@@ -2166,7 +2198,7 @@
         "charteCards": {
           "0": {
             "title": "Bienveillance & écoute active",
-            "desc": "Je m'engage à écouter sans juger, à poser des questions ouvertes, à respecter le rythme de ma mentorée."
+            "desc": "Je m'engage à écouter sans juger, à poser des questions ouvertes, à respecter le rythme de ma mentoré·e."
           },
           "1": {
             "title": "Confidentialité",
@@ -2205,7 +2237,7 @@
         }
       },
       "menteeTypes": {
-        "label": "Mentorées que tu peux accompagner",
+        "label": "mentoré·es que tu peux accompagner",
         "hint": "Coche tous les profils auxquels tu te sens utile.",
         "items": {
           "career-change": {
@@ -2672,7 +2704,7 @@
         "date": "28 février 2026",
         "slug": "devenir-mentor-guide",
         "excerpt": "Un quart d'heure par mois suffit. Comment bien démarrer comme mentor·e Digizelle, et ce qu'on attend vraiment de vous.",
-        "body": "Devenir mentor·e ne demande pas d'être expert·e senior. Trois ans d'expérience suffisent, et surtout : l'envie de transmettre. Notre matching propose un mentoré qui correspond à votre disponibilité, vos compétences et votre énergie.\n\nUne séance dure 30 minutes par mois. On vous donne un canevas pour démarrer, des ressources pour prolonger, et un·e référent·e pour échanger entre mentors. Le reste vient naturellement."
+        "body": "Devenir mentor·e ne demande pas d'être expert·e senior. Trois ans d'expérience suffisent, et surtout : l'envie de transmettre. Notre matching propose un mentoré·e qui correspond à votre disponibilité, vos compétences et votre énergie.\n\nUne séance dure 30 minutes par mois. On vous donne un canevas pour démarrer, des ressources pour prolonger, et un·e référent·e pour échanger entre mentors. Le reste vient naturellement."
       },
       "5": {
         "title": "Notre stack 2026 — comment on bosse",
@@ -2923,7 +2955,7 @@
           "n": "3",
           "icon": "☷",
           "title": "Le portrait",
-          "desc": "Une mentorée, un mentor, une histoire."
+          "desc": "Une mentoré·e, un mentor, une histoire."
         },
         "3": {
           "n": "4",
@@ -3213,7 +3245,7 @@
           },
           "findMentor": {
             "q": "Comment trouver un mentor ?",
-            "a": "Une fois inscrit·e à Mentorat, tu remplis ton profil mentoré (objectifs, compétences à développer, langues, fuseau horaire) et notre algorithme te propose des mentors compatibles. Tu peux aussi explorer le catalogue libre sur /mentora/discover et envoyer une demande à qui t'intéresse."
+            "a": "Une fois inscrit·e à Mentorat, tu remplis ton profil mentoré·e (objectifs, compétences à développer, langues, fuseau horaire) et notre algorithme te propose des mentors compatibles. Tu peux aussi explorer le catalogue libre sur /mentora/discover et envoyer une demande à qui t'intéresse."
           },
           "becomeMentor": {
             "q": "Comment devenir mentor ?",
@@ -3221,7 +3253,7 @@
           },
           "paid": {
             "q": "C'est rémunéré ?",
-            "a": "Non, le mentorat est entièrement bénévole. Les mentors donnent leur temps gratuitement. Pour les mentorés, c'est gratuit également. C'est notre engagement éthique : aider les jeunes ne doit pas dépendre de leurs moyens."
+            "a": "Non, le mentorat est entièrement bénévole. Les mentors donnent leur temps gratuitement. Pour les mentoré·es, c'est gratuit également. C'est notre engagement éthique : aider les jeunes ne doit pas dépendre de leurs moyens."
           },
           "duration": {
             "q": "Combien de temps dure un mentorat ?",
@@ -3357,11 +3389,11 @@
       },
       "data": {
         "title": "Données collectées",
-        "body": "Nous appliquons le principe de minimisation : seules les données strictement nécessaires à chaque finalité sont collectées.\n\n— Formulaire de contact : prénom, nom, email, sujet, message. Base légale : intérêt légitime (répondre à votre demande).\n— Inscription Mentorat : prénom, nom, email, mot de passe haché (bcrypt), rôle (apprenant·e / mentor / partenaire), date d'inscription. Base légale : exécution du contrat associatif.\n— Profil mentor/mentoré : compétences, disponibilités, parcours, photo facultative. Base légale : consentement explicite.\n— Newsletter : email, source d'inscription, date. Base légale : consentement (opt-in).\n— Données techniques : adresse IP tronquée, user-agent, pages visitées (logs serveur, statistiques agrégées).\n— Cookies techniques : session, jeton CSRF, préférence de thème. Voir la page Cookies.\n\nAucune donnée sensible (origine, opinions politiques, religion, santé, orientation sexuelle) n'est collectée."
+        "body": "Nous appliquons le principe de minimisation : seules les données strictement nécessaires à chaque finalité sont collectées.\n\n— Formulaire de contact : prénom, nom, email, sujet, message. Base légale : intérêt légitime (répondre à votre demande).\n— Inscription Mentorat : prénom, nom, email, mot de passe haché (bcrypt), rôle (apprenant·e / mentor / partenaire), date d'inscription. Base légale : exécution du contrat associatif.\n— Profil mentor/mentoré·e : compétences, disponibilités, parcours, photo facultative. Base légale : consentement explicite.\n— Newsletter : email, source d'inscription, date. Base légale : consentement (opt-in).\n— Données techniques : adresse IP tronquée, user-agent, pages visitées (logs serveur, statistiques agrégées).\n— Cookies techniques : session, jeton CSRF, préférence de thème. Voir la page Cookies.\n\nAucune donnée sensible (origine, opinions politiques, religion, santé, orientation sexuelle) n'est collectée."
       },
       "purpose": {
         "title": "Finalités",
-        "body": "Vos données sont utilisées exclusivement pour les finalités suivantes :\n• Répondre à vos demandes (contact, presse, partenariat)\n• Gérer votre compte sur l'espace Mentorat et le matching mentor/mentoré\n• Vous envoyer la newsletter Digizelle, à laquelle vous êtes librement abonné·e\n• Vous informer d'événements ou de programmes auxquels vous êtes inscrit·e\n• Assurer la sécurité, la disponibilité et l'amélioration du site\n• Répondre à des obligations légales (réquisitions judiciaires)\n\nVos données ne sont jamais revendues. Aucun profilage publicitaire n'est réalisé."
+        "body": "Vos données sont utilisées exclusivement pour les finalités suivantes :\n• Répondre à vos demandes (contact, presse, partenariat)\n• Gérer votre compte sur l'espace Mentorat et le matching mentor/mentoré·e\n• Vous envoyer la newsletter Digizelle, à laquelle vous êtes librement abonné·e\n• Vous informer d'événements ou de programmes auxquels vous êtes inscrit·e\n• Assurer la sécurité, la disponibilité et l'amélioration du site\n• Répondre à des obligations légales (réquisitions judiciaires)\n\nVos données ne sont jamais revendues. Aucun profilage publicitaire n'est réalisé."
       },
       "retention": {
         "title": "Durée de conservation",
@@ -3771,7 +3803,7 @@
       "profileCta": "Voir le profil",
       "memberCount": "{count, plural, =0 {0 membre} =1 {1 membre} other {# membres}}",
       "directoryTitle": "Membres · {count, number}",
-      "directorySubtitle": "Mentors · Mentorées · Anciennes promos"
+      "directorySubtitle": "Mentors · mentoré·es · Anciennes promos"
     },
     "member": {
       "metaTitle": "@{handle} — Communauté Digizelle",
@@ -4495,7 +4527,7 @@
           "overview": "Pilotage",
           "cycles": "Cycles",
           "mentors": "Mentors",
-          "mentees": "Mentorées",
+          "mentees": "mentoré·es",
           "matching": "Matching",
           "moderation": "Modération",
           "communications": "Communications",
@@ -4514,11 +4546,11 @@
           "home": "Accueil",
           "discover": "Trouver un mentor",
           "mentors": "Mes mentors",
-          "mentees": "Mes mentorées",
+          "mentees": "Mes mentoré·es",
           "sessions": "Sessions",
           "messages": "Messages",
           "resources": "Ressources",
-          "becomeMentee": "Devenir mentorée",
+          "becomeMentee": "Devenir mentoré·e",
           "becomeMentor": "Devenir mentor"
         }
       },
@@ -4530,12 +4562,12 @@
         "backToSite": "← Site",
         "logout": "Se déconnecter",
         "searchMentee": "Rechercher mentors, sessions...",
-        "searchMentor": "Rechercher mentorées, sessions...",
-        "searchAdmin": "Rechercher mentors, mentorées, cycles...",
+        "searchMentor": "Rechercher mentoré·es, sessions...",
+        "searchAdmin": "Rechercher mentors, mentoré·es, cycles...",
         "searchCommunity": "Rechercher posts, membres, canaux..."
       },
       "profile": {
-        "mentee": "Mentorée",
+        "mentee": "mentoré·e",
         "mentor": "Mentor",
         "admin": "Admin Digizelle",
         "community": "Membre"

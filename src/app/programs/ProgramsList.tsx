@@ -29,7 +29,7 @@ const tagToFilter: Record<ProgramMeta['key'], ProgramFilter> = {
 };
 
 /**
- * Client list — renders the four program cards and listens to the segmented
+ * Client list — renders the four program cards and listens to the program
  * filter to hide non-matching ones. Card-level state is local-only; this lets
  * the parent server component keep all translation lookups static.
  */
@@ -54,7 +54,7 @@ export default function ProgramsList() {
 
   return (
     <>
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 32 }}>
+      <div className="dz-seg-wrap" style={{ marginTop: 32 }}>
         <ProgramsFilter onChange={setFilter} />
       </div>
 

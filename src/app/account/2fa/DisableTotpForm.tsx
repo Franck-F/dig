@@ -145,7 +145,7 @@ export default function DisableTotpForm() {
             padding: '10px 18px',
             borderRadius: 10,
             border: 'none',
-            background: pending ? 'rgba(217,78,146,0.30)' : 'linear-gradient(135deg, #d94e92, #a8235e)',
+            background: pending ? 'rgba(217,78,146,0.30)' : "var(--brand-violet-action)",
             color: 'white',
             fontSize: 13,
             fontWeight: 700,

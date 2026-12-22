@@ -123,7 +123,7 @@ export default async function ChannelsDirectoryPage() {
                           padding: '8px 14px',
                           borderRadius: 9,
                           border: 'none',
-                          background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+                          background: "var(--brand-violet-action)",
                           color: 'white',
                           fontSize: 12,
                           fontWeight: 700,

@@ -598,10 +598,20 @@ export default async function MentoratAdminPage({
           opacity: 1;
           color: #7301FF;
         }
+        @media (max-width: 760px) {
+          .dz-pilotage-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+          .dz-pilotage-matching-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        }
+        @media (max-width: 900px) {
+          .dz-pilotage-main-grid { grid-template-columns: minmax(0, 1fr) !important; }
+        }
+        @media (max-width: 380px) {
+          .dz-pilotage-kpis { grid-template-columns: minmax(0, 1fr) !important; }
+        }
       `}</style>
 
       {/* Two-column grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20 }}>
+      <div className="dz-pilotage-main-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
           {/* Sessions par mois — chart bars are individual links to the
               report filtered by the bar's month. The range buttons reload
@@ -653,7 +663,7 @@ export default async function MentoratAdminPage({
                     marginLeft: 4,
                     padding: '6px 12px',
                     borderRadius: 8,
-                    background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+                    background: "var(--brand-violet-action)",
                     color: 'white',
                     fontSize: 11,
                     fontWeight: 700,
@@ -762,7 +772,7 @@ export default async function MentoratAdminPage({
                 style={{
                   padding: '6px 14px',
                   borderRadius: 8,
-                  background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+                  background: "var(--brand-violet-action)",
                   color: 'white',
                   fontSize: 12,
                   fontWeight: 700,
@@ -774,6 +784,7 @@ export default async function MentoratAdminPage({
               </Link>
             </div>
             <div
+              className="dz-pilotage-matching-tiles"
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',

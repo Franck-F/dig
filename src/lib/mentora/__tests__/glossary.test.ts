@@ -42,15 +42,9 @@ test('le terme retenu pour mentee est présent dans fr.json', () => {
   assert.ok(frStrings.some((s) => s.includes(mentee.preferred)));
 });
 
-// Alignment is scheduled for the i18n phase (plan phase 4, open question 5):
-// until then the variants coexist and this check is reported as todo.
-test(
-  'aucune variante interdite du glossaire dans fr.json',
-  { todo: 'alignement de la terminologie en phase 4 (point ouvert 5)' },
-  () => {
-    const found = glossary.terms.flatMap((t) =>
-      t.forbidden.map((v) => [v, countForbidden(t, v)] as const).filter(([, n]) => n > 0),
-    );
-    assert.deepEqual(found, []);
-  },
-);
+test('aucune variante interdite du glossaire dans fr.json', () => {
+  const found = glossary.terms.flatMap((t) =>
+    t.forbidden.map((v) => [v, countForbidden(t, v)] as const).filter(([, n]) => n > 0),
+  );
+  assert.deepEqual(found, []);
+});

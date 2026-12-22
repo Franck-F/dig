@@ -310,7 +310,7 @@ function primaryBtn(pending: boolean): React.CSSProperties {
     padding: '10px 20px',
     borderRadius: 10,
     border: 'none',
-    background: pending ? 'rgba(115,1,255,0.45)' : 'linear-gradient(135deg, #7301FF, #A34BF5)',
+    background: pending ? 'rgba(98,67,168,0.45)' : 'var(--brand-violet-action)',
     color: 'white',
     fontSize: 13,
     fontWeight: 700,

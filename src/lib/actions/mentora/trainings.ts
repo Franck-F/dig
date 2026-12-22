@@ -1,8 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { prisma } from '@/lib/prisma';
-import { isKnownTrainingSlug } from '@/lib/mentora/trainings';
+import { markTrainingCompleted as completeTraining } from '@/lib/mentora/services/training';
 import { type ActionResult, errorResult, handleError, requireUser, successResult } from './_helpers';
 
 /**
@@ -14,13 +13,7 @@ import { type ActionResult, errorResult, handleError, requireUser, successResult
 export async function markTrainingCompleted(slug: string): Promise<ActionResult<{ slug: string }>> {
   try {
     const ctx = await requireUser();
-    if (!isKnownTrainingSlug(slug)) return errorResult('invalidInput');
-
-    await prisma.mentoraTrainingCompletion.upsert({
-      where: { userId_moduleSlug: { userId: ctx.userId, moduleSlug: slug } },
-      create: { userId: ctx.userId, moduleSlug: slug },
-      update: {},
-    });
+    if (!(await completeTraining(ctx.userId, slug))) return errorResult('invalidInput');
 
     revalidatePath('/mentora/dashboard/resources');
     revalidatePath('/mentora/dashboard');

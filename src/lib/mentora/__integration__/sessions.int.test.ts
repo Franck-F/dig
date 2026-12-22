@@ -1,7 +1,7 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { actAs, createMentee, createMentor, createMentorship, prisma, resetData, slotInDays } from '@/test-setup/db';
+import { actAs, createMentee, createMentor, createMentorship, createSession, prisma, resetData, slotInDays } from '@/test-setup/db';
 import * as sessions from '@/lib/actions/mentora/sessions';
 import { GET as cronGET } from '@/app/api/cron/sessions-reminder/route';
 
@@ -67,9 +67,7 @@ test('M14 : un lien de visio javascript: est refusé', async () => {
 
 test('B7 : la clôture par le mentor invite le mentee à laisser un avis', async () => {
   const { mentor, mentee, mentorship } = await pair();
-  const s = await prisma.session.create({
-    data: { mentorshipId: mentorship.id, scheduledAt: new Date(Date.now() - 2 * 3600_000), durationMinutes: 60, status: 'SCHEDULED' },
-  });
+  const s = await createSession(mentorship.id, new Date(Date.now() - 2 * 3600_000));
   actAs(mentor.user.id);
   assert.equal((await sessions.completeSession({ sessionId: s.id })).status, 'success');
   const notifs = await prisma.notification.findMany({ where: { userId: mentee.user.id }, select: { type: true } });
@@ -78,12 +76,8 @@ test('B7 : la clôture par le mentor invite le mentee à laisser un avis', async
 
 test('B8 : le cron clôt les séances finies depuis plus de 48 h, pas les autres', async () => {
   const { mentee, mentorship } = await pair();
-  const old = await prisma.session.create({
-    data: { mentorshipId: mentorship.id, scheduledAt: new Date(Date.now() - 72 * 3600_000), durationMinutes: 60, status: 'SCHEDULED' },
-  });
-  const recent = await prisma.session.create({
-    data: { mentorshipId: mentorship.id, scheduledAt: new Date(Date.now() - 24 * 3600_000), durationMinutes: 60, status: 'SCHEDULED' },
-  });
+  const old = await createSession(mentorship.id, new Date(Date.now() - 72 * 3600_000));
+  const recent = await createSession(mentorship.id, new Date(Date.now() - 24 * 3600_000));
   const res = await cronGET(
     new Request('http://localhost/api/cron/sessions-reminder', { headers: { authorization: 'Bearer integration-cron-secret' } }),
   );
@@ -103,39 +97,27 @@ test('le cron refuse un appel sans le secret', async () => {
 
 // ── Known bugs not fixed yet (phase 2d) ────────────────────────────────
 
-test(
-  "une séance future ne peut pas être marquée terminée",
-  { todo: 'phase 2d : machine à états des séances (COMPLETED après le début)' },
-  async () => {
+test("une séance future ne peut pas être marquée terminée", async () => {
     const { mentor, mentorship } = await pair();
-    const s = await prisma.session.create({
-      data: { mentorshipId: mentorship.id, scheduledAt: slotInDays(5), durationMinutes: 60, status: 'SCHEDULED' },
-    });
+    const s = await createSession(mentorship.id, slotInDays(5));
     actAs(mentor.user.id);
     assert.equal(errorOf(await sessions.completeSession({ sessionId: s.id })), 'mentora.errors.invalidStatus');
-  },
-);
+});
 
-test(
-  'une séance commencée ne peut plus être annulée',
-  { todo: 'phase 2d : annulation avant le début seulement' },
-  async () => {
+test('une séance commencée ne peut plus être annulée', async () => {
     const { mentee, mentorship } = await pair();
-    const s = await prisma.session.create({
-      data: { mentorshipId: mentorship.id, scheduledAt: new Date(Date.now() - 10 * 60_000), durationMinutes: 60, status: 'SCHEDULED' },
-    });
+    const s = await createSession(mentorship.id, new Date(Date.now() - 10 * 60_000));
     actAs(mentee.user.id);
     assert.equal(
       errorOf(await sessions.cancelSession({ sessionId: s.id, reason: 'Trop tard pour annuler' })),
       'mentora.errors.invalidStatus',
     );
-  },
-);
+});
 
-test(
-  "l'absence d'un participant (NO_SHOW) peut être enregistrée",
-  { todo: 'phase 2d : NO_SHOW jamais écrit (B8)' },
-  () => {
-    assert.equal(typeof (sessions as Record<string, unknown>).markSessionNoShow, 'function');
-  },
-);
+test("l'absence d'un participant (NO_SHOW) peut être enregistrée", async () => {
+  const { mentor, mentorship } = await pair();
+  const session = await createSession(mentorship.id, new Date(Date.now() - 2 * 60 * 60_000));
+  actAs(mentor.user.id);
+  assert.equal((await sessions.markSessionNoShow({ sessionId: session.id })).status, 'success');
+  assert.equal((await prisma.session.findUniqueOrThrow({ where: { id: session.id } })).status, 'NO_SHOW');
+});

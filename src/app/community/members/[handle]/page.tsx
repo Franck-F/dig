@@ -267,6 +267,7 @@ export default async function MemberProfilePage({
 
       <section className="dz-section" style={{ paddingTop: 0 }}>
         <div
+          className="dz-community-member-layout"
           style={{
             display: 'grid',
             gridTemplateColumns: 'minmax(220px, 280px) minmax(0, 1fr)',
@@ -434,6 +435,11 @@ export default async function MemberProfilePage({
           </div>
         </div>
       </section>
+      <style>{`
+        @media (max-width: 760px) {
+          .dz-community-member-layout { grid-template-columns: minmax(0, 1fr) !important; }
+        }
+      `}</style>
     </>
   );
 }

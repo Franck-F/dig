@@ -232,7 +232,7 @@ export default function QuickComposer({ channelSlug, channelName }: Props) {
             borderRadius: 10,
             border: 'none',
             background: canSubmit
-              ? 'linear-gradient(135deg, #7301FF, #A34BF5)'
+              ? "var(--brand-violet-action)"
               : 'rgba(115,1,255,0.30)',
             color: '#fff',
             fontSize: 13,

@@ -187,7 +187,7 @@ export default async function DiscoverPage({
                     marginTop: 18,
                     padding: '10px 22px',
                     borderRadius: 10,
-                    background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+                    background: "var(--brand-violet-action)",
                     color: '#fff',
                     fontSize: 13,
                     fontWeight: 700,

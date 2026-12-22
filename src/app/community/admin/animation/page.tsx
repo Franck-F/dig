@@ -112,7 +112,7 @@ export default async function CommunityAnimationPage() {
               padding: '9px 16px',
               borderRadius: 10,
               border: 'none',
-              background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+              background: "var(--brand-violet-action)",
               color: 'white',
               fontSize: 12,
               fontWeight: 700,
@@ -125,6 +125,7 @@ export default async function CommunityAnimationPage() {
           </a>
         </div>
         <div
+          className="dz-admin-week-grid"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(7, 1fr)',
@@ -276,6 +277,11 @@ export default async function CommunityAnimationPage() {
           submitLabel={tBroadcast('submit')}
         />
       </div>
+      <style>{`
+        @media (max-width: 760px) {
+          .dz-admin-week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        }
+      `}</style>
     </div>
   );
 }

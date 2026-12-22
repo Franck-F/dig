@@ -116,7 +116,7 @@ export default function DataPortabilityPanel() {
           border: 'none',
           background: pending
             ? 'rgba(115,1,255,0.30)'
-            : 'linear-gradient(135deg, #7301FF, #A34BF5)',
+            : "var(--brand-violet-action)",
           color: 'white',
           fontSize: 13,
           fontWeight: 700,

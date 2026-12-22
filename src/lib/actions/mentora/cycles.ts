@@ -4,10 +4,16 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { CyclePhase, CycleStatus } from '@prisma/client';
 
-import { prisma } from '@/lib/prisma';
 import { MentoratError, requireAdmin } from './_helpers';
 import { logAdmin } from '@/lib/audit/log';
 import { requireSuperAdmin } from '@/lib/auth/super-admin';
+import {
+  createCycle as createCycleInService,
+  CycleServiceError,
+  deleteCycle as deleteCycleInService,
+  updateCyclePhase as updateCyclePhaseInService,
+  updateCycleStatus as updateCycleStatusInService,
+} from '@/lib/mentora/services/cycles';
 
 /**
  * Mentorat cycle (cohort) CRUD. Admin-only — every action goes through
@@ -49,16 +55,6 @@ async function ensureAdmin() {
   }
 }
 
-function slugify(input: string): string {
-  return input
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
-}
-
 const createSchema = z
   .object({
     name: z.string().trim().min(3).max(80),
@@ -83,39 +79,27 @@ export async function createCycle(input: z.input<typeof createSchema>): Promise<
     const parsed = createSchema.safeParse(input);
     if (!parsed.success) return err(parsed.error.issues[0]?.message ?? 'invalid_input');
 
-    // Slug uniqueness — append -2/-3/… when needed.
-    const base = slugify(parsed.data.name) || 'cycle';
-    let slug = base;
-    let suffix = 2;
-    while (await prisma.cycle.findUnique({ where: { slug } })) {
-      slug = `${base}-${suffix++}`;
-      if (suffix > 50) return err('slug_collision');
-    }
-
-    const cycle = await prisma.cycle.create({
-      data: {
+    const cycle = await createCycleInService({
         name: parsed.data.name,
-        slug,
         startsAt: new Date(parsed.data.startsAt),
         endsAt: new Date(parsed.data.endsAt),
         description: parsed.data.description ?? null,
         phase: parsed.data.phase ?? CyclePhase.ONBOARDING,
         status: parsed.data.status ?? CycleStatus.DRAFT,
         createdById: me.userId,
-      },
-      select: { id: true, slug: true },
     });
 
     await logAdmin(userId, {
       action: 'cycle.create',
       targetType: 'Cycle',
       targetId: cycle.id,
-      payload: { slug, name: parsed.data.name },
+      payload: { slug: cycle.slug, name: parsed.data.name },
     });
     revalidatePath('/mentora/admin');
     revalidatePath('/mentora/admin/cycles');
     return ok(cycle);
   } catch (e) {
+    if (e instanceof CycleServiceError && e.code === 'slugCollision') return err('slug_collision');
     if (ADMIN_GUARD_CODES.has((e as Error).message)) return err((e as Error).message);
     console.error('[cycles.create]', e);
     return err('server_error');
@@ -133,26 +117,20 @@ export async function updateCyclePhase(input: z.input<typeof updatePhaseSchema>)
     const parsed = updatePhaseSchema.safeParse(input);
     if (!parsed.success) return err('invalid_input');
 
-    const cycle = await prisma.cycle.findUnique({
-      where: { id: parsed.data.cycleId },
-      select: { id: true, phase: true, status: true },
-    });
-    if (!cycle) return err('not_found');
-    if (cycle.status === CycleStatus.ARCHIVED) return err('archived');
-
-    await prisma.cycle.update({
-      where: { id: parsed.data.cycleId },
-      data: { phase: parsed.data.phase },
-    });
+    const cycle = await updateCyclePhaseInService({ cycleId: parsed.data.cycleId, phase: parsed.data.phase });
     await logAdmin(me.userId, {
       action: 'cycle.phase_change',
       targetType: 'Cycle',
       targetId: cycle.id,
-      payload: { from: cycle.phase, to: parsed.data.phase },
+      payload: { from: cycle.from, to: cycle.to },
     });
     revalidatePath('/mentora/admin/cycles');
     return ok();
   } catch (e) {
+    if (e instanceof CycleServiceError) {
+      if (e.code === 'notFound') return err('not_found');
+      if (e.code === 'archived') return err('archived');
+    }
     if (ADMIN_GUARD_CODES.has((e as Error).message)) return err((e as Error).message);
     return err('server_error');
   }
@@ -169,42 +147,18 @@ export async function updateCycleStatus(input: z.input<typeof updateStatusSchema
     const parsed = updateStatusSchema.safeParse(input);
     if (!parsed.success) return err('invalid_input');
 
-    const cycle = await prisma.cycle.findUnique({
-      where: { id: parsed.data.cycleId },
-      select: { id: true, status: true },
-    });
-    if (!cycle) return err('not_found');
-
-    // Only one ACTIVE cycle at a time. If the admin promotes a draft
-    // to ACTIVE, demote any current active cycle to ARCHIVED to keep
-    // the invariant.
-    if (parsed.data.status === CycleStatus.ACTIVE) {
-      await prisma.cycle.updateMany({
-        where: {
-          status: CycleStatus.ACTIVE,
-          NOT: { id: parsed.data.cycleId },
-        },
-        data: { status: CycleStatus.ARCHIVED, archivedAt: new Date() },
-      });
-    }
-
-    await prisma.cycle.update({
-      where: { id: parsed.data.cycleId },
-      data: {
-        status: parsed.data.status,
-        archivedAt: parsed.data.status === CycleStatus.ARCHIVED ? new Date() : null,
-      },
-    });
+    const cycle = await updateCycleStatusInService({ cycleId: parsed.data.cycleId, status: parsed.data.status });
     await logAdmin(me.userId, {
       action: 'cycle.status_change',
       targetType: 'Cycle',
       targetId: cycle.id,
-      payload: { from: cycle.status, to: parsed.data.status },
+      payload: { from: cycle.from, to: cycle.to },
     });
     revalidatePath('/mentora/admin');
     revalidatePath('/mentora/admin/cycles');
     return ok();
   } catch (e) {
+    if (e instanceof CycleServiceError && e.code === 'notFound') return err('not_found');
     if (ADMIN_GUARD_CODES.has((e as Error).message)) return err((e as Error).message);
     return err('server_error');
   }
@@ -228,14 +182,7 @@ export async function deleteCycle(input: z.input<typeof deleteSchema>): Promise<
 
     // Refuse to delete an ACTIVE cycle — admin must archive first
     // (deliberate two-step to prevent accidental data loss in pilot).
-    const cycle = await prisma.cycle.findUnique({
-      where: { id: parsed.data.cycleId },
-      select: { id: true, status: true, name: true },
-    });
-    if (!cycle) return err('not_found');
-    if (cycle.status === CycleStatus.ACTIVE) return err('active_cannot_delete');
-
-    await prisma.cycle.delete({ where: { id: cycle.id } });
+    const cycle = await deleteCycleInService(parsed.data.cycleId);
     await logAdmin(guard.userId, {
       action: 'cycle.delete',
       targetType: 'Cycle',
@@ -245,6 +192,10 @@ export async function deleteCycle(input: z.input<typeof deleteSchema>): Promise<
     revalidatePath('/mentora/admin/cycles');
     return ok();
   } catch (e) {
+    if (e instanceof CycleServiceError) {
+      if (e.code === 'notFound') return err('not_found');
+      if (e.code === 'activeCannotDelete') return err('active_cannot_delete');
+    }
     if (ADMIN_GUARD_CODES.has((e as Error).message)) return err((e as Error).message);
     return err('server_error');
   }

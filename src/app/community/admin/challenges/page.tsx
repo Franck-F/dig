@@ -4,6 +4,7 @@ import type { ChallengeStatus } from '@prisma/client';
 
 import ChallengeCreatorModal from './_components/ChallengeCreatorModal';
 import ChallengeRowActions from './_components/ChallengeRowActions';
+import ResponsiveFilter from '@/components/ResponsiveFilter';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Défis · Admin Communauté' };
@@ -129,7 +130,7 @@ export default async function AdminChallengesPage({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))',
           gap: 12,
         }}
       >
@@ -176,48 +177,18 @@ export default async function AdminChallengesPage({
       </div>
 
       {/* Filter pills */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '0 4px' }}>
-        {filters.map((f) => {
-          const count = f.key ? countByStatus.get(f.key) ?? 0 : total;
-          const active = (filter ?? null) === f.key;
-          return (
-            <Link
-              key={String(f.key)}
-              href={
-                f.key
-                  ? `/community/admin/challenges?status=${f.key}`
-                  : '/community/admin/challenges'
-              }
-              style={{
-                padding: '7px 14px',
-                borderRadius: 999,
-                background: active ? '#7301FF' : 'white',
-                border: active ? '1px solid #7301FF' : '1px solid rgba(115,1,255,0.20)',
-                color: active ? 'white' : '#545b7a',
-                fontSize: 12,
-                fontWeight: 700,
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              {f.label}
-              <span
-                style={{
-                  fontSize: 11,
-                  padding: '1px 6px',
-                  borderRadius: 999,
-                  background: active ? 'rgba(255,255,255,0.25)' : 'rgba(115,1,255,0.10)',
-                  color: active ? 'white' : '#7301FF',
-                }}
-              >
-                {count}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
+      <ResponsiveFilter
+        label="Filtrer les défis"
+        value={filter ?? ''}
+        options={filters.map((item) => ({
+          value: item.key ?? '',
+          label: item.label,
+          count: item.key ? countByStatus.get(item.key) ?? 0 : total,
+          href: item.key
+            ? `/community/admin/challenges?status=${item.key}`
+            : '/community/admin/challenges',
+        }))}
+      />
 
       {/* Challenges list */}
       <div

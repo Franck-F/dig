@@ -219,7 +219,7 @@ export default function TwoFactorResetPanel({
                 background:
                   pending || reason.trim().length < 5
                     ? 'rgba(217,78,146,0.30)'
-                    : 'linear-gradient(135deg, #d94e92, #a8235e)',
+                    : "var(--brand-violet-action)",
                 color: 'white',
                 fontSize: 13,
                 fontWeight: 700,

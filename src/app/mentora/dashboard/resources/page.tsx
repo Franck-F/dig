@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ResourceCategory } from '@prisma/client';
+import ResponsiveFilter from '@/components/ResponsiveFilter';
 
 import { auth } from '@/auth';
 import { getCurrentRoleProfile } from '@/lib/mentora/current-profile';
@@ -80,6 +81,7 @@ export default async function ResourcesPage({
   if (!session?.user?.id) redirect('/login?next=/mentora/dashboard/resources');
 
   const t = await getTranslations('mentora.dashboard.resourcesPage');
+  const tCommon = await getTranslations('common');
   const sp = await searchParams;
   const filter: FilterValue = isFilterKey(sp.filter) ? sp.filter : 'all';
 
@@ -91,7 +93,7 @@ export default async function ResourcesPage({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       <TrainingsPanel userId={session.user.id} role={isMentor ? 'mentor' : 'mentee'} />
-      {isMentor ? <MentorView t={t} authorId={session.user.id} /> : <MenteeView t={t} filter={filter} />}
+      {isMentor ? <MentorView t={t} authorId={session.user.id} /> : <MenteeView t={t} filter={filter} filterLabel={tCommon('filter')} />}
     </div>
   );
 }
@@ -101,9 +103,11 @@ export default async function ResourcesPage({
 async function MenteeView({
   t,
   filter,
+  filterLabel,
 }: {
   t: Awaited<ReturnType<typeof getTranslations<'mentora.dashboard.resourcesPage'>>>;
   filter: FilterValue;
+  filterLabel: string;
 }) {
   const items = await listResourcesForAudience('MENTORA', {
     category: filter === 'all' ? undefined : FILTER_TO_DB[filter],
@@ -133,21 +137,18 @@ async function MenteeView({
         </p>
       </div>
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <FilterChip
-          href="/mentora/dashboard/resources"
-          active={filter === 'all'}
-          label={t('filterAll')}
-        />
-        {FILTER_KEYS.map((k) => (
-          <FilterChip
-            key={k}
-            href={`/mentora/dashboard/resources?filter=${k}`}
-            active={filter === k}
-            label={t(`filters.${k}`)}
-          />
-        ))}
-      </div>
+      <ResponsiveFilter
+        label={filterLabel}
+        value={filter}
+        options={[
+          { value: 'all', label: t('filterAll'), href: '/mentora/dashboard/resources' },
+          ...FILTER_KEYS.map((key) => ({
+            value: key,
+            label: t(`filters.${key}`),
+            href: `/mentora/dashboard/resources?filter=${key}`,
+          })),
+        ]}
+      />
 
       {featured && (
         <div
@@ -343,7 +344,7 @@ async function MenteeView({
                     padding: '11px 16px',
                     borderRadius: 11,
                     border: 'none',
-                    background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+                    background: "var(--brand-violet-action)",
                     color: 'white',
                     fontSize: 13,
                     fontWeight: 700,
@@ -417,7 +418,7 @@ async function MentorView({
           style={{
             padding: '10px 18px',
             borderRadius: 11,
-            background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+            background: "var(--brand-violet-action)",
             color: 'white',
             fontSize: 13,
             fontWeight: 700,
@@ -439,7 +440,7 @@ async function MentorView({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
             gap: 16,
           }}
         >
@@ -515,35 +516,5 @@ async function MentorView({
         </div>
       )}
     </div>
-  );
-}
-
-// ───────────── Helpers ─────────────────────────────────────────────────
-
-function FilterChip({
-  href,
-  active,
-  label,
-}: {
-  href: string;
-  active: boolean;
-  label: string;
-}) {
-  return (
-    <Link
-      href={href}
-      style={{
-        padding: '8px 16px',
-        borderRadius: 999,
-        background: active ? 'linear-gradient(135deg, #7301FF, #A34BF5)' : 'transparent',
-        border: active ? 'none' : '1px solid rgba(115,1,255,0.20)',
-        color: active ? 'white' : '#7301FF',
-        fontSize: 12,
-        fontWeight: 700,
-        textDecoration: 'none',
-      }}
-    >
-      {label}
-    </Link>
   );
 }

@@ -48,7 +48,7 @@ export function buildUnreadDigest(p: UnreadDigestParams): {
       <p style="font-size:15px;line-height:1.55;margin:0 0 16px">Tu as <strong>${p.count} message${s} non lu${s}</strong> sur Mentorat. Dernier message de <strong>${escapeHtml(p.lastSender)}</strong> :</p>
       <blockquote style="margin:18px 0;padding:14px 16px;border-left:3px solid #7301FF;background:#faf7ff;border-radius:0 8px 8px 0;color:#3a2960;font-size:14px;line-height:1.5">${escapeHtml(p.preview)}</blockquote>
       <p style="margin:28px 0">
-        <a href="${escapeAttr(p.appUrl)}" style="display:inline-block;padding:14px 28px;background:linear-gradient(135deg,#7301FF,#A34BF5);color:#fff;text-decoration:none;border-radius:11px;font-weight:700;font-size:15px">Lire et répondre →</a>
+                <a href="${escapeAttr(p.appUrl)}" style="display:inline-block;padding:14px 28px;background:#6243A8;color:#fff;text-decoration:none;border-radius:11px;font-weight:700;font-size:15px">Lire et répondre →</a>
       </p>
       <p style="font-size:12px;color:#8b91ad;margin:32px 0 0">— L'équipe Digizelle Mentorat</p>
     </td></tr>

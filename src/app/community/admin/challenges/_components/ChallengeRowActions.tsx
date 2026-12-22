@@ -76,7 +76,7 @@ export default function ChallengeRowActions({ id, status }: Props) {
           padding: '6px 12px',
           borderRadius: 8,
           border: 'none',
-          background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+          background: "var(--brand-violet-action)",
           color: 'white',
           fontSize: 11,
           fontWeight: 700,

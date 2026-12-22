@@ -27,6 +27,7 @@ model User {
   id                     String    @id @default(cuid())
   email                  String    @unique
   emailVerified          DateTime?
+  locale                 String    @default("fr")
   name                   String?
   firstName              String?
   lastName               String?
@@ -391,6 +392,8 @@ enum NotificationType {
   SESSION_REMINDER
   SESSION_CANCELLED
   SESSION_RESCHEDULED
+  MENTORSHIP_PAUSED
+  MENTORSHIP_TERMINATED
   NEW_MESSAGE
   REVIEW_RECEIVED
   MENTOR_APPROVED
@@ -411,6 +414,10 @@ enum NotificationType {
   REPORT_RECEIVED
   // ── Mentorat additions (appended: Postgres enums only grow at the end) ──
   SESSION_COMPLETED // mentee invited to review a finished session (B7)
+  MENTORSHIP_RESUMED
+  MENTORSHIP_COMPLETED
+  MENTOR_SUSPENDED
+  MENTOR_REINSTATED
 }
 
 // ─── Mentorat — Models ──────────────────────────────────────────────────
@@ -428,6 +435,7 @@ model MentorProfile {
   photoUrl             String?
   linkedinUrl          String?
   languages            String[] // ISO 639-1 codes, e.g. ["fr","en"]
+  supportedFormats     PreferredFormat[] @default([REMOTE])
   isAcceptingMentees   Boolean      @default(true)
   maxConcurrentMentees Int          @default(5)
   responseTime         ResponseTime @default(WITHIN_WEEK)
@@ -631,6 +639,9 @@ model Session {
   mentorshipId       String
   mentorship         Mentorship    @relation(fields: [mentorshipId], references: [id], onDelete: Cascade)
   scheduledAt        DateTime // UTC
+  endsAt             DateTime      @db.Timestamp(3)
+  mentorProfileId    String        // denormalized for the overlap constraint
+  menteeProfileId    String        // denormalized for the overlap constraint
   durationMinutes    Int           @default(45) // 15..240
   format             SessionFormat @default(REMOTE_VIDEO)
   location           String?
@@ -705,6 +716,7 @@ model Notification {
   payload   Json // freeform; includes entity ids + i18n params
   readAt    DateTime?
   createdAt DateTime         @default(now())
+  dedupeKey String?
 
   @@index([userId, readAt])
   @@index([userId, createdAt])

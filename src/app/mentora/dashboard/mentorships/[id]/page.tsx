@@ -117,7 +117,7 @@ export default async function MentorshipDetailPage({
 
       {tab === 'sessions' && <SessionsTab mentorshipId={mentorship.id} isLocked={isLocked} viewerUserId={userId} />}
       {tab === 'messages' && (
-        <MessagesTab mentorshipId={mentorship.id} myUserId={userId} isLocked={mentorship.status === 'TERMINATED'} />
+        <MessagesTab mentorshipId={mentorship.id} myUserId={userId} isLocked={isLocked} />
       )}
       {tab === 'goals' && <GoalsTab mentorshipId={mentorship.id} isLocked={isLocked} />}
       {tab === 'notes' && (

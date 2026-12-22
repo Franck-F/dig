@@ -82,7 +82,7 @@ export default function ModerationActions({
         padding: '4px 10px',
         borderRadius: 7,
         border: primary ? 'none' : '1px solid rgba(115,1,255,0.20)',
-        background: primary ? 'linear-gradient(135deg, #7301FF, #A34BF5)' : 'transparent',
+        background: primary ? "var(--brand-violet-action)" : 'transparent',
         color: primary ? 'white' : '#7301FF',
         fontSize: 11,
         fontWeight: 700,

@@ -36,7 +36,7 @@ function ConsentSwitch({
         borderRadius: 999,
         border: '1px solid rgba(115,1,255,0.20)',
         background: checked
-          ? 'linear-gradient(135deg, #7301FF 0%, #A34BF5 100%)'
+          ? "var(--brand-violet-action)"
           : 'rgba(115,1,255,0.10)',
         boxShadow: checked
           ? '0 6px 18px rgba(115,1,255,0.35), 0 1px 0 rgba(255,255,255,0.45) inset'
@@ -147,7 +147,7 @@ export default function CookieConsent() {
           role="dialog"
           aria-live="polite"
           aria-label={t('banner.title')}
-          className="dz-glass-strong"
+          className="dz-modal"
           style={{
             position: 'fixed',
             left: 16,
@@ -265,7 +265,7 @@ export default function CookieConsent() {
             aria-modal="true"
             aria-labelledby="dz-cookie-pref-title"
             onClick={(e) => e.stopPropagation()}
-            className="dz-glass-strong"
+            className="dz-modal"
             style={{
               width: '100%',
               maxWidth: 520,

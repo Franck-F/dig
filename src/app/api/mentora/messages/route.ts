@@ -1,96 +1,40 @@
 import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import { prisma } from '@/lib/prisma';
+import { listMentorshipMessages, MessageServiceError } from '@/lib/mentora/services/messages';
 
-/**
- * GET /api/mentora/messages?mentorshipId=…
- *
- * Returns the message history of a single mentorship for the
- * `MessagesTab` chat island used on /mentora/dashboard/mentorships/[id]
- * and the inbox at /mentora/dashboard/messages.
- *
- * Membership check: the viewer must be either the mentor or the
- * mentee of the mentorship — anyone else gets a 403 (we deliberately
- * 403 rather than 404 so the client can distinguish "doesn't exist"
- * from "not allowed" if we ever surface friendlier errors).
- *
- * Side effect: stamps `readByOtherAt` on every unread message NOT
- * authored by the viewer, so the unread dot in the inbox clears the
- * moment the chat opens. Same behaviour the previous server action
- * `markThreadRead` provides — we duplicate it here so the GET endpoint
- * is self-sufficient (no extra round-trip required from the client).
- *
- * Response shape — kept tight on purpose so the client stays cheap:
- *   { messages: Array<{ id, body, senderUserId, sentAt: ISO string }> }
- */
+/** Read-only, cursor-paginated mentorship message history. */
 export async function GET(request: Request) {
   const session = await auth();
   const userId = session?.user?.id;
-  if (!userId) {
-    return NextResponse.json({ messages: [] }, { status: 401 });
-  }
+  if (!userId) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   const url = new URL(request.url);
   const mentorshipId = url.searchParams.get('mentorshipId');
-  if (!mentorshipId) {
-    return NextResponse.json({ error: 'missing_mentorshipId' }, { status: 400 });
-  }
+  if (!mentorshipId) return NextResponse.json({ error: 'missing_mentorshipId' }, { status: 400 });
+  const before = url.searchParams.get('before');
+  const rawLimit = Number(url.searchParams.get('limit') ?? 50);
+  const limit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, Math.floor(rawLimit))) : 50;
 
-  // Membership check via a small targeted query — cheaper than the
-  // full helper since we don't need cycle / status here.
-  const mentorship = await prisma.mentorship.findUnique({
-    where: { id: mentorshipId },
-    select: {
-      id: true,
-      mentorProfile: { select: { userId: true } },
-      menteeProfile: { select: { userId: true } },
-    },
-  });
-  if (!mentorship) {
-    return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  }
-  const isMember =
-    mentorship.mentorProfile.userId === userId ||
-    mentorship.menteeProfile.userId === userId;
-  if (!isMember) {
-    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
-  }
-
-  const messages = await prisma.mentorshipMessage.findMany({
-    where: { mentorshipId },
-    orderBy: { sentAt: 'asc' },
-    select: {
-      id: true,
-      body: true,
-      senderUserId: true,
-      sentAt: true,
-    },
-    take: 500,
-  });
-
-  // Best-effort mark-as-read pass for messages authored by the OTHER
-  // party. Non-blocking — we don't await the response of this; if it
-  // fails the messages still return.
-  prisma.mentorshipMessage
-    .updateMany({
-      where: {
-        mentorshipId,
-        senderUserId: { not: userId },
-        readByOtherAt: null,
-      },
-      data: { readByOtherAt: new Date() },
-    })
-    .catch(() => {
-      /* swallow — read-stamping is opportunistic */
+  try {
+    const result = await listMentorshipMessages({ userId, mentorshipId, before, limit });
+    return NextResponse.json({
+      messages: result.messages.map((message) => ({
+        id: message.id,
+        body: message.body,
+        senderUserId: message.senderUserId,
+        sentAt: message.sentAt.toISOString(),
+        attachmentUrl: message.attachmentUrl,
+      })),
+      hasMore: result.hasMore,
+      olderCursor: result.nextCursor,
     });
-
-  return NextResponse.json({
-    messages: messages.map((m) => ({
-      id: m.id,
-      body: m.body,
-      senderUserId: m.senderUserId,
-      sentAt: m.sentAt.toISOString(),
-    })),
-  });
+  } catch (error) {
+    if (error instanceof MessageServiceError) {
+      if (error.code === 'notFound') return NextResponse.json({ error: error.code }, { status: 404 });
+      if (error.code === 'forbidden') return NextResponse.json({ error: error.code }, { status: 403 });
+      if (error.code === 'invalidCursor') return NextResponse.json({ error: error.code }, { status: 400 });
+    }
+    console.error('[api.mentora.messages]', error);
+    return NextResponse.json({ error: 'server_error' }, { status: 500 });
+  }
 }

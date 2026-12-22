@@ -112,12 +112,12 @@ export default function ContactForm() {
         </button>
 
         {state.status === 'success' && (
-          <div role="status" style={{ padding: 14, borderRadius: 12, background: 'rgba(35,197,94,0.10)', color: '#108a48', fontSize: 14 }}>
+          <div role="status" className="dz-feedback dz-feedback--success">
             {t('success')}
           </div>
         )}
         {state.status === 'error' && (
-          <div role="alert" style={{ padding: 14, borderRadius: 12, background: 'rgba(217,78,146,0.10)', color: '#a8235e', fontSize: 14 }}>
+          <div role="alert" className="dz-feedback dz-feedback--error">
             {t('error', { error: state.error ?? '' })}
           </div>
         )}

@@ -1,0 +1,66 @@
+.titleGroup {
+  margin-bottom: 24px;
+}
+
+.kicker {
+  color: #a34bf5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.heading {
+  margin: 6px 0 8px;
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  max-width: 580px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.fieldLabelGroup {
+  margin-bottom: 6px;
+}
+
+.fieldLabel {
+  display: block;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fieldHint {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.chip {
+  padding: 8px 14px;
+  border: 1px solid rgba(163, 75, 245, 0.12);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip[data-active='true'] {
+  border-color: #a34bf5;
+  background: rgba(163, 75, 245, 0.1);
+  color: #a34bf5;
+}
+
+:global(body.dz-theme-dark) .chip:not([data-active='true']) {
+  border-color: rgba(255, 255, 255, 0.08);
+}

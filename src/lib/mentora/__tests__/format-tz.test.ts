@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { DEFAULT_TIME_ZONE, dayBucket, fmtDate, fmtDateTime, fmtTime, viewerTimeZone } from '../format.ts';
+import { DEFAULT_TIME_ZONE, dayBucket, fmtDate, fmtDateTime, fmtDateTimeWithWeekday, fmtTime, viewerTimeZone } from '../format.ts';
 
 const SUMMER_NOON_UTC = '2026-07-01T12:00:00.000Z';
 const WINTER_NOON_UTC = '2026-01-15T12:00:00.000Z';
@@ -30,6 +30,11 @@ test('la date suit le fuseau : 22:30 UTC en été est déjà le lendemain à Par
 test('la locale active est respectée', () => {
   assert.match(fmtDate(SUMMER_NOON_UTC, { locale: 'en' }), /Jul/);
   assert.match(fmtDate(SUMMER_NOON_UTC, { locale: 'fr' }), /juil/);
+});
+
+test('fmtDateTimeWithWeekday conserve le jour et le fuseau du viewer', () => {
+  assert.match(fmtDateTimeWithWeekday('2026-07-14T08:30:00Z', { locale: 'fr', timeZone: 'Europe/Paris' }), /mar\./i);
+  assert.match(fmtDateTimeWithWeekday('2026-07-14T08:30:00Z', { locale: 'en', timeZone: 'Europe/London' }), /Tue/i);
 });
 
 test('dayBucket regroupe selon le jour du viewer', () => {

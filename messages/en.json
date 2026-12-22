@@ -308,7 +308,8 @@
     "discoverAction": "DISCOVER",
     "mascotAlt": "Digizelle mascot",
     "backToTop": "Back to top",
-    "breadcrumbHome": "Home"
+    "breadcrumbHome": "Home",
+    "filter": "Filter"
   },
   "community": {
     "feed": {
@@ -2908,6 +2909,8 @@
         "messagesPlaceholder": "Write your message…",
         "messagesSend": "Send",
         "messagesLocked": "This mentorship is closed: the conversation is read-only.",
+        "loadOlderMessages": "Load earlier messages",
+        "loadingOlderMessages": "Loading…",
         "goalsTitle": "Goals",
         "goalsEmpty": "No goals defined. Add one to frame the journey.",
         "addGoalLabel": "Describe the goal (max 500)",
@@ -2924,6 +2927,7 @@
         "pauseCta": "Pause",
         "resumeCta": "Resume",
         "completeCta": "Mark as completed",
+        "terminateCta": "End mentorship",
         "closeDialog": {
           "title": "Close this mentorship?",
           "noteLabel": "Closing note (optional)",
@@ -3054,6 +3058,10 @@
       "placeholder": "Write a message…",
       "send": "Send",
       "sending": "Sending…",
+      "justNow": "just now",
+      "minutesAgo": "{n} min ago",
+      "hoursAgo": "{n} h ago",
+      "daysAgo": "{n} d ago",
       "yesterday": "Yesterday",
       "today": "Today",
       "unread": "{count, plural, one {# unread} other {# unread}}",
@@ -3097,10 +3105,16 @@
         "SESSION_CANCELLED": "A session has been cancelled.",
         "SESSION_RESCHEDULED": "A session has been rescheduled.",
         "SESSION_COMPLETED": "Session completed: leave a review",
+        "MENTORSHIP_PAUSED": "Your mentorship has been paused.",
+        "MENTORSHIP_RESUMED": "Your mentorship has resumed.",
+        "MENTORSHIP_COMPLETED": "Your mentorship is complete. Thank you for the journey you shared.",
+        "MENTORSHIP_TERMINATED": "Your mentorship has ended.",
         "NEW_MESSAGE": "New message in a mentorship.",
         "REVIEW_RECEIVED": "You received a new review.",
         "MENTOR_APPROVED": "Your mentor profile has been approved 🎉",
         "MENTOR_REJECTED": "Your mentor profile was not approved.",
+        "MENTOR_SUSPENDED": "Your mentor profile has been suspended. Contact the Digizelle team for details.",
+        "MENTOR_REINSTATED": "Your mentor profile is active again.",
         "POST_REPLY": "New reply to your post",
         "COMMENT_REPLY": "New reply to your comment",
         "MENTION": "You were mentioned",
@@ -3147,6 +3161,18 @@
         "mentorApproved": {
           "subject": "[Mentorat] Your mentor profile is approved 🎉",
           "body": "Hello {recipientName},\n\nCongratulations, your mentor profile has been approved by our team. It is now publicly visible on Mentorat.\n\nManage your availability and requests:\n{url}\n\nThe Digizelle Mentorat team"
+        },
+        "mentorshipResumed": {
+          "subject": "[Mentorat] Your mentorship has resumed",
+          "body": "Hello {recipientName},\n\n{senderName} resumed your mentorship. You can continue your conversations and schedule upcoming sessions.\n\n{url}\n\nThe Digizelle Mentorat team"
+        },
+        "mentorshipCompleted": {
+          "subject": "[Mentorat] Your mentorship is complete",
+          "body": "Hello {recipientName},\n\nYour mentorship with {senderName} is complete. Thank you for the journey you shared.\n\nReview your goals and sessions:\n{url}\n\nThe Digizelle Mentorat team"
+        },
+        "mentorshipTerminated": {
+          "subject": "[Mentorat] Your mentorship has ended",
+          "body": "Hello {recipientName},\n\nYour mentorship with {senderName} has ended. Open the details to review the useful information.\n\n{url}\n\nThe Digizelle Mentorat team"
         }
       },
       "bodies": {
@@ -3160,10 +3186,16 @@
         "SESSION_CANCELLED": "A session has been cancelled. You can schedule another from your agenda.",
         "SESSION_RESCHEDULED": "A session has been rescheduled. Check the new time slot in your agenda.",
         "SESSION_COMPLETED": "Your session is over. Leave a review: it helps your mentor and other mentees.",
+        "MENTORSHIP_PAUSED": "Your mentorship has been paused by your partner.",
+        "MENTORSHIP_RESUMED": "Your partner resumed the mentorship. You can continue your conversations and schedule sessions.",
+        "MENTORSHIP_COMPLETED": "Your mentorship is complete. Open the details to review past goals and sessions.",
+        "MENTORSHIP_TERMINATED": "Your mentorship has ended. Open the details to see what happens next.",
         "NEW_MESSAGE": "You have received a new message.",
         "REVIEW_RECEIVED": "You received a new review. View it from your profile.",
         "MENTOR_APPROVED": "Welcome to the program: your mentor application has been accepted.",
         "MENTOR_REJECTED": "Your mentor application was not selected this time. The Digizelle team can support you in trying again.",
+        "MENTOR_SUSPENDED": "Your profile is suspended. Review your profile or contact the Digizelle team.",
+        "MENTOR_REINSTATED": "Your profile is active again and visible according to your availability.",
         "POST_REPLY": "Someone replied to your post. Open it to read the rest of the discussion.",
         "COMMENT_REPLY": "Someone replied to your comment.",
         "MENTION": "Someone mentioned you in a discussion. Open it to see the context.",

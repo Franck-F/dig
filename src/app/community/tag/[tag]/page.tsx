@@ -114,6 +114,7 @@ export default async function TagPage({
 
       <section className="dz-section" style={{ paddingTop: 0 }}>
         <div
+          className="dz-community-tag-layout"
           style={{
             display: 'grid',
             gridTemplateColumns: 'minmax(0, 1fr) minmax(220px, 260px)',
@@ -162,6 +163,12 @@ export default async function TagPage({
           )}
         </div>
       </section>
+      <style>{`
+        @media (max-width: 760px) {
+          .dz-community-tag-layout { grid-template-columns: minmax(0, 1fr) !important; }
+          .dz-community-tag-layout > aside { position: static !important; }
+        }
+      `}</style>
     </>
   );
 }

@@ -2,15 +2,18 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import { prisma } from '@/lib/prisma';
-import { notify } from '@/lib/mentora/notifications';
-import { mentorCanAct } from '@/lib/mentora/mentor-moderation';
+import {
+  markMentorshipMessageRead,
+  markMentorshipThreadRead,
+  MessageServiceError,
+  sendMentorshipMessage,
+} from '@/lib/mentora/services/messages';
 import { httpUrlSchema } from '@/lib/mentora/safe-url';
 import {
   type ActionResult,
   errorResult,
   handleError,
-  requireMentorshipMember,
+  requireUser,
   successResult,
 } from './_helpers';
 
@@ -27,35 +30,22 @@ export async function sendMessage(
     const parsed = sendMessageSchema.safeParse(input);
     if (!parsed.success) return errorResult('invalidInput');
 
-    const member = await requireMentorshipMember(parsed.data.mentorshipId);
-    if (member.mentorship.status === 'TERMINATED') {
-      return errorResult('cannotMessageTerminated');
-    }
-    // B10: the thread is read-only while the mentor is suspended.
-    if (!mentorCanAct(member.mentorship.mentorProfile.status)) return errorResult('mentorSuspended');
-
-    const created = await prisma.mentorshipMessage.create({
-      data: {
-        mentorshipId: member.mentorship.id,
-        senderUserId: member.userId,
-        body: parsed.data.body,
-        attachmentUrl: parsed.data.attachmentUrl ?? null,
-      },
-      select: { id: true },
+    const user = await requireUser();
+    const created = await sendMentorshipMessage({
+      userId: user.userId,
+      mentorshipId: parsed.data.mentorshipId,
+      body: parsed.data.body,
+      attachmentUrl: parsed.data.attachmentUrl ?? null,
     });
-
-    const otherId =
-      member.userId === member.mentorship.mentorProfile.userId
-        ? member.mentorship.menteeProfile.userId
-        : member.mentorship.mentorProfile.userId;
-    await notify(otherId, 'NEW_MESSAGE', {
-      messageId: created.id,
-      mentorshipId: member.mentorship.id,
-    });
-    revalidatePath(`/mentora/dashboard/mentorships/${member.mentorship.id}`);
+    revalidatePath(`/mentora/dashboard/mentorships/${parsed.data.mentorshipId}`);
     revalidatePath('/mentora/dashboard/messages');
     return successResult(created);
   } catch (err) {
+    if (err instanceof MessageServiceError) {
+      if (err.code === 'invalidStatus') return errorResult('cannotMessageTerminated');
+      if (err.code === 'invalidCursor') return errorResult('invalidInput');
+      return errorResult(err.code);
+    }
     return handleError(err);
   }
 }
@@ -69,30 +59,12 @@ export async function markMessageRead(
     const parsed = markReadSchema.safeParse(input);
     if (!parsed.success) return errorResult('invalidInput');
 
-    const message = await prisma.mentorshipMessage.findUnique({
-      where: { id: parsed.data.messageId },
-      include: {
-        mentorship: {
-          include: {
-            mentorProfile: { select: { userId: true } },
-            menteeProfile: { select: { userId: true } },
-          },
-        },
-      },
-    });
-    if (!message) return errorResult('notFound');
-    const member = await requireMentorshipMember(message.mentorship.id);
-    // Only the recipient (not the sender) may mark as read
-    if (message.senderUserId === member.userId) return errorResult('forbidden');
-    if (message.readByOtherAt) return successResult();
-
-    await prisma.mentorshipMessage.update({
-      where: { id: message.id },
-      data: { readByOtherAt: new Date() },
-    });
+    const user = await requireUser();
+    await markMentorshipMessageRead({ userId: user.userId, messageId: parsed.data.messageId });
     revalidatePath('/mentora/dashboard/messages');
     return successResult();
   } catch (err) {
+    if (err instanceof MessageServiceError) return errorResult(err.code === 'invalidCursor' ? 'invalidInput' : err.code);
     return handleError(err);
   }
 }
@@ -105,19 +77,12 @@ export async function markThreadRead(
   try {
     const parsed = markThreadReadSchema.safeParse(input);
     if (!parsed.success) return errorResult('invalidInput');
-    const member = await requireMentorshipMember(parsed.data.mentorshipId);
-
-    const res = await prisma.mentorshipMessage.updateMany({
-      where: {
-        mentorshipId: member.mentorship.id,
-        senderUserId: { not: member.userId },
-        readByOtherAt: null,
-      },
-      data: { readByOtherAt: new Date() },
-    });
+    const user = await requireUser();
+    const updated = await markMentorshipThreadRead({ userId: user.userId, mentorshipId: parsed.data.mentorshipId });
     revalidatePath('/mentora/dashboard/messages');
-    return successResult({ updated: res.count });
+    return successResult({ updated });
   } catch (err) {
+    if (err instanceof MessageServiceError) return errorResult(err.code === 'invalidCursor' ? 'invalidInput' : err.code);
     return handleError(err);
   }
 }

@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import ResponsiveFilter from '@/components/ResponsiveFilter';
 
 type Channel = {
   slug: string;
@@ -36,63 +37,14 @@ export default function FeedFilters({
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        gap: 6,
-        flexWrap: 'wrap',
-        alignItems: 'center',
-      }}
-    >
-      <button
-        type="button"
-        onClick={() => setChannel(null)}
-        className="dz-chip"
-        style={{
-          fontSize: 12,
-          background: current === null ? 'rgba(115,1,255,0.16)' : undefined,
-          fontWeight: current === null ? 700 : 500,
-          cursor: 'pointer',
-        }}
-      >
-        {t('filters.all')}
-      </button>
-      {channels.map((c) => {
-        const dot = c.coverColor ?? '#7301FF';
-        const isActive = current === c.slug;
-        return (
-          <button
-            key={c.slug}
-            type="button"
-            onClick={() => setChannel(c.slug)}
-            className="dz-chip"
-            style={{
-              fontSize: 12,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              background: isActive
-                ? 'rgba(115,1,255,0.16)'
-                : c.coverColor
-                  ? `${c.coverColor}14`
-                  : undefined,
-              borderColor: isActive
-                ? 'rgba(115,1,255,0.45)'
-                : c.coverColor
-                  ? `${c.coverColor}40`
-                  : undefined,
-              fontWeight: isActive ? 700 : 500,
-            }}
-          >
-            <span
-              aria-hidden
-              style={{ width: 6, height: 6, borderRadius: '50%', background: dot }}
-            />
-            <span>{c.name}</span>
-          </button>
-        );
-      })}
-    </div>
+    <ResponsiveFilter
+      label={t('filters.channelLabel')}
+      value={current ?? ''}
+      options={[
+        { value: '', label: t('filters.all') },
+        ...channels.map((channel) => ({ value: channel.slug, label: channel.name })),
+      ]}
+      onChange={(slug) => setChannel(slug || null)}
+    />
   );
 }

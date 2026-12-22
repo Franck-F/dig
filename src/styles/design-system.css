@@ -6,11 +6,35 @@
 :root {
   /* Brand */
   --brand-violet: #7301FF;
+  --brand-violet-action: #6243A8;
+  --brand-violet-action-hover: #50378E;
   --brand-violet-light: #A34BF5;
   --brand-violet-soft: #C28BFA;
   --brand-navy: #24325F;
   --brand-navy-light: #3A4A82;
   --brand-pink: #F46FB1;
+
+  /* Shared flat surfaces */
+  --surface-card: #ffffff;
+  --surface-panel: #f7f6fb;
+  --surface-border: rgba(26, 22, 48, 0.08);
+  --surface-card-dark: #171331;
+  --surface-panel-dark: #100e24;
+  --surface-border-dark: rgba(255, 255, 255, 0.08);
+
+  /* Feedback states */
+  --feedback-success: #176b45;
+  --feedback-success-bg: #eff8f2;
+  --feedback-success-border: #b7dec5;
+  --feedback-error: #9d303b;
+  --feedback-error-bg: #fdf0f1;
+  --feedback-error-border: #eac6c9;
+  --feedback-warning: #855b11;
+  --feedback-warning-bg: #fff7e5;
+  --feedback-warning-border: #ebd59d;
+  --feedback-info: #50378e;
+  --feedback-info-bg: #f3f0fa;
+  --feedback-info-border: #d8cdec;
 
   /* Glass */
   --glass-bg: rgba(255, 255, 255, 0.55);
@@ -328,63 +352,63 @@ body.dz-theme-dark .dz-glass-strong::after {
   display: inline-flex; align-items: center; justify-content: center;
   gap: 8px; padding: 12px 22px; border-radius: var(--r-pill);
   font-weight: 600; font-size: 14px; letter-spacing: 0.02em;
-  border: none; transition: transform .2s, box-shadow .2s;
+  border: none;
+  transition: transform .2s, box-shadow .2s, background-color .15s, color .15s, border-color .15s;
   white-space: nowrap;
 }
 .dz-btn:hover { transform: translateY(-1px); }
-.dz-btn-primary {
-  background: linear-gradient(135deg, var(--brand-violet) 0%, var(--brand-violet-light) 100%);
-  color: white;
-  box-shadow: 0 8px 24px rgba(115,1,255,0.35), 0 1px 0 rgba(255,255,255,0.4) inset;
+button,
+[role="button"] {
+  font-family: inherit;
+  transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s;
 }
-.dz-btn-primary:hover { box-shadow: 0 12px 32px rgba(115,1,255,0.45), 0 1px 0 rgba(255,255,255,0.4) inset; }
+.dz-btn-primary {
+  background: var(--brand-violet-action);
+  color: white;
+  box-shadow: 0 5px 14px -6px rgba(98,67,168,0.35);
+}
+.dz-btn-primary:hover {
+  background: var(--brand-violet-action-hover);
+  box-shadow: 0 7px 18px -7px rgba(80,55,142,0.40);
+}
 /* Ghost button — small piece of liquid glass. Iridescent edge applied
    via a 1.5px masked pseudo-element so the pill border picks up the
    same dispersion as the cards. */
 .dz-btn-ghost {
-  position: relative;
-  background: var(--lg-bg-light);
-  backdrop-filter: blur(20px) saturate(180%) brightness(1.04);
-  -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.04);
-  border: 1px solid transparent;
-  color: var(--ink);
-  isolation: isolate;
-  box-shadow:
-    0 1px 0 rgba(255,255,255,0.95) inset,
-    0 -1px 0 rgba(255,255,255,0.30) inset,
-    0 0 0 0.5px rgba(255,255,255,0.55) inset,
-    0 6px 16px -6px rgba(115,1,255,0.20);
+  background: #f2eff8;
+  border: 1px solid #e1dbee;
+  color: #3d3265;
+  box-shadow: none;
 }
-.dz-btn-ghost::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1.5px;
-  border-radius: inherit;
-  background: var(--lg-edge-light);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.7;
-}
-.dz-btn-ghost > * { position: relative; z-index: 2; }
+.dz-btn-ghost:hover { background: #eae4f4; }
 body.dz-theme-dark .dz-btn-ghost {
-  background: rgba(40, 24, 88, 0.45);
+  background: #251d45;
+  border-color: #41365f;
   color: rgba(255,255,255,0.95);
 }
-body.dz-theme-dark .dz-btn-ghost::before { background: var(--lg-edge-dark); }
+body.dz-theme-dark .dz-btn-ghost:hover { background: #302451; }
 .dz-btn-outline {
   background: transparent;
-  border: 1.5px solid var(--brand-violet);
-  color: var(--brand-violet);
+  border: 1.5px solid var(--brand-violet-action);
+  color: var(--brand-violet-action);
 }
 .dz-btn-dark {
   background: var(--brand-navy);
   color: white;
 }
+.dz-btn:disabled,
+button:disabled,
+[role="button"][aria-disabled="true"],
+.dz-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.68 !important;
+}
+.dz-btn:disabled,
+button.dz-btn:disabled {
+  box-shadow: none;
+  transform: none;
+}
+[aria-busy="true"] { cursor: progress; }
 .dz-btn-lg { padding: 18px 34px; font-size: 17px; }
 .dz-btn-sm { padding: 8px 16px; font-size: 13px; }
 
@@ -392,9 +416,9 @@ body.dz-theme-dark .dz-btn-ghost::before { background: var(--lg-edge-dark); }
    Typography
    ========================================================= */
 .dz-grad-text {
-  background: linear-gradient(135deg, var(--brand-violet) 0%, var(--brand-violet-light) 70%, var(--brand-pink) 100%);
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent;
+  background: none;
+  color: var(--brand-violet-action);
+  -webkit-text-fill-color: currentColor;
 }
 .dz-eyebrow {
   position: relative;
@@ -451,7 +475,7 @@ body.dz-theme-dark .dz-eyebrow::before { background: var(--lg-edge-dark); }
      so content scrolling underneath never bleeds through.
      Light mode → near-white with a whisper of brand wash so the chrome
      stays soft; dark mode → solid deep-violet matching the page bg. */
-  background: #ffffff;
+  background: var(--surface-card);
   border-bottom: 1px solid transparent;
   background-image:
     linear-gradient(180deg, #ffffff 0%, #fbf8ff 100%),
@@ -533,8 +557,8 @@ body.dz-theme-dark .dz-header {
 
 /* .dz-card — the platform's default surface. Inherits the same Liquid
    Glass treatment as .dz-lg (iridescent edge + specular highlight + blur)
-   so every card across dashboard / admin / community gets the iOS 26
-   look without changing callsites. No hover lift by default — add
+   so every card across dashboard / admin / community gets the same
+   calm base. No hover lift by default — add
    `.--interactive` (or just use `.dz-lg --interactive` directly) when a
    card is also a click target. */
 .dz-card {
@@ -631,12 +655,13 @@ body.dz-theme-dark .dz-header {
    ========================================================= */
 .dz-chip {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 12px; border-radius: var(--r-pill);
+  padding: 5px 12px; min-height: 26px; border-radius: var(--r-pill);
   font-size: 12px; font-weight: 600;
-  background: rgba(115,1,255,0.10); color: var(--brand-violet);
-  border: 1px solid rgba(115,1,255,0.18);
+  background: rgba(98,67,168,0.10); color: var(--brand-violet-action);
+  border: 1px solid rgba(98,67,168,0.18);
+  line-height: 1.25;
 }
-.dz-chip.--pink { background: rgba(244,111,177,0.12); color: #d94e92; border-color: rgba(244,111,177,0.25); }
+.dz-chip.--pink { background: rgba(244,111,177,0.12); color: #a83b72; border-color: rgba(244,111,177,0.25); }
 .dz-chip.--navy { background: rgba(36,50,95,0.10); color: var(--brand-navy); border-color: rgba(36,50,95,0.20); }
 .dz-chip.--white { background: rgba(255,255,255,0.30); color: white; border-color: rgba(255,255,255,0.35); }
 
@@ -645,16 +670,36 @@ body.dz-theme-dark .dz-header {
    ========================================================= */
 .dz-input {
   width: 100%; padding: 14px 18px;
-  background: rgba(255,255,255,0.65);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(115,1,255,0.18);
-  border-radius: var(--r-md);
+  min-height: 44px;
+  background: var(--surface-card);
+  border: 1px solid rgba(98,67,168,0.22);
+  border-radius: var(--r-sm);
   font: inherit; color: var(--ink);
-  transition: border .2s, box-shadow .2s;
+  transition: border-color .18s, box-shadow .18s, background-color .18s;
 }
-.dz-input:focus { outline: none; border-color: var(--brand-violet); box-shadow: 0 0 0 4px rgba(115,1,255,0.12); }
+.dz-input:hover:not(:disabled):not(:focus) { border-color: rgba(98,67,168,0.42); }
+.dz-input:focus { outline: none; border-color: var(--brand-violet-action); box-shadow: 0 0 0 3px rgba(98,67,168,0.16); }
+.dz-input:disabled { background: #f2f1f5; color: #777487; cursor: not-allowed; }
+.dz-input::placeholder { color: #777487; opacity: 1; }
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--brand-violet-action); }
+:is(input, textarea, select)[aria-invalid="true"] { border-color: var(--feedback-error); }
+:is(input, textarea, select)[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(157,48,59,0.16); }
 .dz-label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+
+/* Consistent inline feedback for forms and saves. Keep role="alert" or
+   role="status" on the element for assistive technology. */
+.dz-feedback {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.dz-feedback--success { color: var(--feedback-success); background: var(--feedback-success-bg); border-color: var(--feedback-success-border); }
+.dz-feedback--error { color: var(--feedback-error); background: var(--feedback-error-bg); border-color: var(--feedback-error-border); }
+.dz-feedback--warning { color: var(--feedback-warning); background: var(--feedback-warning-bg); border-color: var(--feedback-warning-border); }
+.dz-feedback--info { color: var(--feedback-info); background: var(--feedback-info-bg); border-color: var(--feedback-info-border); }
 
 /* =========================================================
    Footer
@@ -726,6 +771,9 @@ body.dz-theme-dark .dz-header {
   overflow-x: auto;
   scrollbar-width: none;
 }
+.dz-seg-wrap { display: flex; justify-content: center; width: 100%; min-width: 0; }
+.dz-seg-wrap .dz-seg { min-width: 0; }
+.dz-seg--wrap-mobile { width: 100%; max-width: 640px; flex-wrap: wrap; justify-content: center; overflow: visible; }
 .dz-seg::-webkit-scrollbar { display: none; }
 /* Tabs accept either <button> or <a> (Link) — both must look identical. */
 .dz-seg button,
@@ -738,12 +786,35 @@ body.dz-theme-dark .dz-header {
 }
 .dz-seg button.--on,
 .dz-seg a.--on {
-  background: white; color: var(--brand-violet);
-  box-shadow: 0 2px 8px rgba(115,1,255,0.15);
+  background: white; color: var(--brand-violet-action);
+  box-shadow: 0 2px 8px rgba(98,67,168,0.15);
 }
 .dz-seg button:hover,
 .dz-seg a:hover {
-  color: var(--brand-violet);
+  color: var(--brand-violet-action);
+}
+
+.dz-responsive-filter { min-width: 0; }
+.dz-responsive-filter__mobile { display: none; }
+.dz-responsive-filter__count { margin-left: 5px; font-size: 11px; opacity: 0.72; }
+.dz-responsive-filter__mobile-label { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-soft); font-size: 12px; font-weight: 700; }
+.dz-responsive-filter__mobile select {
+  width: 100%; min-width: 0; min-height: 44px; padding: 0 38px 0 12px;
+  border: 1px solid rgba(115,1,255,0.16); border-radius: 12px;
+  background-color: var(--background-color, #fff); color: var(--ink, #1a1f3a);
+  font: inherit; font-size: 14px; font-weight: 600;
+}
+.dz-responsive-filter__mobile select:focus-visible { outline: 2px solid var(--brand-violet-action); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .dz-responsive-filter { width: 100%; }
+  .dz-responsive-filter__segments { display: none; }
+  .dz-responsive-filter__mobile { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .dz-seg--wrap-mobile { padding: 5px; gap: 4px; }
+  .dz-seg--wrap-mobile button { padding: 8px 11px; }
 }
 
 /* Stat tiles */
@@ -804,9 +875,8 @@ body.dz-theme-dark .dz-header {
 @keyframes dz-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
 /* Nav-link styling — excludes .dz-btn so the action buttons at the
    bottom of the panel ("Nous rejoindre", "Connexion") keep their
-   own visual weight (white text on the violet gradient). The
-   previous selector was matching every anchor and overriding the
-   primary button to muted gray — invisible on the gradient. */
+   solid violet treatment. The previous selector was matching every
+   anchor and overriding the primary button to muted gray. */
 .dz-mobile-nav a:not(.dz-btn) {
   padding: 14px 12px; border-radius: var(--r-md);
   color: var(--ink-soft); font-size: 16px; font-weight: 500;
@@ -929,13 +999,14 @@ body.dz-theme-dark .dz-header {
    ========================================================= */
 .dz-btn:focus-visible,
 a:focus-visible,
+button:focus-visible,
 [role="button"]:focus-visible,
 .dz-seg button:focus-visible,
-input:focus-visible,
+input:not(.dz-input):focus-visible,
 select:focus-visible,
-textarea:focus-visible,
+textarea:not(.dz-input):focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--brand-violet);
+  outline: 2px solid var(--brand-violet-action);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -1430,19 +1501,10 @@ body.dz-theme-dark .dz-popover::after {
 
 /* Shimmer text — used on liquid pills and hero highlights */
 .dz-shimmer-text {
-  background: linear-gradient(
-    90deg,
-    var(--brand-violet) 0%,
-    var(--brand-violet-light) 30%,
-    var(--brand-pink) 50%,
-    var(--brand-violet-light) 70%,
-    var(--brand-violet) 100%
-  );
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: dz-shimmer 4.5s linear infinite;
+  background: none;
+  color: var(--brand-violet-action);
+  -webkit-text-fill-color: currentColor;
+  animation: none;
 }
 
 /* Liquid-glass card with hover tilt response (set --tx, --ty, --tz from JS) */
@@ -2239,14 +2301,13 @@ body.dz-theme-dark input[type="time"]::-webkit-calendar-picker-indicator {
    folded into the base definitions later.
    ========================================================= */
 
-/* 1. Default card = clean SOLID surface, not frosted glass. Glass is
-      reserved for chrome (header, modal, popover) and explicit
-      .dz-lg.--strong hero focal points. */
+/* 1. Default card = clean solid surface. True glass is reserved for
+      dialogs and popovers. */
 .dz-card {
   background: #ffffff;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid rgba(26, 22, 48, 0.08);
+  border: 1px solid var(--surface-border);
   box-shadow:
     0 1px 2px rgba(26, 22, 48, 0.04),
     0 12px 28px -18px rgba(26, 22, 48, 0.16);
@@ -2317,8 +2378,8 @@ body.dz-theme-dark .dz-card {
 .dz-grad-text,
 .dz-shimmer-text {
   background: none;
-  -webkit-text-fill-color: var(--brand-violet);
-  color: var(--brand-violet);
+  -webkit-text-fill-color: var(--brand-violet-action);
+  color: var(--brand-violet-action);
   animation: none;
 }
 
@@ -2361,10 +2422,13 @@ body.dz-theme-dark .dz-eyebrow {
 
 /* 6. Primary button glow softened (still the clear CTA, just calmer). */
 .dz-btn-primary {
-  box-shadow: 0 6px 18px -6px rgba(115, 1, 255, 0.28), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+  background: var(--brand-violet-action);
+  color: #fff;
+  box-shadow: 0 5px 14px -6px rgba(98, 67, 168, 0.35);
 }
 .dz-btn-primary:hover {
-  box-shadow: 0 10px 26px -8px rgba(115, 1, 255, 0.36), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+  background: var(--brand-violet-action-hover);
+  box-shadow: 0 7px 18px -7px rgba(80, 55, 142, 0.40);
 }
 
 /* 7. Modal / popover — near-solid, gentle blur (glass as chrome). */
@@ -2390,10 +2454,10 @@ body.dz-theme-dark .dz-eyebrow {
 /* Flat cards — solid white, no glass. */
 .dz-lg:not(.--on-color),
 .dz-glass {
-  background: #ffffff;
+  background: var(--surface-card);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid rgba(26, 22, 48, 0.08);
+  border: 1px solid var(--surface-border);
   box-shadow:
     0 1px 2px rgba(26, 22, 48, 0.04),
     0 12px 28px -18px rgba(26, 22, 48, 0.16);
@@ -2402,10 +2466,10 @@ body.dz-theme-dark .dz-eyebrow {
    preview, the dashboard mock). Recess them a touch so the inner white
    cards read instead of going white-on-white. */
 .dz-glass-strong {
-  background: #f7f6fb;
+  background: var(--surface-panel);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid rgba(26, 22, 48, 0.08);
+  border: 1px solid var(--surface-border);
   box-shadow:
     0 1px 2px rgba(26, 22, 48, 0.04),
     0 14px 32px -20px rgba(26, 22, 48, 0.16);
@@ -2420,16 +2484,16 @@ body.dz-theme-dark .dz-eyebrow {
 
 body.dz-theme-dark .dz-lg:not(.--on-color),
 body.dz-theme-dark .dz-glass {
-  background: #171331;
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--surface-card-dark);
+  border-color: var(--surface-border-dark);
   color: #fff;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.30),
     0 14px 34px -20px rgba(0, 0, 0, 0.50);
 }
 body.dz-theme-dark .dz-glass-strong {
-  background: #100e24;
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--surface-panel-dark);
+  border-color: var(--surface-border-dark);
   color: #fff;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.30),
@@ -2682,3 +2746,94 @@ body { overflow-wrap: break-word; }
      mascot is hidden. */
   .dz-hub-universe > div[aria-hidden]:first-child { height: 120px !important; }
 }
+
+/* Final surface contract: cards and page panels stay solid in both themes.
+   Only .dz-modal and .dz-popover retain frosted overlay styling. */
+.dz-card:not(.dz-card-feature),
+.dz-lg:not(.--on-color),
+.dz-glass {
+  background: var(--surface-card);
+  border-color: var(--surface-border);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.dz-glass-strong {
+  background: var(--surface-panel);
+  border-color: var(--surface-border);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.dz-card:not(.dz-card-feature)::before,
+.dz-card:not(.dz-card-feature)::after,
+.dz-lg:not(.--on-color)::before,
+.dz-lg:not(.--on-color)::after,
+.dz-glass::before,
+.dz-glass::after,
+.dz-glass-strong::before,
+.dz-glass-strong::after { content: none; }
+
+.dz-frame.--dark .dz-card:not(.dz-card-feature),
+.dz-app-shell[data-theme="dark"] .dz-card:not(.dz-card-feature),
+body.dz-theme-dark .dz-card:not(.dz-card-feature),
+body.dz-theme-dark .dz-lg:not(.--on-color),
+body.dz-theme-dark .dz-glass {
+  background: var(--surface-card-dark);
+  border-color: var(--surface-border-dark);
+}
+.dz-frame.--dark .dz-glass-strong,
+.dz-app-shell[data-theme="dark"] .dz-glass-strong,
+body.dz-theme-dark .dz-glass-strong {
+  background: var(--surface-panel-dark);
+  border-color: var(--surface-border-dark);
+}
+.dz-frame.--dark .dz-card:not(.dz-card-feature)::before,
+.dz-frame.--dark .dz-card:not(.dz-card-feature)::after,
+.dz-app-shell[data-theme="dark"] .dz-card:not(.dz-card-feature)::before,
+.dz-app-shell[data-theme="dark"] .dz-card:not(.dz-card-feature)::after,
+body.dz-theme-dark .dz-card:not(.dz-card-feature)::before,
+body.dz-theme-dark .dz-card:not(.dz-card-feature)::after,
+body.dz-theme-dark .dz-lg:not(.--on-color)::before,
+body.dz-theme-dark .dz-lg:not(.--on-color)::after,
+body.dz-theme-dark .dz-glass::before,
+body.dz-theme-dark .dz-glass::after,
+body.dz-theme-dark .dz-glass-strong::before,
+body.dz-theme-dark .dz-glass-strong::after { content: none; }
+
+/* Dark theme controls and feedback share the same quiet contrast rules. */
+.dz-frame.--dark .dz-input,
+.dz-app-shell[data-theme="dark"] .dz-input,
+body.dz-theme-dark .dz-input {
+  background: #100e24;
+  border-color: rgba(255,255,255,0.18);
+  color: #f7f5ff;
+}
+.dz-frame.--dark .dz-input:focus,
+.dz-app-shell[data-theme="dark"] .dz-input:focus,
+body.dz-theme-dark .dz-input:focus {
+  border-color: #9c83d0;
+  box-shadow: 0 0 0 3px rgba(156,131,208,0.22);
+}
+.dz-frame.--dark .dz-input:disabled,
+.dz-app-shell[data-theme="dark"] .dz-input:disabled,
+body.dz-theme-dark .dz-input:disabled {
+  background: #1b1930;
+  color: #aaa6ba;
+}
+.dz-frame.--dark .dz-input::placeholder,
+.dz-app-shell[data-theme="dark"] .dz-input::placeholder,
+body.dz-theme-dark .dz-input::placeholder { color: #aaa6ba; }
+.dz-frame.--dark .dz-feedback--success,
+.dz-app-shell[data-theme="dark"] .dz-feedback--success,
+body.dz-theme-dark .dz-feedback--success { color: #b7ebcb; background: rgba(52,142,91,0.16); border-color: rgba(120,205,151,0.28); }
+.dz-frame.--dark .dz-feedback--error,
+.dz-app-shell[data-theme="dark"] .dz-feedback--error,
+body.dz-theme-dark .dz-feedback--error { color: #ffc2c8; background: rgba(176,63,76,0.16); border-color: rgba(237,145,154,0.28); }
+.dz-frame.--dark .dz-feedback--warning,
+.dz-app-shell[data-theme="dark"] .dz-feedback--warning,
+body.dz-theme-dark .dz-feedback--warning { color: #f6dda0; background: rgba(179,127,31,0.16); border-color: rgba(234,197,111,0.28); }
+.dz-frame.--dark .dz-feedback--info,
+.dz-app-shell[data-theme="dark"] .dz-feedback--info,
+body.dz-theme-dark .dz-feedback--info { color: #d3c4f3; background: rgba(117,91,165,0.18); border-color: rgba(179,156,217,0.28); }
+.dz-frame.--dark .dz-chip.--pink,
+.dz-app-shell[data-theme="dark"] .dz-chip.--pink,
+body.dz-theme-dark .dz-chip.--pink { color: #ffc0da; background: rgba(244,111,177,0.16); border-color: rgba(244,111,177,0.28); }

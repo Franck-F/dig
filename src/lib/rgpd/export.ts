@@ -63,6 +63,7 @@ export async function buildUserDataExport(userId: string): Promise<DataExport> {
     select: {
       id: true,
       email: true,
+      locale: true,
       name: true,
       firstName: true,
       lastName: true,

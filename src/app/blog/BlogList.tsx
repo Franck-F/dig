@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import ResponsiveFilter from '@/components/ResponsiveFilter';
 
 const POST_INDICES = ['0', '1', '2', '3', '4', '5'] as const;
 type PostIdx = (typeof POST_INDICES)[number];
@@ -26,6 +27,7 @@ const filterMatches: Record<CategoryFilter, (cat: string) => boolean> = {
  */
 export default function BlogList() {
   const t = useTranslations('blog');
+  const tCommon = useTranslations('common');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
 
@@ -59,19 +61,12 @@ export default function BlogList() {
           aria-label={t('search')}
           style={{ maxWidth: 360 }}
         />
-        <div className="dz-seg">
-          {filters.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              className={category === f.key ? '--on' : ''}
-              onClick={() => setCategory(f.key)}
-              aria-pressed={category === f.key ? 'true' : 'false'}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <ResponsiveFilter
+          label={tCommon('filter')}
+          value={category}
+          options={filters.map((item) => ({ value: item.key, label: item.label }))}
+          onChange={(next) => setCategory(next as CategoryFilter)}
+        />
       </div>
 
       <section className="dz-section" style={{ paddingTop: 32 }}>

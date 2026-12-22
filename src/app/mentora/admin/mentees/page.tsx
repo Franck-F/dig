@@ -3,6 +3,7 @@ import type { Prisma, SessionStatus } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
 import Pagination from '@/components/admin/Pagination';
+import ResponsiveFilter from '@/components/ResponsiveFilter';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Mentorées · Admin Mentorat' };
@@ -299,29 +300,15 @@ export default async function AdminMenteesPage({
           <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#1a1f3a' }}>
             Mentorées · cycle Printemps 2026
           </h2>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {FILTERS.map((f) => {
-              const active = filter === f.key;
-              return (
-                <Link
-                  key={f.key}
-                  href={buildHref({ filter: f.key === 'all' ? undefined : f.key, page: undefined })}
-                  style={{
-                    padding: '5px 12px',
-                    borderRadius: 999,
-                    border: 'none',
-                    background: active ? 'rgba(115,1,255,0.10)' : 'transparent',
-                    color: active ? '#7301FF' : '#545b7a',
-                    fontSize: 11,
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                  }}
-                >
-                  {f.label}
-                </Link>
-              );
-            })}
-          </div>
+          <ResponsiveFilter
+            label="Filtrer les mentorées"
+            value={filter}
+            options={FILTERS.map((item) => ({
+              value: item.key,
+              label: item.label,
+              href: buildHref({ filter: item.key === 'all' ? undefined : item.key, page: undefined }),
+            }))}
+          />
         </div>
 
         {/* Search input — kept as a small inline form, not in the title bar. */}

@@ -1,0 +1,26 @@
+# Never upload credentials. Vercel injects project environment variables at build/runtime.
+.env*
+*.local
+
+# Local build products and dependencies.
+.git/
+.next/
+.vercel/
+node_modules/
+coverage/
+*.tsbuildinfo
+
+# Development-only material (including multi-hundred-megabyte video assets).
+demo/
+.impeccable/
+.superpowers/
+.claude/
+skills/
+graphify-out/
+reports/
+e2e/
+playwright-report/
+test-results/
+
+# Project documentation is versioned in Git and does not belong in the runtime bundle.
+docs/

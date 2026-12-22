@@ -37,6 +37,8 @@ test('format and rating outside the allowed range are dropped', () => {
   assert.equal(parseDiscoverParams({ format: 'REMOTE' }).format, 'REMOTE');
   assert.equal(parseDiscoverParams({ minRating: '9' }).minRating, undefined);
   assert.equal(parseDiscoverParams({ minRating: '4' }).minRating, 4);
+  assert.equal(parseDiscoverParams({ minRating: '4.5' }).minRating, 4.5);
+  assert.equal(parseDiscoverParams({ minRating: '0' }).minRating, undefined);
 });
 
 test('legacy skills and language params are still read', () => {

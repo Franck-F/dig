@@ -175,7 +175,7 @@ export default async function SessionsListingPage({
           style={{
             padding: '10px 18px',
             borderRadius: 11,
-            background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+            background: "var(--brand-violet-action)",
             color: 'white',
             fontSize: 13,
             fontWeight: 700,
@@ -402,7 +402,7 @@ export default async function SessionsListingPage({
                         padding: '8px 16px',
                         borderRadius: 10,
                         border: 'none',
-                        background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+                        background: "var(--brand-violet-action)",
                         color: 'white',
                         fontSize: 12,
                         fontWeight: 700,
@@ -420,7 +420,7 @@ export default async function SessionsListingPage({
                         border: 'none',
                         background:
                           tab === 'upcoming'
-                            ? 'linear-gradient(135deg, #7301FF, #A34BF5)'
+                            ? "var(--brand-violet-action)"
                             : 'rgba(115,1,255,0.10)',
                         color: tab === 'upcoming' ? 'white' : '#7301FF',
                         fontSize: 12,

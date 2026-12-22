@@ -361,11 +361,7 @@ export default async function AppHubPage() {
           <br />
           <span
             style={{
-              backgroundImage: 'linear-gradient(90deg, #FFE5F1, #ffffff)',
-              WebkitBackgroundClip: 'text',
-              backgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              color: 'transparent',
+              color: 'var(--brand-violet-action)',
             }}
           >
             {t('hero.subline')}

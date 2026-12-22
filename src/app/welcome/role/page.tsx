@@ -141,11 +141,7 @@ export default async function WelcomeRolePage() {
           <br />
           <span
             style={{
-              backgroundImage: 'linear-gradient(90deg, #FFE5F1, #B295FF)',
-              WebkitBackgroundClip: 'text',
-              backgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              color: 'transparent',
+              color: 'var(--brand-violet-action)',
             }}
           >
             sur Digizelle.

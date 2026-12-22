@@ -267,7 +267,7 @@ export default function DangerZone({ dpoEmail }: { dpoEmail: string }) {
                 background:
                   !canSubmit || pending
                     ? 'rgba(217,78,146,0.30)'
-                    : 'linear-gradient(135deg, #d94e92, #a8235e)',
+                    : "var(--brand-violet-action)",
                 color: 'white',
                 fontSize: 13,
                 fontWeight: 700,

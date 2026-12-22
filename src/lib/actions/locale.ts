@@ -3,6 +3,8 @@
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { routing, type Locale } from '@/i18n/routing';
+import { auth } from '@/auth';
+import { prisma } from '@/lib/prisma';
 
 /**
  * Persist the user's locale choice. Setter for the `NEXT_LOCALE`
@@ -26,6 +28,13 @@ import { routing, type Locale } from '@/i18n/routing';
 export async function setLocale(locale: string): Promise<{ ok: boolean }> {
   if (!(routing.locales as readonly string[]).includes(locale)) {
     return { ok: false };
+  }
+  const session = await auth();
+  if (session?.user?.id) {
+    await prisma.user.updateMany({
+      where: { id: session.user.id, deletedAt: null },
+      data: { locale },
+    });
   }
   const cookieStore = await cookies();
   cookieStore.set('NEXT_LOCALE', locale as Locale, {

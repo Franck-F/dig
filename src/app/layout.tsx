@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Signika } from 'next/font/google';
+import '@fontsource-variable/signika';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
@@ -21,13 +21,6 @@ import {
   websiteJsonLd,
 } from '@/lib/seo/jsonld';
 import './globals.css';
-
-const signika = Signika({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-signika',
-  display: 'swap',
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('home');
@@ -123,7 +116,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html
       lang={locale}
       data-scroll-behavior="smooth"
-      className={signika.variable}
       suppressHydrationWarning
     >
       <head>
@@ -132,7 +124,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script {...jsonLdScriptProps(organizationJsonLd())} />
         <script {...jsonLdScriptProps(websiteJsonLd())} />
       </head>
-      <body className={`${signika.className} antialiased`} suppressHydrationWarning>
+      <body className="font-signika antialiased" suppressHydrationWarning>
         {/* Pre-hydration theme: avoid FOUC for users who previously opted
             into the preferences cookie category. We only consult
             localStorage if the consent record (digizelle-cookie-consent)

@@ -162,8 +162,8 @@ export default function BadgeGrantForm({ badges, recentAwards, isSuperAdmin }: P
           <label htmlFor="note" className="dz-label">{t('noteLabel')}</label>
           <input id="note" className="dz-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('notePlaceholder')} maxLength={200} />
         </div>
-        {error ? <div role="alert" style={{ fontSize: 13, color: '#a8235e' }}>{error}</div> : null}
-        {success ? <div role="status" style={{ fontSize: 13, color: '#177245' }}>{success}</div> : null}
+        {error ? <div role="alert" className="dz-feedback dz-feedback--error">{error}</div> : null}
+        {success ? <div role="status" className="dz-feedback dz-feedback--success">{success}</div> : null}
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button type="submit" className="dz-btn dz-btn-sm dz-btn-primary" disabled={pending}>
             {pending ? '...' : t('grantCta')}

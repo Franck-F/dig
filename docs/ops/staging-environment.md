@@ -1,28 +1,66 @@
 ---
 titre: Environnement de staging — Vercel + Supabase
 type: Configuration plate-forme à appliquer manuellement
-dernière_revue: 2026-05-07
-prochaine_revue: 2027-05-07
+dernière_revue: 2026-12-22
+prochaine_revue: 2027-06-22
 ---
 
 # Environnement de staging
 
-> **Pourquoi** — chaque PR Vercel génère déjà un Preview Deployment qui
-> compile le bundle, mais ces previews **partagent la base de données
-> production**. Tester une migration ou un script de seed sur un Preview
-> casse les données réelles. Un staging dédié supprime ce risque et
-> sert aussi de bac à sable pour la démo aux partenaires.
+> **Pourquoi** — les Preview Vercel utilisent la base Supabase staging.
+> Les migrations et les parcours de test restent donc isolés de la base
+> Production.
+
+## État vérifié (22 décembre 2026)
+
+Le projet Supabase `digizelle-staging` est créé dans l'organisation Free,
+avec la deuxième place disponible. Le tableau de bord le marque Healthy.
+Région staging : **eu-west-1 (Irlande)**. Région production :
+**eu-central-1 (Francfort)**. La Data API est activée, l'octroi automatique
+des droits API aux nouvelles tables est désactivé et le RLS est activé pour
+les nouvelles tables.
+
+Le projet Vercel `dig` est relié à la base staging pour le scope Preview.
+Les 36 migrations du dépôt sont appliquées et les derniers builds Vercel
+confirment qu'il n'en reste aucune. Les variables Preview
+`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL` et
+`SUPABASE_SERVICE_ROLE_KEY` pointent vers staging. Un déploiement Preview
+redéployé avec ces variables est Ready. La protection des déploiements Vercel
+redirige les requêtes HTTP anonymes; une session connectée est nécessaire pour
+vérifier le rendu réel de l'application.
+
+Pour Auth.js, le scope Preview utilise un proxy sur l'alias stable de la
+branche `mentora/phase-1-safety-net`. `AUTH_URL` a été retiré de Preview pour
+laisser Auth.js détecter l'hôte de la requête; `AUTH_URL` Production et le
+secret `AUTH_SECRET` restent séparés. Les secrets OAuth sont encore partagés.
+Les callbacks des fournisseurs doivent encore autoriser l'alias proxy avant
+que les connexions OAuth Preview soient utilisables. `SUPABASE_ANON_KEY` reste
+partagé, mais aucune référence à cette variable n'existe dans le code
+applicatif actuel. Les secrets Resend, webhook, Sentry de build, Upstash et
+cron sont limités à Production.
+
+Le 22 décembre 2026, les 9 migrations en attente ont été appliquées en
+Production après sauvegarde chiffrée, pré-vol sans chevauchement et validation
+sur staging. La migration `20261221000200_session_legacy_write_compatibility`
+installe un trigger avant les colonnes d'intervalle; les anciens workers
+peuvent encore créer une séance pendant le déploiement et le trigger remplit
+les champs devenus obligatoires. Le déploiement Production a ensuite été
+préparé, vérifié et promu. `prisma migrate status` indique que le schéma est à
+jour. Le déploiement actif est `dpl_5gT92YcWJaEm9P4kShDczLvKDfgY`.
+
+La colonne `ChannelMembership.lastReadAt` existait déjà en Production au
+moment de la migration. Son type et sa nullabilité correspondaient exactement
+au SQL; l'historique Prisma a donc été réconcilié avec
+`prisma migrate resolve --applied`. Le pré-vol final confirme les deux
+contraintes anti-chevauchement, aucune valeur d'intervalle manquante et aucun
+chevauchement de séance existant.
 
 ## Architecture cible
 
 ```
 ┌──────────────────┐    ┌──────────────────┐
 │  GitHub: main    │ ─► │  Vercel: prod    │ ─► Supabase: digizelle-prod
-└──────────────────┘    └──────────────────┘            (eu-west-3)
-
-┌──────────────────┐    ┌──────────────────┐
-│ GitHub: staging  │ ─► │  Vercel: staging │ ─► Supabase: digizelle-staging
-└──────────────────┘    └──────────────────┘            (eu-west-3)
+└──────────────────┘    └──────────────────┘            (eu-central-1)
 
 ┌──────────────────┐    ┌──────────────────┐
 │ GitHub: PR #N    │ ─► │  Vercel: preview │ ─► Supabase: digizelle-staging
@@ -30,115 +68,108 @@ prochaine_revue: 2027-05-07
 ```
 
 - `main` → production. Domaine `digizelle.fr`. DB prod réelle.
-- `staging` → staging permanent. Domaine `staging.digizelle.fr`. DB staging.
-- PR previews → utilisent les credentials staging pour ne jamais toucher prod.
+- PR previews → base Supabase staging, pour ne jamais toucher la production.
+- Avec le forfait Hobby, il n’y a pas d’environnement Vercel personnalisé :
+  une branche `staging` produira un Preview standard, sans domaine permanent.
 
-## Étape 1 — Créer la base Supabase staging
+## Étape 1 — Base Supabase staging créée
 
-1. Connecte-toi à https://app.supabase.com.
-2. **New project** :
-   - Nom : `digizelle-staging`
-   - Région : **eu-west-3 (Paris)** — même que prod, sinon les latences
-     d'export/import diffèrent.
-   - Plan : Free tier (suffisant pour staging).
-   - Mot de passe DB : générer 32 chars random, stocker dans 1Password
-     « Supabase — staging — DB password ».
-3. Une fois provisionné, copier dans 1Password « Vercel staging env » :
-   - `DATABASE_URL` (Project Settings → Database → Connection string → URI,
-     mode **Transaction Pooler**, suffixé `?pgbouncer=true&connection_limit=1`)
-   - `DIRECT_URL` (mode **Session pooler** ou direct, sans pgbouncer params)
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY` (Settings → API → service_role)
+Le plan Free autorise deux projets actifs par propriétaire/administrateur,
+tous organismes Free confondus. La place restante a été utilisée pour créer
+ce staging, sans changement de forfait. Un projet Free peu actif peut être
+mis en pause après sept jours, ce qui rendra les Preview dépendants d'un réveil
+manuel. Prévoir une requête réelle régulière ou accepter cette indisponibilité.
 
-## Étape 2 — Migrer le schéma sur staging
+Le projet a été créé sans upgrade. Copier
+[`staging-env.example`](./staging-env.example) dans `.env.staging.local`, puis
+remplir `DATABASE_PASSWORD` et `SUPABASE_SERVICE_ROLE_KEY` depuis le projet
+staging. Ne pas envoyer ces valeurs dans le chat ni les committer; les scripts
+restreignent l'ACL du fichier au compte Windows courant et aux comptes système.
+Les scripts construisent les deux URI pooler en mémoire, encodent le mot de
+passe et refusent la production.
 
-```bash
-# Avec les credentials staging dans .env.staging.local (ne pas commit) :
-DATABASE_URL="postgresql://...staging..." \
-DIRECT_URL="postgresql://...staging..." \
-npx prisma migrate deploy
-```
-
-Attendu : les 9 migrations passent en quelques secondes (ou 11+
-selon ce qui a été appliqué entre temps).
-
-## Étape 3 — Créer la branche `staging` sur GitHub
+## Étape 2 — Appliquer les migrations staging
 
 ```bash
-git checkout main
-git pull
-git checkout -b staging
-git push -u origin staging
+pwsh -NoLogo -NoProfile -File .\scripts\deploy-staging-migrations.ps1
 ```
 
-Configurer la branch protection sur `staging` aussi (mêmes règles que
-main, voir `branch-protection.md`) — le contournement de prod doit être
-aussi protégé que prod.
+Le script valide project ref, ports et différence avec l'URL de production,
+puis applique les migrations du dépôt via Prisma. Il ne lance aucun seed.
 
-## Étape 4 — Configurer Vercel
+## Étape 3 — Cibler Preview sur Hobby
 
-### 4a. Créer un environnement « staging » sur le projet Vercel
+Le plan Hobby n'inclut pas les environnements Vercel personnalisés. Les
+Preview de PR restent l'environnement de test et partagent la base staging.
+Les variables seront remplacées uniquement sur le scope Preview une fois
+`.env.staging.local` rempli. [Documentation Vercel](https://vercel.com/docs/deployments/environments)
 
-Vercel → Project → Settings → Environments → **Create Environment**
+Le fichier `.env.staging.local` doit contenir le mot de passe de base et la
+clé `service_role` du projet staging. Le modèle a été copié à l’étape 1.
 
-- Nom : `staging`
-- Source : Git Branch → `staging`
-- Domain : `staging.digizelle.fr` (CNAME à créer côté DNS) ou
-  l'auto-domaine `digizelle-staging.vercel.app` pour démarrer.
+```powershell
+pwsh -NoLogo -NoProfile -File .\scripts\sync-staging-preview-env.ps1
+```
 
-### 4b. Variables d'environnement pour staging
+Cette opération ne modifie que Preview. Elle remplace `DATABASE_URL`,
+`DIRECT_URL`, `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY`, retire `AUTH_URL`
+du scope Preview puis ajoute `AUTH_REDIRECT_PROXY_URL`. La production garde
+ses valeurs `AUTH_URL` et `AUTH_SECRET`.
 
-Settings → Environment Variables — pour chaque variable, cocher uniquement
-**Staging** (pas Production, pas Development) :
+### Variables Preview mises à jour par le script
 
 | Clé                          | Valeur                                                                     |
 | ---------------------------- | -------------------------------------------------------------------------- |
-| `AUTH_SECRET`                | Nouveau secret 64 hex (différent de prod)                                  |
-| `NEXTAUTH_URL`               | `https://staging.digizelle.fr` (ou l'URL Vercel)                           |
-| `NEXT_PUBLIC_SITE_URL`       | identique à NEXTAUTH_URL                                                   |
-| `DATABASE_URL`               | (Supabase staging Transaction pooler)                                      |
-| `DIRECT_URL`                 | (Supabase staging direct)                                                  |
-| `NEXT_PUBLIC_SUPABASE_URL`   | (staging)                                                                   |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | (staging anon)                                                          |
-| `SUPABASE_SERVICE_ROLE_KEY`  | (staging service role)                                                     |
-| `RESEND_API_KEY`             | utiliser une **API key Resend distincte** + sandbox domain                  |
-| `RESEND_WEBHOOK_SECRET`      | distinct de prod                                                           |
-| `NEXT_PUBLIC_SENTRY_DSN`     | DSN Sentry — **environnement « staging »** côté Sentry                     |
-| `SENTRY_DSN`                 | identique                                                                  |
-| `SENTRY_AUTH_TOKEN`          | identique à prod (lien-builds Sentry, lecture seule de toute façon)        |
-| `GOOGLE_CLIENT_ID/SECRET`    | distincts (créer des credentials OAuth séparés pour staging dans GCP)      |
-| `GITHUB_CLIENT_ID/SECRET`    | distincts                                                                  |
-| `DISCORD_CLIENT_ID/SECRET`   | distincts                                                                  |
+| `DATABASE_URL`               | Supabase staging Transaction pooler (6543, `pgbouncer=true`)               |
+| `DIRECT_URL`                 | Supabase staging Session pooler (5432)                                     |
+| `SUPABASE_URL`               | `https://<project-ref>.supabase.co`                                        |
+| `SUPABASE_SERVICE_ROLE_KEY`  | staging service role                                                       |
 
-### 4c. Rediriger les Preview Deployments vers staging-DB
+Les Preview gardent `AUTH_SECRET` distinct de Production. Les secrets OAuth
+restent partagés avec Production jusqu'à la création de credentials OAuth
+distincts. Le proxy Auth.js permet les callbacks sur l'alias stable tout en
+gardant le même `AUTH_SECRET` dans le scope Preview; il n'utilise pas le secret
+Production. Ajouter ces URLs aux applications OAuth existantes :
 
-Pour que les PR previews ne touchent jamais la prod, on copie les env vars
-staging sur l'environnement **Preview** (pas Production) :
+```text
+https://dig-git-mentora-phas-e3357f-franck-dilane1fambou-1168s-projects.vercel.app/api/auth/callback/google
+https://dig-git-mentora-phas-e3357f-franck-dilane1fambou-1168s-projects.vercel.app/api/auth/callback/github
+https://dig-git-mentora-phas-e3357f-franck-dilane1fambou-1168s-projects.vercel.app/api/auth/callback/discord
+```
 
-Settings → Environment Variables → pour chaque clé liée à la DB, ajouter
-une copie cochée **Preview** avec la valeur staging (DATABASE_URL,
-DIRECT_URL, SUPABASE_*, RESEND_API_KEY).
+Une fois l'alias autorisé, tester chaque fournisseur depuis un Preview et
+confirmer le retour vers l'URL Preview de départ. Référence :
+[Auth.js — sécuriser les Preview](https://authjs.dev/getting-started/deployment#securing-a-preview-deployment).
+Les emails, crons, Sentry build et Upstash demeurent sans secret en Preview.
 
-`AUTH_SECRET` Preview : peut rester égal à prod ou à staging — Preview
-n'est pas exposé publiquement, le risque est faible.
+## Étape 4 — Vérifier l’isolation
+
+Après l’application des migrations et la mise à jour des variables Preview,
+créer un nouveau déploiement Preview (par exemple avec un commit sur une
+branche de test), puis vérifier dans Vercel que le déploiement a bien reçu les
+variables Preview. La CLI n’affiche que les noms, types et scopes; ne pas
+utiliser `vercel env pull` vers un fichier suivi par Git.
+
+Tester une page nécessitant une lecture en base et confirmer dans Supabase
+staging que les tables existent. Garder les premières écritures de test
+identifiables et supprimer uniquement des données de test depuis le projet
+staging. Ne pas lancer ces vérifications sur un déploiement Production.
 
 ## Étape 5 — Workflow de promotion
 
 ```
-PR opens          → Preview deployment    (DB staging)
+PR opens          → Preview deployment     (DB staging)
 PR merges → main  → Production deployment (DB prod)
-                    + automatic CI
-release/X.Y.Z    → tag, post-mortem si nécessaire
+release/X.Y.Z     → tag, post-mortem si nécessaire
 ```
 
 Pour un test sur staging avant prod :
 
 ```bash
-git checkout staging
+git checkout -b test-staging
 git merge main          # ou cherry-pick
-git push origin staging
-# Vercel déploie → tester sur staging.digizelle.fr
+git push -u origin test-staging
+# Vercel déploie un Preview → tester sur son URL vercel.app
 # Si OK → merger main vers prod via PR habituelle
 ```
 
@@ -167,8 +198,18 @@ utilisateurs réels.
 
 Tant qu'on n'augmente pas le volume sur staging, le surcoût reste nul.
 
+## Sauvegarde de secours sans surcoût
+
+Le projet Supabase est sur Free, qui ne fournit pas de sauvegardes
+automatiques de base. Un script local produit une archive PostgreSQL chaque
+nuit et la chiffre avec DPAPI Windows. Voir
+[`backup-and-restore.md`](./backup-and-restore.md) pour le lancement, la
+restauration et les limites. Cela apporte un point de récupération local,
+mais pas une copie hors site.
+
 ## Historique
 
 | Date       | Auteur | Motif                                |
 | ---------- | ------ | ------------------------------------ |
+| 2026-12-22 | Codex  | Staging en service; 9 migrations Production appliquées, schéma vérifié et déploiement promu. |
 | 2026-05-07 | Franck | Documentation initiale.              |

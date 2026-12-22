@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import styles from './DiscoverFilters.module.css';
 
 const FORMATS = ['REMOTE', 'IN_PERSON', 'HYBRID'] as const;
 type Format = (typeof FORMATS)[number];
@@ -36,8 +37,9 @@ export default function DiscoverFilters() {
   const [reactiveOnly, setReactiveOnly] = useState(params.get('reactive') === '1');
   const [sort, setSort] = useState(params.get('sort') === 'recent' ? 'recent' : 'relevance');
   const [language, setLanguage] = useState(params.get('language') ?? '');
+  const initialFormat = params.get('format');
   const [format, setFormat] = useState<Format | ''>(
-    (params.get('format') as Format) ?? '',
+    FORMATS.find((f) => f === initialFormat) ?? '',
   );
   const [minRating, setMinRating] = useState(params.get('minRating') ?? '');
 
@@ -70,18 +72,9 @@ export default function DiscoverFilters() {
 
   return (
     <aside
-      className="dz-glass"
-      style={{
-        padding: 22,
-        borderRadius: 18,
-        position: 'sticky',
-        top: 100,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 16,
-      }}
+      className={`dz-glass ${styles.sidebar}`}
     >
-      <h2 className="dz-h3" style={{ fontSize: 18, margin: 0 }}>
+      <h2 className={`dz-h3 ${styles.title}`}>
         {t('title')}
       </h2>
 
@@ -115,7 +108,7 @@ export default function DiscoverFilters() {
 
       <label
         htmlFor="filter-reactive"
-        style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, cursor: 'pointer' }}
+        className={styles.reactive}
       >
         <input
           id="filter-reactive"
@@ -140,10 +133,12 @@ export default function DiscoverFilters() {
       </div>
 
       <div>
-        <span className="dz-label">{t('format')}</span>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        <span className="dz-label" id="filter-format-label">{t('format')}</span>
+        <div className={styles.formatOptions}>
           <button
             type="button"
+            aria-pressed={format === ''}
+            aria-labelledby="filter-format-label"
             onClick={() => setFormat('')}
             className={`dz-btn dz-btn-sm ${format === '' ? 'dz-btn-primary' : 'dz-btn-ghost'}`}
           >
@@ -153,6 +148,8 @@ export default function DiscoverFilters() {
             <button
               key={f}
               type="button"
+              aria-pressed={format === f}
+              aria-labelledby="filter-format-label"
               onClick={() => setFormat(f)}
               className={`dz-btn dz-btn-sm ${format === f ? 'dz-btn-primary' : 'dz-btn-ghost'}`}
             >
@@ -182,22 +179,20 @@ export default function DiscoverFilters() {
         </select>
       </div>
 
-      <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+      <div className={styles.actions}>
         <button
           type="button"
           onClick={apply}
-          className="dz-btn dz-btn-primary"
+          className={`dz-btn dz-btn-primary ${styles.apply}`}
           disabled={pending}
-          style={{ flex: 2 }}
         >
           {t('apply')}
         </button>
         <button
           type="button"
           onClick={reset}
-          className="dz-btn dz-btn-ghost"
+          className={`dz-btn dz-btn-ghost ${styles.reset}`}
           disabled={pending}
-          style={{ flex: 1 }}
         >
           {t('reset')}
         </button>

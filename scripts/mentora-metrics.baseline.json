@@ -1,9 +1,9 @@
 {
-  "files": 142,
-  "inlineStyle": 1536,
+  "files": 149,
+  "inlineStyle": 1524,
   "hardcodedText": 101,
   "nameHelpers": 22,
-  "lintInlineStyleOnDom": 1391,
-  "lintDateFormatterOutsideFormat": 19,
+  "lintInlineStyleOnDom": 1379,
+  "lintDateFormatterOutsideFormat": 16,
   "lintDomainImports": 0
 }

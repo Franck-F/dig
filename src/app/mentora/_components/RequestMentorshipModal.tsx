@@ -270,7 +270,7 @@ export default function RequestMentorshipModal({
                               style={{
                                 cursor: 'pointer',
                                 background: on
-                                  ? 'linear-gradient(135deg,#7301FF,#A34BF5)'
+                                  ? "var(--brand-violet-action)"
                                   : undefined,
                                 color: on ? 'white' : undefined,
                               }}

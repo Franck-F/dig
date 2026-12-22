@@ -40,9 +40,18 @@ export function targetFor(type: string, payload: Payload): string | null {
         ? `/mentora/dashboard/mentorships/${mid}?tab=messages`
         : '/mentora/dashboard/messages';
     }
+    case 'MENTORSHIP_PAUSED':
+    case 'MENTORSHIP_RESUMED':
+    case 'MENTORSHIP_COMPLETED':
+    case 'MENTORSHIP_TERMINATED': {
+      const mid = get('mentorshipId');
+      return mid ? `/mentora/dashboard/mentorships/${mid}` : '/mentora/dashboard/mentorships';
+    }
     case 'REVIEW_RECEIVED':
     case 'MENTOR_APPROVED':
     case 'MENTOR_REJECTED':
+    case 'MENTOR_SUSPENDED':
+    case 'MENTOR_REINSTATED':
       return '/mentora/dashboard/profile/edit';
 
     /* Community-side notifications — link to the relevant community surface */

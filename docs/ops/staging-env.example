@@ -1,0 +1,3 @@
+# Copier le contenu dans .env.staging.local (ce fichier est ignoré par Git).
+DATABASE_PASSWORD=[MOT_DE_PASSE_STAGING]
+SUPABASE_SERVICE_ROLE_KEY=[CLE_SERVICE_ROLE]

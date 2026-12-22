@@ -118,7 +118,7 @@ export default function SubmissionForm({ challengeId, backHref }: Props) {
       </div>
 
       {error && (
-        <div role="alert" style={{ padding: 12, borderRadius: 12, background: 'rgba(217,78,146,0.10)', color: '#a8235e', fontSize: 14 }}>
+        <div role="alert" className="dz-feedback dz-feedback--error">
           {error}
         </div>
       )}

@@ -132,7 +132,7 @@ export default async function MentoratModerationPage() {
         </Link>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16 }}>
         <div style={card}>
           <h3 style={sectionTitle}>Mentors inactifs &gt; 60 jours</h3>
           {inactiveMentors.length === 0 ? (

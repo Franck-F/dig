@@ -100,12 +100,12 @@ export default function NewsletterPageForm() {
       </button>
 
       {state.status === 'success' && (
-        <div role="status" style={{ fontSize: 13, color: '#108a48', marginTop: 12, textAlign: 'center' }}>
+        <div role="status" className="dz-feedback dz-feedback--success" style={{ marginTop: 12, textAlign: 'center' }}>
           {t('success')}
         </div>
       )}
       {state.status === 'error' && (
-        <div role="alert" style={{ fontSize: 13, color: '#a8235e', marginTop: 12, textAlign: 'center' }}>
+        <div role="alert" className="dz-feedback dz-feedback--error" style={{ marginTop: 12, textAlign: 'center' }}>
           {state.error || t('errorGeneric')}
         </div>
       )}

@@ -568,6 +568,10 @@ async function ensureMentorship(
 }
 
 async function seedSessions(mentorshipId: string, weeksAgo: number) {
+  const mentorship = await prisma.mentorship.findUniqueOrThrow({
+    where: { id: mentorshipId },
+    select: { mentorProfileId: true, menteeProfileId: true },
+  });
   // Distribute sessions every ~2 weeks back to start + 2 upcoming.
   const weeksGap = 2;
   const past = Math.max(1, Math.floor(weeksAgo / weeksGap));
@@ -581,7 +585,10 @@ async function seedSessions(mentorshipId: string, weeksAgo: number) {
       await prisma.session.create({
         data: {
           mentorshipId,
+          mentorProfileId: mentorship.mentorProfileId,
+          menteeProfileId: mentorship.menteeProfileId,
           scheduledAt,
+          endsAt: new Date(scheduledAt.getTime() + 45 * 60_000),
           durationMinutes: 45,
           status: SessionStatus.COMPLETED,
         },
@@ -599,7 +606,10 @@ async function seedSessions(mentorshipId: string, weeksAgo: number) {
       await prisma.session.create({
         data: {
           mentorshipId,
+          mentorProfileId: mentorship.mentorProfileId,
+          menteeProfileId: mentorship.menteeProfileId,
           scheduledAt,
+          endsAt: new Date(scheduledAt.getTime() + 45 * 60_000),
           durationMinutes: 45,
           status: SessionStatus.SCHEDULED,
         },

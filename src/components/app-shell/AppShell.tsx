@@ -286,7 +286,7 @@ export default function AppShell({
                     background: on
                       ? isDark
                         ? 'rgba(115,1,255,0.25)'
-                        : 'linear-gradient(135deg, rgba(115,1,255,0.10), rgba(163,75,245,0.05))'
+                        : "var(--brand-violet-action)"
                       : 'transparent',
                     color: on
                       ? isDark

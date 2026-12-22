@@ -182,7 +182,7 @@ export default async function CommunityLayout({ children }: { children: ReactNod
             style={{
               padding: '8px 14px',
               borderRadius: 10,
-              background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+              background: "var(--brand-violet-action)",
               color: 'white',
               fontSize: 13,
               fontWeight: 700,

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import Mascot3D from '@/components/Mascot3D';
+import ResponsiveFilter from '@/components/ResponsiveFilter';
 import { EVENT_PHOTOS } from './_data';
 
 type UpcomingMeta = {
@@ -32,6 +33,7 @@ type Filter = 'upcoming' | 'past' | 'all';
  */
 export default function EventsClient() {
   const t = useTranslations('events');
+  const tCommon = useTranslations('common');
   const [filter, setFilter] = useState<Filter>('all');
 
   const filters: Array<{ key: Filter; label: string }> = useMemo(
@@ -74,19 +76,12 @@ export default function EventsClient() {
             <h1 className="dz-h1" style={{ marginTop: 18 }}>{t('title')} <span className="dz-grad-text">{t('titleHighlight')}</span></h1>
             <p className="dz-body" style={{ fontSize: 18, marginTop: 16, maxWidth: 540 }}>{t('intro')}</p>
           </div>
-          <div className="dz-seg">
-            {filters.map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                className={filter === f.key ? '--on' : ''}
-                onClick={() => setFilter(f.key)}
-                aria-pressed={filter === f.key ? 'true' : 'false'}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+          <ResponsiveFilter
+            label={tCommon('filter')}
+            value={filter}
+            options={filters.map((item) => ({ value: item.key, label: item.label }))}
+            onChange={(next) => setFilter(next as Filter)}
+          />
         </div>
       </section>
 

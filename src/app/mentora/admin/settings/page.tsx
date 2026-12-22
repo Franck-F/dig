@@ -361,7 +361,7 @@ const primaryBtn: React.CSSProperties = {
   padding: '6px 14px',
   borderRadius: 8,
   border: 'none',
-  background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+  background: 'var(--brand-violet-action)',
   color: 'white',
   fontSize: 11,
   fontWeight: 700,

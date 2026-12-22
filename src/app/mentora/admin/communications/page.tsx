@@ -224,7 +224,7 @@ export default async function CommunicationsPage() {
         style={{
           paddingTop: 0,
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
           gap: 18,
         }}
       >

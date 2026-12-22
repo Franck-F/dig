@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { fmtDateTimeWithWeekday, type FormatOptions } from '@/lib/mentora/format';
 import { useActionErrorMessage } from '@/lib/mentora/use-action-error';
 import { scheduleSession } from '@/lib/actions/mentora/sessions';
 
@@ -24,11 +25,13 @@ export default function SlotPicker({
   durationMinutes,
   slots,
   iAmMentor,
+  viewerFormat,
 }: {
   mentorshipId: string;
   durationMinutes: number;
   slots: Slot[];
   iAmMentor: boolean;
+  viewerFormat: FormatOptions;
 }) {
   const t = useTranslations('mentora.sessions.new');
   const tError = useActionErrorMessage();
@@ -148,7 +151,7 @@ export default function SlotPicker({
                   onClick={() => setPicked(s)}
                   className={`dz-btn dz-btn-sm ${active ? 'dz-btn-primary' : 'dz-btn-ghost'}`}
                 >
-                  {fmtSlot(s.startsAt)}
+                  {fmtDateTimeWithWeekday(s.startsAt, viewerFormat)}
                 </button>
               );
             })}
@@ -191,7 +194,7 @@ export default function SlotPicker({
             />
             {manualDateTime && (
               <span style={{ fontSize: 12, color: '#7301FF', fontWeight: 600 }}>
-                ✓ {fmtSlot(new Date(manualDateTime).toISOString())} ({durationMinutes} min)
+                ✓ {fmtDateTimeWithWeekday(new Date(manualDateTime).toISOString(), viewerFormat)} ({durationMinutes} min)
               </span>
             )}
           </div>
@@ -288,14 +291,4 @@ export default function SlotPicker({
       )}
     </div>
   );
-}
-
-function fmtSlot(iso: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
 }

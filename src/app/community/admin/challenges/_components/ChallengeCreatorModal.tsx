@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 
@@ -41,6 +41,14 @@ export default function ChallengeCreatorModal() {
   const autoSlug = useMemo(() => slugify(title), [title]);
   const effectiveSlug = slugTouched ? slug : autoSlug;
 
+  const closeModal = useCallback(() => {
+    setOpen(false);
+    setTimeout(() => {
+      setDone(false);
+      setError(null);
+    }, 100);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -54,15 +62,7 @@ export default function ChallengeCreatorModal() {
       document.body.style.overflow = prev;
     };
      
-  }, [open]);
-
-  const closeModal = () => {
-    setOpen(false);
-    setTimeout(() => {
-      setDone(false);
-      setError(null);
-    }, 100);
-  };
+  }, [open, closeModal]);
 
   const reset = () => {
     setTitle('');
@@ -163,7 +163,7 @@ export default function ChallengeCreatorModal() {
           padding: '10px 18px',
           borderRadius: 10,
           border: 'none',
-          background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+          background: "var(--brand-violet-action)",
           color: 'white',
           fontSize: 13,
           fontWeight: 700,
@@ -372,7 +372,7 @@ export default function ChallengeCreatorModal() {
                           style={{ ...inputStyle, fontFamily: 'inherit', resize: 'vertical', lineHeight: 1.6 }}
                         />
                       </Field>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 12 }}>
                         <Field label="Prix (optionnel)" hint="Ex. 200€ Amazon · Visite Microsoft.">
                           <input
                             type="text"
@@ -447,7 +447,7 @@ export default function ChallengeCreatorModal() {
                                 color: '#7301FF',
                                 fontWeight: 700,
                                 background:
-                                  'repeating-linear-gradient(135deg, rgba(115,1,255,0.04) 0 8px, transparent 8px 16px)',
+                                  "rgba(98, 67, 168, 0.08)",
                                 border: '1px dashed rgba(115,1,255,0.30)',
                               }}
                             >
@@ -464,7 +464,7 @@ export default function ChallengeCreatorModal() {
                       <div
                         style={{
                           display: 'grid',
-                          gridTemplateColumns: 'repeat(3, 1fr)',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
                           gap: 12,
                         }}
                       >

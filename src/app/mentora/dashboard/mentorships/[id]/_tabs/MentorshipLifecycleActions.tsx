@@ -8,13 +8,14 @@ import {
   pauseMentorship,
   resumeMentorship,
   completeMentorship,
+  terminateMentorship,
 } from '@/lib/actions/mentora/mentorships';
 
 /**
  * Lifecycle controls shown in the mentorship detail header.
  *
- * - ACTIVE → "Mettre en pause" + "Marquer comme terminé"
- * - PAUSED → "Reprendre" + "Marquer comme terminé"
+ * - ACTIVE → pause/resume + role-specific end action
+ * - PAUSED → resume + role-specific end action
  * - COMPLETED / TERMINATED → no actions (read-only relationship)
  *
  * Completion opens a small in-place dialog asking for an optional closing note;
@@ -37,17 +38,17 @@ export default function MentorshipLifecycleActions({
   const [closingNote, setClosingNote] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  // Both mentor + mentee may pause/resume in v1, but only mentor can mark
-  // a relationship as completed (closer to admin-style action).
-  void iAmMentor;
-
   if (status === 'COMPLETED' || status === 'TERMINATED') return null;
 
   function call(fn: () => Promise<unknown>) {
     setError(null);
     startTransition(async () => {
       try {
-        await fn();
+        const result = await fn() as { status?: string; error?: string };
+        if (result?.status === 'error') {
+          setError(result.error ?? 'unexpected');
+          return;
+        }
         router.refresh();
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Erreur');
@@ -77,13 +78,8 @@ export default function MentorshipLifecycleActions({
           {t('resumeCta')}
         </button>
       )}
-      <button
-        type="button"
-        onClick={() => setShowClose(true)}
-        disabled={pending}
-        className="dz-btn dz-btn-ghost dz-btn-sm"
-      >
-        {t('completeCta')}
+      <button type="button" onClick={() => setShowClose(true)} disabled={pending} className="dz-btn dz-btn-ghost dz-btn-sm">
+        {t(iAmMentor ? 'completeCta' : 'terminateCta')}
       </button>
 
       {showClose && (
@@ -125,7 +121,13 @@ export default function MentorshipLifecycleActions({
               type="button"
               onClick={() =>
                 call(async () => {
-                  await completeMentorship({ mentorshipId, closingNote: closingNote || undefined });
+                  const result = iAmMentor
+                    ? await completeMentorship({ mentorshipId, closingNote: closingNote || undefined })
+                    : await terminateMentorship({ mentorshipId, closingNote: closingNote || undefined });
+                  if (result.status === 'error') {
+                    setError(result.error);
+                    return;
+                  }
                   setShowClose(false);
                   setClosingNote('');
                 })

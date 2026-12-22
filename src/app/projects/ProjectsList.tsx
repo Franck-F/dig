@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import ResponsiveFilter from '@/components/ResponsiveFilter';
 
 const projectsMeta = [
   { tags: ['Mentorat', 'Communauté'], year: '2026', cat: 'platform' as const },
@@ -25,6 +26,7 @@ type Filter = 'all' | 'platform' | 'program' | 'event' | 'community';
 
 export default function ProjectsList() {
   const t = useTranslations('projects');
+  const tCommon = useTranslations('common');
   const [filter, setFilter] = useState<Filter>('all');
 
   const visible = useMemo(
@@ -45,19 +47,12 @@ export default function ProjectsList() {
   return (
     <>
       <div style={{ display: 'flex', justifyContent: 'center', marginTop: 28 }}>
-        <div className="dz-seg">
-          {filters.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              className={filter === f.key ? '--on' : ''}
-              onClick={() => setFilter(f.key)}
-              aria-pressed={filter === f.key ? 'true' : 'false'}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <ResponsiveFilter
+          label={tCommon('filter')}
+          value={filter}
+          options={filters.map((item) => ({ value: item.key, label: item.label }))}
+          onChange={(next) => setFilter(next as Filter)}
+        />
       </div>
 
       <section className="dz-section" style={{ paddingTop: 32 }}>

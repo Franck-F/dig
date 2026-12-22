@@ -2,12 +2,18 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import { MentorStatus, MentorshipStatus } from '@prisma/client';
-
-import { prisma } from '@/lib/prisma';
 import { logAdmin } from '@/lib/audit/log';
-import { sendEmail } from '@/lib/email/resend';
-import { canReactivateMentor } from '@/lib/mentora/mentor-moderation';
+import { enqueueEmails } from '@/lib/email/queue';
+import { escapeHtml } from '@/lib/email/escape-html';
+import { getAppUrl } from '@/lib/app-url';
+import { MentorServiceError, reinstateMentor, suspendMentor as suspend } from '@/lib/mentora/services/mentors';
+import {
+  closeMentorshipAsAdmin,
+  getMentorReminderTarget,
+  getMentorshipReminderTarget,
+  getReviewForHandling,
+  ModerationServiceError,
+} from '@/lib/mentora/services/moderation';
 import { MentoratError, requireAdmin } from './_helpers';
 
 /**
@@ -64,27 +70,16 @@ export async function suspendMentor(input: { id: string }): Promise<ActionResult
     const parsed = idSchema.safeParse(input);
     if (!parsed.success) return err('invalid_input');
 
-    const mentor = await prisma.mentorProfile.findUnique({
-      where: { id: parsed.data.id },
-      select: { id: true, status: true, user: { select: { id: true, email: true } } },
-    });
-    if (!mentor) return err('not_found');
-    if (mentor.status === MentorStatus.SUSPENDED) return err('already_suspended');
-
-    await prisma.mentorProfile.update({
-      where: { id: mentor.id },
-      data: { status: MentorStatus.SUSPENDED },
-    });
-    await logAdmin(me.userId, {
-      action: 'mentor.suspend',
-      targetType: 'MentorProfile',
-      targetId: mentor.id,
-      payload: { from: mentor.status, to: MentorStatus.SUSPENDED },
-    });
+    await suspend({ actorUserId: me.userId, mentorProfileId: parsed.data.id });
     revalidatePath('/mentora/admin/moderation');
     revalidatePath('/mentora/admin');
     return ok();
   } catch (e) {
+    if (e instanceof MentorServiceError) {
+      if (e.code === 'notFound') return err('not_found');
+      if (e.code === 'alreadySuspended') return err('already_suspended');
+      return err('server_error');
+    }
     if (ADMIN_GUARD_CODES.has((e as Error).message)) return err((e as Error).message);
     console.error('[moderation.suspendMentor]', e);
     return err('server_error');
@@ -97,29 +92,15 @@ export async function reactivateMentor(input: { id: string }): Promise<ActionRes
     const parsed = idSchema.safeParse(input);
     if (!parsed.success) return err('invalid_input');
 
-    const mentor = await prisma.mentorProfile.findUnique({
-      where: { id: parsed.data.id },
-      select: { id: true, status: true },
-    });
-    if (!mentor) return err('not_found');
-    if (mentor.status === MentorStatus.ACTIVE) return err('already_active');
-    // B10: only a suspension can be undone here; DRAFT / PENDING_REVIEW
-    // profiles go through the approval flow.
-    if (!canReactivateMentor(mentor.status)) return err('not_suspended');
-
-    await prisma.mentorProfile.update({
-      where: { id: mentor.id },
-      data: { status: MentorStatus.ACTIVE },
-    });
-    await logAdmin(me.userId, {
-      action: 'mentor.reactivate',
-      targetType: 'MentorProfile',
-      targetId: mentor.id,
-      payload: { from: mentor.status, to: MentorStatus.ACTIVE },
-    });
+    await reinstateMentor({ actorUserId: me.userId, mentorProfileId: parsed.data.id });
     revalidatePath('/mentora/admin/moderation');
     return ok();
   } catch (e) {
+    if (e instanceof MentorServiceError) {
+      if (e.code === 'notFound') return err('not_found');
+      if (e.code === 'notSuspended') return err('not_suspended');
+      return err('server_error');
+    }
     if (ADMIN_GUARD_CODES.has((e as Error).message)) return err((e as Error).message);
     return err('server_error');
   }
@@ -131,34 +112,30 @@ export async function sendMentorReminder(input: { id: string }): Promise<ActionR
     const parsed = idSchema.safeParse(input);
     if (!parsed.success) return err('invalid_input');
 
-    const mentor = await prisma.mentorProfile.findUnique({
-      where: { id: parsed.data.id },
-      select: {
-        id: true,
-        user: { select: { name: true, firstName: true, lastName: true, email: true } },
-      },
-    });
+    const mentor = await getMentorReminderTarget(parsed.data.id);
     if (!mentor) return err('not_found');
 
     const name = fullName(mentor.user);
-    await sendEmail({
+    const appUrl = getAppUrl();
+    const firstName = name.split(' ')[0] ?? name;
+    await enqueueEmails(`mentora:manual-mentor-reminder:${mentor.id}:${Date.now()}`, [{
       to: mentor.user.email,
       subject: 'Digizelle Mentorat — pensez à mettre votre profil à jour',
       text:
-        `Bonjour ${name.split(' ')[0] ?? name},\n\n` +
+        `Bonjour ${firstName},\n\n` +
         `Votre profil mentor n'a pas été mis à jour depuis plus de 60 jours. ` +
         `Pour rester visible auprès des mentorées, prenez quelques minutes pour ` +
         `vérifier votre disponibilité, vos compétences et votre bio.\n\n` +
-        `→ https://dig-black.vercel.app/mentora/dashboard/profile/edit\n\n` +
+        `→ ${appUrl}/mentora/dashboard/profile/edit\n\n` +
         `Merci pour votre engagement,\nL'équipe Digizelle`,
       html:
-        `<p>Bonjour ${name.split(' ')[0] ?? name},</p>` +
+        `<p>Bonjour ${escapeHtml(firstName)},</p>` +
         `<p>Votre profil mentor n'a pas été mis à jour depuis plus de 60 jours. ` +
         `Pour rester visible auprès des mentorées, prenez quelques minutes pour ` +
         `vérifier votre disponibilité, vos compétences et votre bio.</p>` +
-        `<p><a href="https://dig-black.vercel.app/mentora/dashboard/profile/edit">Mettre à jour mon profil</a></p>` +
+        `<p><a href="${escapeHtml(appUrl)}/mentora/dashboard/profile/edit">Mettre à jour mon profil</a></p>` +
         `<p>Merci pour votre engagement,<br>L'équipe Digizelle</p>`,
-    });
+    }]);
     await logAdmin(me.userId, {
       action: 'mentor.reminder',
       targetType: 'MentorProfile',
@@ -179,24 +156,14 @@ export async function pingMentorship(input: { id: string }): Promise<ActionResul
     const parsed = idSchema.safeParse(input);
     if (!parsed.success) return err('invalid_input');
 
-    const ms = await prisma.mentorship.findUnique({
-      where: { id: parsed.data.id },
-      select: {
-        id: true,
-        mentorProfile: {
-          select: { user: { select: { name: true, firstName: true, lastName: true, email: true } } },
-        },
-        menteeProfile: {
-          select: { user: { select: { name: true, firstName: true, lastName: true, email: true } } },
-        },
-      },
-    });
+    const ms = await getMentorshipReminderTarget(parsed.data.id);
     if (!ms) return err('not_found');
 
     const both = [ms.mentorProfile.user, ms.menteeProfile.user];
+    const appUrl = getAppUrl();
     await Promise.all(
       both.map((u) =>
-        sendEmail({
+        enqueueEmails(`mentora:manual-mentorship-reminder:${ms.id}:${u.email}:${Date.now()}`, [{
           to: u.email,
           subject: 'Digizelle Mentorat — relance amicale sur votre mentorship',
           text:
@@ -204,15 +171,15 @@ export async function pingMentorship(input: { id: string }): Promise<ActionResul
             `Aucune session n'a été planifiée dans votre mentorship depuis plus ` +
             `de 30 jours. Une rapide visio remet souvent les choses en mouvement — ` +
             `pensez à proposer un créneau à votre binôme.\n\n` +
-            `→ https://dig-black.vercel.app/mentora/dashboard\n\n` +
+            `→ ${appUrl}/mentora/dashboard\n\n` +
             `L'équipe Digizelle`,
           html:
-            `<p>Bonjour ${(u.firstName ?? u.name ?? '').split(' ')[0] || ''},</p>` +
+            `<p>Bonjour ${escapeHtml((u.firstName ?? u.name ?? '').split(' ')[0] || '')},</p>` +
             `<p>Aucune session n'a été planifiée dans votre mentorship depuis plus de 30 jours. ` +
             `Une rapide visio remet souvent les choses en mouvement — pensez à proposer un créneau à votre binôme.</p>` +
-            `<p><a href="https://dig-black.vercel.app/mentora/dashboard">Ouvrir le tableau de bord</a></p>` +
+            `<p><a href="${escapeHtml(appUrl)}/mentora/dashboard">Ouvrir le tableau de bord</a></p>` +
             `<p>L'équipe Digizelle</p>`,
-        }),
+        }]),
       ),
     );
 
@@ -241,33 +208,24 @@ export async function closeMentorship(input: z.input<typeof closeSchema>): Promi
     const parsed = closeSchema.safeParse(input);
     if (!parsed.success) return err('invalid_input');
 
-    const ms = await prisma.mentorship.findUnique({
-      where: { id: parsed.data.id },
-      select: { id: true, status: true },
-    });
-    if (!ms) return err('not_found');
-    if (ms.status === MentorshipStatus.COMPLETED || ms.status === MentorshipStatus.TERMINATED) {
-      return err('already_closed');
-    }
-
-    await prisma.mentorship.update({
-      where: { id: ms.id },
-      data: {
-        status: MentorshipStatus.COMPLETED,
-        endedAt: new Date(),
-        closingNote: parsed.data.note ?? null,
-      },
+    const ms = await closeMentorshipAsAdmin({
+      mentorshipId: parsed.data.id,
+      note: parsed.data.note ?? null,
     });
     await logAdmin(me.userId, {
       action: 'mentorship.close',
       targetType: 'Mentorship',
       targetId: ms.id,
-      payload: { from: ms.status, note: parsed.data.note ?? null },
+      payload: { from: ms.from, note: parsed.data.note ?? null, cancelledSessions: ms.cancelledSessions },
     });
     revalidatePath('/mentora/admin/moderation');
     revalidatePath('/mentora/admin');
     return ok();
   } catch (e) {
+    if (e instanceof ModerationServiceError) {
+      if (e.code === 'notFound') return err('not_found');
+      if (e.code === 'alreadyClosed') return err('already_closed');
+    }
     if (ADMIN_GUARD_CODES.has((e as Error).message)) return err((e as Error).message);
     console.error('[moderation.closeMentorship]', e);
     return err('server_error');
@@ -280,10 +238,7 @@ export async function markReviewHandled(input: { id: string }): Promise<ActionRe
     const parsed = idSchema.safeParse(input);
     if (!parsed.success) return err('invalid_input');
 
-    const review = await prisma.review.findUnique({
-      where: { id: parsed.data.id },
-      select: { id: true, rating: true },
-    });
+    const review = await getReviewForHandling(parsed.data.id);
     if (!review) return err('not_found');
 
     // Schema doesn't carry a `handledAt` field on Review, so the audit

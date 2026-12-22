@@ -10,6 +10,7 @@ type Msg = {
   body: string;
   senderUserId: string;
   sentAt: string;
+  attachmentUrl?: string | null;
 };
 
 /**
@@ -40,10 +41,14 @@ export default function MessagesTab({
   const tError = useActionErrorMessage();
   const tMsg = useTranslations('mentora.messages');
   const [messages, setMessages] = useState<Msg[]>([]);
+  const [olderCursor, setOlderCursor] = useState<string | null>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const [draft, setDraft] = useState('');
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const hasLoadedOlder = useRef(false);
+  const scrollAnchor = useRef<{ height: number; top: number } | null>(null);
 
   // Initial + polling fetch
   useEffect(() => {
@@ -55,8 +60,14 @@ export default function MessagesTab({
           { cache: 'no-store' },
         );
         if (!res.ok) return;
-        const data = (await res.json()) as { messages?: Msg[] };
-        if (!cancelled && Array.isArray(data.messages)) setMessages(data.messages);
+        const data = (await res.json()) as { messages?: Msg[]; olderCursor?: string | null };
+        if (!cancelled && Array.isArray(data.messages)) {
+          setMessages((current) => {
+            const byId = new Map([...current, ...data.messages!].map((message) => [message.id, message]));
+            return [...byId.values()].sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+          });
+          if (!hasLoadedOlder.current) setOlderCursor(data.olderCursor ?? null);
+        }
       } catch {
         // Silent — degrade to empty thread, action will still try to send.
       }
@@ -68,6 +79,30 @@ export default function MessagesTab({
       window.clearInterval(id);
     };
   }, [mentorshipId]);
+
+  async function loadOlder() {
+    if (!olderCursor || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const res = await fetch(
+        `/api/mentora/messages?mentorshipId=${encodeURIComponent(mentorshipId)}&before=${encodeURIComponent(olderCursor)}&limit=100`,
+        { cache: 'no-store' },
+      );
+      if (!res.ok) return;
+      const data = (await res.json()) as { messages?: Msg[]; olderCursor?: string | null };
+      if (Array.isArray(data.messages)) {
+        hasLoadedOlder.current = true;
+        const el = scrollRef.current;
+        if (el) scrollAnchor.current = { height: el.scrollHeight, top: el.scrollTop };
+        setMessages((current) => [...data.messages!, ...current.filter((item) => !data.messages!.some((next) => next.id === item.id))]);
+        setOlderCursor(data.olderCursor ?? null);
+      }
+    } catch {
+      // The button remains available so the user can retry.
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
 
   // Mark thread read on mount (best-effort).
   useEffect(() => {
@@ -84,7 +119,13 @@ export default function MessagesTab({
   // Auto-scroll to bottom on new messages
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    if (scrollAnchor.current) {
+      el.scrollTop = scrollAnchor.current.top + (el.scrollHeight - scrollAnchor.current.height);
+      scrollAnchor.current = null;
+    } else {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [messages]);
 
   function handleSend() {
@@ -143,6 +184,11 @@ export default function MessagesTab({
           gap: 8,
         }}
       >
+        {olderCursor && (
+          <button type="button" className="dz-btn dz-btn--secondary" onClick={loadOlder} disabled={loadingOlder}>
+            {loadingOlder ? t('loadingOlderMessages') : t('loadOlderMessages')}
+          </button>
+        )}
         {messages.length === 0 ? (
           <p className="dz-small" style={{ textAlign: 'center', margin: 'auto' }}>
             {t('messagesEmpty')}

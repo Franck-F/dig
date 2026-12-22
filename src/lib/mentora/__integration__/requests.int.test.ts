@@ -75,6 +75,42 @@ test('M2 : une demande dont la date limite est passée ne peut plus être accept
   actAs(mentor.user.id);
   const res = await acceptMentorshipRequest({ requestId: id });
   assert.equal(res.status === 'error' && res.error, 'mentora.errors.requestExpired');
+  assert.equal((await prisma.mentorshipRequest.findUniqueOrThrow({ where: { id } })).status, 'EXPIRED');
+});
+
+test('lazy expiry : une nouvelle demande remplace un PENDING expiré', async () => {
+  const mentor = await createMentor();
+  const mentee = await createMentee();
+  const skill = await createSkill();
+  const first = await send(mentee.user.id, mentor.profile.id, skill.id);
+  const firstId = (first as { data: { id: string } }).data.id;
+  await prisma.mentorshipRequest.update({
+    where: { id: firstId },
+    data: { expiresAt: new Date(Date.now() - 60_000) },
+  });
+
+  const second = await send(mentee.user.id, mentor.profile.id, skill.id);
+  assert.equal(second.status, 'success');
+  assert.equal((await prisma.mentorshipRequest.findUniqueOrThrow({ where: { id: firstId } })).status, 'EXPIRED');
+  assert.equal(await prisma.mentorshipRequest.count({ where: { fromMenteeId: mentee.profile.id, status: 'PENDING' } }), 1);
+});
+
+test('acceptation et refus simultanés : une seule transition depuis PENDING réussit', async () => {
+  const mentor = await createMentor();
+  const mentee = await createMentee();
+  const skill = await createSkill();
+  const sent = await send(mentee.user.id, mentor.profile.id, skill.id);
+  const requestId = (sent as { data: { id: string } }).data.id;
+  actAs(mentor.user.id);
+
+  const results = await Promise.all([
+    acceptMentorshipRequest({ requestId }),
+    declineMentorshipRequest({ requestId, reason: 'Pas de disponibilité cette semaine' }),
+  ]);
+  assert.deepEqual(results.map((result) => result.status).sort(), ['error', 'success']);
+  const final = await prisma.mentorshipRequest.findUniqueOrThrow({ where: { id: requestId } });
+  assert.ok(final.status === 'ACCEPTED' || final.status === 'DECLINED');
+  assert.equal(await prisma.mentorship.count({ where: { mentorProfileId: mentor.profile.id, menteeProfileId: mentee.profile.id } }), final.status === 'ACCEPTED' ? 1 : 0);
 });
 
 test('M3 : un utilisateur ne peut pas se demander lui-même', async () => {
@@ -114,10 +150,7 @@ test("B4 : le cron d'expiration traite tout le lot, même avec un ancien refus p
 
 // ── Known bugs not fixed yet (phase 2) ─────────────────────────────────
 
-test(
-  'M4 : une nouvelle acceptation après un mentorat terminé ne duplique pas les objectifs',
-  { todo: 'phase 2c : nouveau mentorat au lieu de la réactivation, objectifs sans doublon' },
-  async () => {
+test('M4 : une nouvelle acceptation après un mentorat terminé ne duplique pas les objectifs', async () => {
     const mentor = await createMentor();
     const mentee = await createMentee();
     const skill = await createSkill();
@@ -132,13 +165,9 @@ test(
     const perMentorship = new Map<string, number>();
     for (const g of goals) perMentorship.set(g.mentorshipId, (perMentorship.get(g.mentorshipId) ?? 0) + 1);
     assert.ok([...perMentorship.values()].every((n) => n === 1), `objectifs par mentorat : ${[...perMentorship.values()]}`);
-  },
-);
+});
 
-test(
-  'suspension : les demandes PENDING du mentor sont annulées',
-  { todo: 'phase 2f : effets de la suspension' },
-  async () => {
+test('suspension : les demandes PENDING du mentor sont annulées', async () => {
     const mentor = await createMentor();
     const mentee = await createMentee();
     const skill = await createSkill();
@@ -147,5 +176,4 @@ test(
     actAs(admin.id, { fresh2fa: true });
     assert.equal((await suspendMentor({ id: mentor.profile.id })).status, 'success');
     assert.equal(await prisma.mentorshipRequest.count({ where: { status: 'PENDING' } }), 0);
-  },
-);
+});

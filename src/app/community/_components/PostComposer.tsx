@@ -407,7 +407,7 @@ export default function PostComposer({ mode, channels, initial, requireEditReaso
                       fontSize: 13,
                       fontWeight: 700,
                       border: active ? '1px solid #7301FF' : '1px solid rgba(115,1,255,0.15)',
-                      background: active ? 'linear-gradient(135deg, #7301FF, #A34BF5)' : '#fff',
+                      background: active ? "var(--brand-violet-action)" : '#fff',
                       color: active ? '#fff' : '#1a1f3a',
                       cursor: 'pointer',
                       display: 'inline-flex',
@@ -516,7 +516,7 @@ export default function PostComposer({ mode, channels, initial, requireEditReaso
                 borderRadius: 8,
                 border: previewOpen ? '1px solid #7301FF' : '1px solid rgba(115,1,255,0.30)',
                 background: previewOpen
-                  ? 'linear-gradient(135deg, #7301FF, #A34BF5)'
+                  ? "var(--brand-violet-action)"
                   : 'rgba(115,1,255,0.08)',
                 color: previewOpen ? '#fff' : '#7301FF',
                 fontSize: 13,
@@ -707,7 +707,7 @@ export default function PostComposer({ mode, channels, initial, requireEditReaso
               padding: '10px 22px',
               borderRadius: 10,
               border: 'none',
-              background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+              background: "var(--brand-violet-action)",
               color: '#fff',
               fontSize: 13,
               fontWeight: 700,

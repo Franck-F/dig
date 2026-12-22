@@ -1,13 +1,11 @@
 import 'server-only';
 
 import { prisma } from '@/lib/prisma';
-import { sendEmail } from '@/lib/email/resend';
+import { getAppUrl } from '@/lib/app-url';
+import { enqueueEmails } from '@/lib/email/queue';
 import { buildUnreadDigest } from '@/lib/email/templates/unread-message-digest';
 
-const APP_URL =
-  process.env.AUTH_URL ||
-  process.env.NEXT_PUBLIC_APP_URL ||
-  'https://digizelle.fr';
+const APP_URL = getAppUrl();
 
 const TWENTY_FOUR_HOURS_MS = 24 * 3600 * 1000;
 
@@ -121,7 +119,7 @@ export async function sendUnreadMessageDigests(): Promise<UnreadDigestRunResult>
 
   let sent = 0;
   let failed = 0;
-  for (const d of byRecipient.values()) {
+  for (const [recipientUserId, d] of byRecipient) {
     const preview = d.lastBody.length > 220
       ? d.lastBody.slice(0, 217) + '…'
       : d.lastBody;
@@ -136,14 +134,13 @@ export async function sendUnreadMessageDigests(): Promise<UnreadDigestRunResult>
       appUrl: `${APP_URL}/mentora/dashboard/messages`,
     });
     try {
-      const res = await sendEmail({
+      const digestDay = lower.toISOString().slice(0, 10);
+      sent += await enqueueEmails(`mentora:unread-digest:${digestDay}:${recipientUserId}`, [{
         to: d.email,
         subject: built.subject,
         html: built.html,
         text: built.text,
-      });
-      if (res.ok) sent += 1;
-      else failed += 1;
+      }]);
     } catch (err) {
       console.error('[unread-message-digest] sendEmail threw', err);
       failed += 1;

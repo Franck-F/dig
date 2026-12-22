@@ -657,7 +657,7 @@ export default function OnboardingWizard({ prefill, redirectAfter, skills }: Pro
                     borderRadius: 14,
                     border: active ? `2px solid ${accent}` : cardBd,
                     background: active
-                      ? `linear-gradient(135deg, ${accent}10, ${accent}06)`
+                      ? "var(--brand-violet-action)"
                       : cardBg,
                     cursor: 'pointer',
                     textAlign: 'left',
@@ -787,7 +787,7 @@ export default function OnboardingWizard({ prefill, redirectAfter, skills }: Pro
                 padding: '12px 18px',
                 borderRadius: 11,
                 border: 'none',
-                background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+                background: "var(--brand-violet-action)",
                 color: 'white',
                 fontSize: 12,
                 fontWeight: 700,
@@ -1134,7 +1134,7 @@ export default function OnboardingWizard({ prefill, redirectAfter, skills }: Pro
               padding: '12px 28px',
               borderRadius: 11,
               border: 'none',
-              background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+              background: "var(--brand-violet-action)",
               color: 'white',
               fontSize: 13,
               fontWeight: 700,
