@@ -86,6 +86,7 @@ export default function AppShell({
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
+  const isMentoraShell = nav.some((item) => item.href.startsWith('/mentora/'));
   const [mobileOpen, setMobileOpen] = useState(false);
   const isDark = theme === 'dark';
 
@@ -183,22 +184,29 @@ export default function AppShell({
           }}
         >
           <Link
-            href="/"
-            aria-label="Digizelle"
+            href={isMentoraShell ? '/mentora' : '/'}
+            aria-label={isMentoraShell ? 'Mentora' : 'Digizelle'}
             style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 10px' }}
           >
-            <Image
-              src="/images/logo.png"
-              alt="Digizelle"
-              width={120}
-              height={26}
-              style={{
-                height: 26,
-                width: 'auto',
-                filter: isDark ? 'brightness(0) invert(1)' : 'none',
-              }}
-              priority
-            />
+            {isMentoraShell ? (
+              <span className="dz-mentora-brand" aria-hidden="true">
+                <span className="dz-mentora-brand-mark">M</span>
+                <span>Mentora</span>
+              </span>
+            ) : (
+              <Image
+                src="/images/logo.png"
+                alt="Digizelle"
+                width={120}
+                height={26}
+                style={{
+                  height: 26,
+                  width: 'auto',
+                  filter: isDark ? 'brightness(0) invert(1)' : 'none',
+                }}
+                priority
+              />
+            )}
           </Link>
 
           {switchItems && switchItems.length > 0 && (
@@ -286,12 +294,12 @@ export default function AppShell({
                     background: on
                       ? isDark
                         ? 'rgba(115,1,255,0.25)'
-                        : "var(--brand-violet-action)"
+                        : isMentoraShell ? '#EDEDFC' : "var(--brand-violet-action)"
                       : 'transparent',
                     color: on
                       ? isDark
                         ? 'white'
-                        : '#7301FF'
+                        : isMentoraShell ? '#3B35AC' : '#7301FF'
                       : isDark
                         ? 'rgba(255,255,255,0.7)'
                         : '#545b7a',
@@ -307,11 +315,11 @@ export default function AppShell({
                       height: 22,
                       borderRadius: 7,
                       background: on
-                        ? '#7301FF'
+                        ? isMentoraShell ? '#3B35AC' : '#7301FF'
                         : isDark
                           ? 'rgba(255,255,255,0.08)'
                           : 'rgba(115,1,255,0.08)',
-                      color: on ? 'white' : isDark ? 'rgba(255,255,255,0.7)' : '#7301FF',
+                      color: on ? 'white' : isDark ? 'rgba(255,255,255,0.7)' : isMentoraShell ? '#3B35AC' : '#7301FF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -373,7 +381,7 @@ export default function AppShell({
                       width: 36,
                       height: 36,
                       borderRadius: 10,
-                      background: `linear-gradient(135deg, ${profile.color}, #A34BF5)`,
+                      background: isMentoraShell ? '#3B35AC' : `linear-gradient(135deg, ${profile.color}, #A34BF5)`,
                       color: 'white',
                       display: 'flex',
                       alignItems: 'center',

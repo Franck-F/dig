@@ -2366,6 +2366,7 @@
     }
   },
   "mentora": {
+    "adminMenteesFilter": "Filter mentees",
     "errors": {
       "unauthorized": "Your session has expired. Sign in again to continue.",
       "notFound": "Not found: it may have been deleted.",
@@ -2410,6 +2411,12 @@
     },
     "metaTitle": "Mentorat — your digital mentor",
     "metaDescription": "Digizelle's 1-to-1 mentorship platform connecting young people with digital professionals.",
+    "authVisual": {
+      "chip": "Mentora · your space",
+      "titleLine1": "The right mentor",
+      "titleLine2": "changes what comes next.",
+      "body": "Return to your sessions, talk with your mentor and follow a path shaped around your goals."
+    },
     "eyebrow": "Mentorat · new program",
     "title": "Find the mentor who",
     "titleHighlight": "will help you grow.",

@@ -595,6 +595,7 @@
     }
   },
   "mentora": {
+      "adminMenteesFilter": "Filtrer les personnes accompagnées",
     "errors": {
       "unauthorized": "Votre session a expiré. Reconnectez-vous pour continuer.",
       "notFound": "Élément introuvable : il a peut-être été supprimé.",
@@ -626,6 +627,12 @@
     },
     "metaTitle": "Mentorat — votre mentor digital",
     "metaDescription": "Plateforme de mentorat 1-to-1 Digizelle qui connecte les jeunes à des professionnels du numérique.",
+    "authVisual": {
+      "chip": "Mentora · votre espace",
+      "titleLine1": "Le bon mentor",
+      "titleLine2": "change la suite.",
+      "body": "Retrouvez vos sessions, échangez avec votre mentor et avancez avec un parcours adapté à vos objectifs."
+    },
     "eyebrow": "Mentorat · nouveau programme",
     "title": "Trouvez le mentor qui",
     "titleHighlight": "vous fera grandir.",

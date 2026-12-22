@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Prisma, SessionStatus } from '@prisma/client';
+import { getTranslations } from 'next-intl/server';
 
 import { prisma } from '@/lib/prisma';
 import Pagination from '@/components/admin/Pagination';
@@ -76,6 +77,7 @@ export default async function AdminMenteesPage({
 }: {
   searchParams: Promise<Search>;
 }) {
+  const t = await getTranslations('mentora');
   const sp = await searchParams;
   const filter: FilterKey =
     sp.filter === 'matched' || sp.filter === 'unmatched' || sp.filter === 'risk' ? sp.filter : 'all';
@@ -301,7 +303,7 @@ export default async function AdminMenteesPage({
             Mentorées · cycle Printemps 2026
           </h2>
           <ResponsiveFilter
-            label="Filtrer les mentorées"
+            label={t('adminMenteesFilter')}
             value={filter}
             options={FILTERS.map((item) => ({
               value: item.key,

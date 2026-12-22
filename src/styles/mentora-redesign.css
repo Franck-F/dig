@@ -1,0 +1,190 @@
+/* Mentora redesign — flat indigo surfaces and a quiet lavender canvas,
+   following the Behance reference's final desktop design. */
+.dz-frame[data-screen-label="mentora"],
+.dz-app-shell:has(a[href="/mentora/discover"]) {
+  --brand-violet: #3b35ac;
+  --brand-violet-action: #3b35ac;
+  --brand-violet-action-hover: #302b95;
+  --brand-violet-light: #4f46e5;
+  --brand-violet-soft: #c8c6f7;
+  --dz-mentora-canvas: #f5f6ff;
+  --dz-mentora-tint: #ededfc;
+  --dz-mentora-border: #e4e5f2;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.dz-frame[data-screen-label="mentora"] { background: var(--dz-mentora-canvas); }
+
+.dz-frame[data-screen-label="mentora"] .dz-grad-text,
+.dz-frame[data-screen-label="mentora"] .dz-text-gradient,
+.dz-app-shell:has(a[href="/mentora/discover"]) .dz-grad-text,
+.dz-app-shell:has(a[href="/mentora/discover"]) .dz-text-gradient {
+  color: var(--brand-violet);
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.dz-frame[data-screen-label="mentora"] .dz-card,
+.dz-frame[data-screen-label="mentora"] .dz-glass,
+.dz-frame[data-screen-label="mentora"] .dz-glass-strong,
+.dz-app-shell:has(a[href="/mentora/discover"]) .dz-card,
+.dz-app-shell:has(a[href="/mentora/discover"]) .dz-glass,
+.dz-app-shell:has(a[href="/mentora/discover"]) .dz-glass-strong {
+  background: #fff !important;
+  border: 1px solid var(--dz-mentora-border) !important;
+  box-shadow: 0 2px 8px rgba(37, 39, 93, 0.045) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.dz-frame[data-screen-label="mentora"] :is(.dz-card, .dz-glass, .dz-glass-strong)::before,
+.dz-frame[data-screen-label="mentora"] :is(.dz-card, .dz-glass, .dz-glass-strong)::after,
+.dz-app-shell:has(a[href="/mentora/discover"]) :is(.dz-card, .dz-glass, .dz-glass-strong)::before,
+.dz-app-shell:has(a[href="/mentora/discover"]) :is(.dz-card, .dz-glass, .dz-glass-strong)::after {
+  display: none;
+  content: none;
+}
+
+.dz-frame[data-screen-label="mentora"] .dz-card-feature,
+.dz-app-shell:has(a[href="/mentora/discover"]) .dz-card-feature { background: var(--brand-violet) !important; border-color: var(--brand-violet) !important; }
+.dz-frame[data-screen-label="mentora"] .dz-btn-primary,
+.dz-app-shell:has(a[href="/mentora/discover"]) .dz-btn-primary { background: var(--brand-violet-action) !important; border-color: var(--brand-violet-action) !important; }
+.dz-frame[data-screen-label="mentora"] .dz-btn-primary:hover,
+.dz-app-shell:has(a[href="/mentora/discover"]) .dz-btn-primary:hover { background: var(--brand-violet-action-hover) !important; border-color: var(--brand-violet-action-hover) !important; }
+
+/* Authenticated Mentora routes share one restrained product shell. */
+.dz-app-shell:has(a[href="/mentora/discover"]) {
+  background: var(--dz-mentora-canvas) !important;
+  color: #202020 !important;
+}
+.dz-app-shell:has(a[href="/mentora/discover"]) .dz-app-shell-grid {
+  grid-template-columns: 232px minmax(0, 1fr) !important;
+}
+.dz-app-shell:has(a[href="/mentora/discover"]) .dz-app-sidebar {
+  background: #fff !important;
+  border-right-color: var(--dz-mentora-border) !important;
+  box-shadow: none !important;
+}
+.dz-mentora-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #202020;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+.dz-mentora-brand-mark {
+  display: inline-grid;
+  width: 30px;
+  height: 34px;
+  place-items: center;
+  border-left: 3px solid #3b35ac;
+  color: #3b35ac;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+}
+.dz-app-shell:has(a[href="/mentora/discover"]) main > div:first-child {
+  background: #fff !important;
+  border-bottom-color: var(--dz-mentora-border) !important;
+  backdrop-filter: none !important;
+}
+
+@media (max-width: 960px) {
+  .dz-app-shell:has(a[href="/mentora/discover"]) .dz-app-shell-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Auth layout follows the Behance login screens while retaining the existing
+   Auth.js form, OAuth providers and verification flows. */
+.dz-frame[data-screen-label="login"] {
+  --brand-violet: #3b35ac;
+  --brand-violet-action: #3b35ac;
+  --brand-violet-action-hover: #302b95;
+}
+.dz-frame[data-screen-label="login"]:has(.dz-login-brand) > header { display: none !important; }
+.dz-frame[data-screen-label="login"] .dz-login-brand { margin-bottom: 24px; }
+.dz-frame[data-screen-label="login"] .dz-login-side {
+  background: #ededfc !important;
+  border: 1px solid #e4e5f2 !important;
+  color: #202020 !important;
+  box-shadow: none !important;
+}
+.dz-frame[data-screen-label="login"] .dz-login-side > [aria-hidden="true"] {
+  display: none !important;
+}
+.dz-frame[data-screen-label="login"] .dz-login-quiet-space {
+  display: grid;
+  flex: 1;
+  min-height: 220px;
+  place-items: center;
+  padding: 24px 0;
+}
+.dz-frame[data-screen-label="login"] .dz-login-preview-card {
+  display: flex;
+  width: min(390px, 85%);
+  min-height: 120px;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid #dedff1;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(37, 39, 93, .05);
+}
+.dz-frame[data-screen-label="login"] .dz-login-preview-avatar {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border-radius: 50%;
+  background: #3b35ac;
+}
+.dz-frame[data-screen-label="login"] .dz-login-preview-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+}
+.dz-frame[data-screen-label="login"] .dz-login-preview-lines i {
+  display: block;
+  height: 9px;
+  border-radius: 99px;
+  background: #ededfc;
+}
+.dz-frame[data-screen-label="login"] .dz-login-preview-lines i:first-child { width: 74%; background: #c8c6f7; }
+.dz-frame[data-screen-label="login"] .dz-login-preview-lines i:last-child { width: 48%; }
+.dz-frame[data-screen-label="login"] .dz-login-preview-badge {
+  width: 12px;
+  height: 12px;
+  align-self: flex-start;
+  border-radius: 50%;
+  background: #007f6d;
+}
+.dz-frame[data-screen-label="login"] .dz-login-side h2,
+.dz-frame[data-screen-label="login"] .dz-login-side p,
+.dz-frame[data-screen-label="login"] .dz-login-side > div > div:last-child {
+  color: #202020 !important;
+}
+.dz-frame[data-screen-label="login"] .dz-login-side .dz-chip {
+  background: #fff !important;
+  border: 1px solid #dcdcf0 !important;
+  color: #3b35ac !important;
+}
+.dz-frame[data-screen-label="login"] .dz-login-form-pane {
+  background: #fff !important;
+  border-color: #e4e5f2 !important;
+  box-shadow: 0 2px 8px rgba(37, 39, 93, .045) !important;
+}
+.dz-frame[data-screen-label="login"] .dz-login-form-pane .dz-grad-text {
+  background: none !important;
+  color: #3b35ac !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+.dz-frame[data-screen-label="login"] .dz-login-form-pane .dz-btn-primary {
+  background: #3b35ac !important;
+  border-color: #3b35ac !important;
+}
+.dz-frame[data-screen-label="login"] .dz-login-form-pane a { color: #3b35ac; }

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Frame from '@/components/Frame';
-import LoginCharacters from '@/components/LoginCharacters';
 import { oauthEnabled } from '@/auth';
 import LoginForm from './LoginForm';
 
@@ -17,7 +16,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const nextPath = Array.isArray(params.next) ? params.next[0] : params.next;
+  const isMentoraLogin = nextPath?.startsWith('/mentora') ?? false;
   const t = await getTranslations('login');
 
   return (
@@ -34,25 +40,37 @@ export default async function LoginPage() {
               overflow: 'hidden',
               position: 'relative',
               background: 'linear-gradient(160deg, #7301FF 0%, #A34BF5 50%, #F46FB1 100%)',
-              color: 'white',
+              color: '#202020',
             }}
           >
             <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'radial-gradient(60% 60% at 20% 20%, rgba(255,255,255,0.30), transparent 70%)' }} />
-            <div aria-hidden className="dz-login-grid-overlay" />
+              <div aria-hidden className="dz-login-grid-overlay" />
             <div style={{ position: 'relative', padding: '36px 36px 28px', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 540 }}>
               <div>
-                <span className="dz-chip --white">{t('side.chip')}</span>
+                {isMentoraLogin && (
+                  <div className="dz-mentora-brand dz-login-brand" aria-label="Mentora">
+                    <span className="dz-mentora-brand-mark" aria-hidden="true">M</span>
+                    <span>Mentora</span>
+                  </div>
+                )}
+                <span className="dz-chip --white">
+                  {isMentoraLogin ? t('authVisual.chip') : t('side.chip')}
+                </span>
                 <h2 className="dz-h2" style={{ color: 'white', marginTop: 12, fontSize: 30, letterSpacing: '-0.01em' }}>
-                  {t('side.titleLine1')}
+                  {isMentoraLogin ? t('authVisual.titleLine1') : t('side.titleLine1')}
                   <br />
-                  {t('side.titleLine2')}
+                  {isMentoraLogin ? t('authVisual.titleLine2') : t('side.titleLine2')}
                 </h2>
                 <p style={{ color: 'rgba(255,255,255,0.85)', marginTop: 10, fontSize: 14.5, maxWidth: 380, lineHeight: 1.55 }}>
-                  {t('side.body')}
+                  {isMentoraLogin ? t('authVisual.body') : t('side.body')}
                 </p>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', flex: 1, minHeight: 220 }}>
-                <LoginCharacters />
+              <div className="dz-login-quiet-space">
+                <div className="dz-login-preview-card" aria-hidden="true">
+                  <span className="dz-login-preview-avatar" />
+                  <span className="dz-login-preview-lines"><i /><i /></span>
+                  <span className="dz-login-preview-badge" />
+                </div>
               </div>
               <div style={{ display: 'flex', gap: 14, fontSize: 12, color: 'rgba(255,255,255,0.85)', flexWrap: 'wrap' }}>
                 <div>● {t('side.secure')}</div>
