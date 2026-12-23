@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
+import { ArrowLeft, BookOpen, CalendarDays, Compass, Home, LogOut, Menu, MessageCircle, Moon, Search, Settings, Sun, UsersRound } from 'lucide-react';
 
 import { useTheme } from '@/components/ThemeProvider';
 import NotificationsBell, { type NotificationPreview } from './NotificationsBell';
@@ -119,6 +120,17 @@ export default function AppShell({
     if (!pathname) return false;
     if (matchPrefix) return pathname === href || pathname.startsWith(href + '/');
     return pathname === href;
+  };
+
+  const mentoraIcon = (href: string, size = 17) => {
+    const Icon = href.includes('/discover') ? Compass
+      : href.includes('/sessions') ? CalendarDays
+        : href.includes('/messages') ? MessageCircle
+          : href.includes('/resources') ? BookOpen
+            : href.includes('/settings') ? Settings
+              : href.includes('/mentorships') ? UsersRound
+                : Home;
+    return <Icon size={size} strokeWidth={1.8} aria-hidden />;
   };
 
   return (
@@ -254,7 +266,7 @@ export default function AppShell({
                       gap: 6,
                     }}
                   >
-                    <span aria-hidden>{s.icon}</span>
+                    <span aria-hidden>{isMentoraShell ? mentoraIcon(s.href, 15) : s.icon}</span>
                     {s.label}
                   </Link>
                 );
@@ -328,7 +340,7 @@ export default function AppShell({
                       fontSize: 11,
                     }}
                   >
-                    {item.icon}
+                    {isMentoraShell ? mentoraIcon(item.href, 16) : item.icon}
                   </span>
                   <span style={{ flex: 1 }}>{item.label}</span>
                   {typeof item.badge === 'number' && item.badge > 0 && (
@@ -463,7 +475,7 @@ export default function AppShell({
                 flexShrink: 0,
               }}
             >
-              {isDark ? '☀' : '☾'}
+              {isMentoraShell ? (isDark ? <Sun size={15} /> : <Moon size={15} />) : (isDark ? '☀' : '☾')}
             </button>
           </div>
         </aside>
@@ -509,7 +521,7 @@ export default function AppShell({
                   fontSize: 16,
                 }}
               >
-                ☰
+                {isMentoraShell ? <Menu size={19} /> : '☰'}
               </button>
               {/* Back button — uses router.back() so the user can step out of
                   any sub-route without losing the AppShell. Hidden when
@@ -536,7 +548,7 @@ export default function AppShell({
                 }}
                 title="Retour"
               >
-                ←
+                {isMentoraShell ? <ArrowLeft size={17} /> : '←'}
               </button>
               <div style={{ minWidth: 0, flex: 1 }}>
                 {subtitle && (
@@ -624,7 +636,7 @@ export default function AppShell({
                       pointerEvents: 'none',
                     }}
                   >
-                    ⌕
+                    {isMentoraShell ? <Search size={16} /> : '⌕'}
                   </span>
                 </form>
               )}
@@ -664,7 +676,7 @@ export default function AppShell({
                 }}
                 className="dz-app-back"
               >
-                ← Site
+                {isMentoraShell ? <><ArrowLeft size={15} /> Site</> : '← Site'}
               </Link>
               {signOutAction && (
                 <form action={signOutAction}>
@@ -690,7 +702,7 @@ export default function AppShell({
                       gap: 6,
                     }}
                   >
-                    <span aria-hidden className="dz-app-signout-icon">⏻</span>
+                    <span aria-hidden className="dz-app-signout-icon">{isMentoraShell ? <LogOut size={15} /> : '⏻'}</span>
                     <span className="dz-app-signout-text">Se déconnecter</span>
                   </button>
                 </form>

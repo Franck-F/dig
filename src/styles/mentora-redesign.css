@@ -220,10 +220,7 @@
 }
 
 .dz-app-shell[data-product="mentora"] .dz-app-topbar[data-route-title="dashboard"] .dz-app-title {
-  display: block !important;
-  font-size: 17px !important;
-  font-weight: 650 !important;
-  letter-spacing: -.02em;
+  display: none !important;
 }
 
 .dz-app-shell[data-product="mentora"] .dz-app-search {
