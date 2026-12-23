@@ -10,6 +10,7 @@ import { prisma } from '@/lib/prisma';
 import { discoverMentors, type MentorCardData } from '@/lib/actions/mentora/discovery';
 import { breadcrumbJsonLd, jsonLdScriptProps, serviceJsonLd } from '@/lib/seo/jsonld';
 import { pageMetadata } from '@/lib/seo/page-metadata';
+import Frame from '@/components/Frame';
 import LandingFaq from './_components/LandingFaq';
 import LandingCarousel from './_components/LandingCarousel';
 import styles from './MentoraLanding.module.css';
@@ -73,12 +74,13 @@ export default async function MentoraPage() {
     quote: compactQuote(review.comment ?? ''),
     rating: review.rating,
     name: review.author.name ?? ([review.author.firstName, review.author.lastName].filter(Boolean).join(' ') || t('anonymous')),
-    photoUrl: review.author.menteeProfile?.photoUrl ?? review.author.image,
+    photoUrl: review.author.menteeProfile?.photoUrl ?? null,
   }));
   const searchHref = '/mentora/discover';
 
   return (
-    <main className={styles.page}>
+    <Frame active="mentora">
+    <div className={styles.page}>
       <script {...jsonLdScriptProps(serviceJsonLd({ name: 'Mentora', description: t('hero.subtitle'), url: '/mentora', serviceType: 'Verified mentoring platform' }))} />
       <script {...jsonLdScriptProps(breadcrumbJsonLd([{ name: 'Accueil', url: '/' }, { name: 'Mentora', url: '/mentora' }]))} />
 
@@ -167,7 +169,8 @@ export default async function MentoraPage() {
         <div className={styles.ctaPortraits}>{mentors.slice(0, 4).map((mentor, i) => <span className={`${styles.ctaPortrait} ${styles[`ctaPortrait${i}`]}`} key={mentor.mentorProfileId}>{mentor.photoUrl ? <Image src={mentor.photoUrl} alt="" fill sizes="46px" /> : mentor.name?.slice(0, 1)}</span>)}</div>
         <p className={styles.eyebrow}>{t('cta.eyebrow')}</p><h2>{t('cta.title', { count: activeMentorCount })}</h2><p>{t('cta.subtitle')}</p><Link href={searchHref}>{t('cta.button')} <ArrowRight size={16} /></Link>
       </section>
-    </main>
+    </div>
+    </Frame>
   );
 }
 
