@@ -24,7 +24,10 @@ export default async function LoginPage({
   const params = await searchParams;
   const nextPath = Array.isArray(params.next) ? params.next[0] : params.next;
   const isMentoraLogin = nextPath?.startsWith('/mentora') ?? false;
-  const t = await getTranslations('login');
+  const [t, tMentora] = await Promise.all([
+    getTranslations('login'),
+    getTranslations('mentora'),
+  ]);
 
   return (
     <Frame active="login" hideFooter>
@@ -54,15 +57,15 @@ export default async function LoginPage({
                   </div>
                 )}
                 <span className="dz-chip --white">
-                  {isMentoraLogin ? t('authVisual.chip') : t('side.chip')}
+                  {isMentoraLogin ? tMentora('authVisual.chip') : t('side.chip')}
                 </span>
                 <h2 className="dz-h2" style={{ color: 'white', marginTop: 12, fontSize: 30, letterSpacing: '-0.01em' }}>
-                  {isMentoraLogin ? t('authVisual.titleLine1') : t('side.titleLine1')}
+                  {isMentoraLogin ? tMentora('authVisual.titleLine1') : t('side.titleLine1')}
                   <br />
-                  {isMentoraLogin ? t('authVisual.titleLine2') : t('side.titleLine2')}
+                  {isMentoraLogin ? tMentora('authVisual.titleLine2') : t('side.titleLine2')}
                 </h2>
                 <p style={{ color: 'rgba(255,255,255,0.85)', marginTop: 10, fontSize: 14.5, maxWidth: 380, lineHeight: 1.55 }}>
-                  {isMentoraLogin ? t('authVisual.body') : t('side.body')}
+                  {isMentoraLogin ? tMentora('authVisual.body') : t('side.body')}
                 </p>
               </div>
               <div className="dz-login-quiet-space">
