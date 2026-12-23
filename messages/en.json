@@ -3495,7 +3495,7 @@
           "CREATIVE": "Creative",
           "mentorCount": "{count, plural, =0 {No mentors available} one {# mentor available} other {# mentors available}}"
         },
-        "cta": { "eyebrow": "DIGIZELLE MENTORSHIP", "title": "Explore our {count} verified mentors", "subtitle": "Find someone who can help you move forward on your goals.", "button": "BROWSE MENTORS" }
+        "cta": { "eyebrow": "DIGIZELLE MENTORSHIP", "title": "Explore our verified mentors", "subtitle": "Find someone who can help you move forward on your goals.", "button": "BROWSE MENTORS" }
       },
       "finalDesign": {
         "nav": { "dashboard": "Dashboard", "explore": "Explore", "messages": "Messages", "sessions": "Sessions", "bookings": "My bookings", "saved": "Saved", "reviews": "Reviews", "settings": "Settings" },

@@ -1897,7 +1897,7 @@
           "CREATIVE": "Création",
           "mentorCount": "{count, plural, =0 {Aucun mentor disponible} one {# mentor disponible} other {# mentors disponibles}}"
         },
-        "cta": { "eyebrow": "MENTORAT DIGIZELLE", "title": "Explorez nos {count} mentors vérifiés", "subtitle": "Trouvez une personne qui pourra vous aider à avancer sur vos objectifs.", "button": "EXPLORER LES MENTORS" }
+        "cta": { "eyebrow": "MENTORAT DIGIZELLE", "title": "Explorez nos mentors vérifiés", "subtitle": "Trouvez une personne qui pourra vous aider à avancer sur vos objectifs.", "button": "EXPLORER LES MENTORS" }
       },
       "finalDesign": {
         "nav": { "dashboard": "Tableau de bord", "explore": "Explorer", "messages": "Messages", "sessions": "Sessions", "bookings": "Mes réservations", "saved": "Enregistrés", "reviews": "Avis", "settings": "Paramètres" },

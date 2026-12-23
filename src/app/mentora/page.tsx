@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, BriefcaseBusiness, Code2, HeartHandshake, Palette, Sparkles, Star, UsersRound } from 'lucide-react';
+import { ArrowRight, Sparkles, Star } from 'lucide-react';
 import { SkillCategory } from '@prisma/client';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
@@ -22,13 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({ path: '/mentora', title: t('metaTitle'), description: t('metaDescription') });
 }
 
-const categoryIcons = {
-  TECHNICAL: Code2,
-  SOFT: HeartHandshake,
-  CAREER: BriefcaseBusiness,
-  BUSINESS: UsersRound,
-  CREATIVE: Palette,
-} as const;
+const categoryImages: Record<SkillCategory, string> = {
+  TECHNICAL: '/mentora/technical-guidance.webp',
+  SOFT: '/mentora/teamwork-puzzle.webp',
+  CAREER: '/mentora/career-planning.webp',
+  BUSINESS: '/mentora/business-meeting.webp',
+  CREATIVE: '/mentora/creative-workshop.webp',
+};
 
 export default async function MentoraPage() {
   const session = await auth();
@@ -43,7 +43,7 @@ export default async function MentoraPage() {
     mentors = [];
   }
 
-  const [reviews, activeMentorCount, categories] = await Promise.all([
+  const [reviews, categories] = await Promise.all([
     prisma.review.findMany({
       where: { isPublic: true, rating: { gte: 4 }, comment: { not: null } },
       orderBy: { createdAt: 'desc' },
@@ -55,17 +55,9 @@ export default async function MentoraPage() {
         author: { select: { name: true, firstName: true, lastName: true } },
       },
     }).catch(() => []),
-    prisma.mentorProfile.count({ where: { status: 'ACTIVE', deletedAt: null } }).catch(() => 0),
     Promise.all(Object.values(SkillCategory).map(async (category) => {
-      const [count, imageProfile] = await Promise.all([
-        prisma.mentorProfile.count({ where: { status: 'ACTIVE', deletedAt: null, skills: { some: { skill: { category } } } } }).catch(() => 0),
-        prisma.mentorProfile.findFirst({
-          where: { status: 'ACTIVE', deletedAt: null, photoUrl: { not: null }, skills: { some: { skill: { category } } } },
-          orderBy: { publishedAt: 'desc' },
-          select: { photoUrl: true },
-        }).catch(() => null),
-      ]);
-      return { category, count, photoUrl: imageProfile?.photoUrl ?? null };
+      const count = await prisma.mentorProfile.count({ where: { status: 'ACTIVE', deletedAt: null, skills: { some: { skill: { category } } } } }).catch(() => 0);
+      return { category, count };
     })),
   ]);
 
@@ -133,11 +125,11 @@ export default async function MentoraPage() {
 
       <section className={styles.entryCards} aria-label={t('entry.title')}>
         <Link href="/mentora/onboarding" className={styles.entryCard}>
-          <Image src="/mentora/mentee-mentoring.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 460px" />
+          <Image src="/mentora/mentoring-conversation.webp" alt="" fill sizes="(max-width: 700px) 100vw, 460px" />
           <span className={styles.entryOverlay}><strong>{t('entry.menteeTitle')}</strong><span>{t('entry.menteeSubtitle')}</span></span><ArrowRight size={20} />
         </Link>
         <Link href="/mentora/become-a-mentor" className={styles.entryCard}>
-          <Image src="/mentora/become-mentor.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 460px" />
+          <Image src="/mentora/mentoring-session.webp" alt="" fill sizes="(max-width: 700px) 100vw, 460px" />
           <span className={styles.entryOverlay}><strong>{t('entry.mentorTitle')}</strong><span>{t('entry.mentorSubtitle')}</span></span><ArrowRight size={20} />
         </Link>
       </section>
@@ -154,10 +146,9 @@ export default async function MentoraPage() {
       <section className={styles.categories} aria-labelledby="categories-title">
         <div className={styles.sectionTitle}><h2 id="categories-title">{t('categories.title')}</h2></div>
         <LandingCarousel className={styles.categoryTrack} label={t('categories.title')}>
-          {categories.map(({ category, count, photoUrl }) => {
-            const Icon = categoryIcons[category];
+          {categories.map(({ category, count }) => {
             return <Link className={styles.categoryCard} key={category} href={`${searchHref}?category=${category}`}>
-              {photoUrl ? <Image src={photoUrl} alt="" fill sizes="260px" /> : <span className={styles.categoryPlaceholder}><Icon size={34} /></span>}
+              <Image src={categoryImages[category]} alt="" fill sizes="260px" />
               <span className={styles.categoryMeta}><strong>{t(`categories.${category}`)}</strong><small>{t('categories.mentorCount', { count })}</small></span><ArrowRight size={16} />
             </Link>;
           })}
@@ -166,7 +157,7 @@ export default async function MentoraPage() {
 
       <section className={styles.finalCta}>
         <div className={styles.ctaPortraits}>{mentors.slice(0, 4).map((mentor, i) => <span className={`${styles.ctaPortrait} ${styles[`ctaPortrait${i}`]}`} key={mentor.mentorProfileId}>{mentor.photoUrl ? <Image src={mentor.photoUrl} alt="" fill sizes="46px" /> : mentor.name?.slice(0, 1)}</span>)}</div>
-        <p className={styles.eyebrow}>{t('cta.eyebrow')}</p><h2>{t('cta.title', { count: activeMentorCount })}</h2><p>{t('cta.subtitle')}</p><Link href={searchHref}>{t('cta.button')} <ArrowRight size={16} /></Link>
+        <p className={styles.eyebrow}>{t('cta.eyebrow')}</p><h2>{t('cta.title')}</h2><p>{t('cta.subtitle')}</p><Link href={searchHref}>{t('cta.button')} <ArrowRight size={16} /></Link>
       </section>
     </div>
     </Frame>

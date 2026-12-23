@@ -544,15 +544,6 @@
   content: '';
 }
 
-.categoryPlaceholder {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: rgba(255, 255, 255, 0.82);
-  background: var(--brand-violet-action);
-}
-
 .categoryMeta {
   position: relative;
   z-index: 1;
