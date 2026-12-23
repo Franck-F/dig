@@ -26,11 +26,19 @@ function initialsFor(name: string): string {
   return out || cleaned.slice(0, 2).toUpperCase();
 }
 
-export default async function MentorshipsPage() {
+export default async function MentorshipsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
   const session = await auth();
   if (!session?.user?.id) redirect('/login?next=/mentora/dashboard/mentorships');
 
   const t = await getTranslations('mentora.mentorships');
+  const params = await searchParams;
+  const activeFilter = ['ACTIVE', 'PAUSED', 'ENDED'].includes(params.status ?? '')
+    ? params.status!
+    : 'ALL';
 
   const userId = session.user.id;
 
@@ -55,8 +63,8 @@ export default async function MentorshipsPage() {
     orderBy: [{ status: 'asc' }, { startedAt: 'desc' }],
   });
 
-  // Status counts for the filter pills (no client filter wiring yet —
-  // displayed as informative chips that mirror the design).
+  // Counts stay scoped to the signed-in user's mentorships and drive the
+  // server-side filter links below.
   const statusCounts = mentorships.reduce(
     (acc, m) => {
       acc[m.status] = (acc[m.status] ?? 0) + 1;
@@ -64,6 +72,16 @@ export default async function MentorshipsPage() {
     },
     {} as Record<string, number>,
   );
+  const visibleMentorships = mentorships.filter((m) =>
+    activeFilter === 'ALL' ||
+    (activeFilter === 'ENDED' ? m.status === 'COMPLETED' || m.status === 'TERMINATED' : m.status === activeFilter),
+  );
+  const filters = [
+    { key: 'ALL', label: t('filter.all'), count: mentorships.length },
+    { key: 'ACTIVE', label: t('statusLabels.active'), count: statusCounts.ACTIVE ?? 0 },
+    { key: 'PAUSED', label: t('statusLabels.paused'), count: statusCounts.PAUSED ?? 0 },
+    { key: 'ENDED', label: t('statusLabels.completed'), count: (statusCounts.COMPLETED ?? 0) + (statusCounts.TERMINATED ?? 0) },
+  ];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -85,29 +103,31 @@ export default async function MentorshipsPage() {
               {t('subtitle')}
             </p>
           </div>
-          {/* Filter chips (display-only — match the design language) */}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {[
-              { key: 'ACTIVE', label: t('statusLabels.active'), color: '#23c55e' },
-              { key: 'PAUSED', label: t('statusLabels.paused'), color: '#FFB823' },
-              { key: 'COMPLETED', label: t('statusLabels.completed'), color: '#7301FF' },
-            ].map((f) => {
-              const n = statusCounts[f.key] ?? 0;
-              if (n === 0) return null;
+            {filters.map((f) => {
+              const active = f.key === activeFilter;
+              if (f.key !== 'ALL' && f.count === 0 && !active) return null;
               return (
-                <span
+                <Link
                   key={f.key}
+                  href={f.key === 'ALL' ? '/mentora/dashboard/mentorships' : `/mentora/dashboard/mentorships?status=${f.key}`}
+                  aria-current={active ? 'page' : undefined}
                   style={{
-                    padding: '6px 12px',
-                    borderRadius: 999,
-                    background: `${f.color}15`,
-                    color: f.color,
-                    fontSize: 11,
-                    fontWeight: 700,
+                    minHeight: 34,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    padding: '6px 11px',
+                    borderRadius: 7,
+                    background: active ? '#eeefff' : '#fff',
+                    border: `1px solid ${active ? '#deddf3' : '#ececf2'}`,
+                    color: active ? 'var(--brand-violet-action)' : '#545b7a',
+                    fontSize: 12,
+                    fontWeight: active ? 650 : 500,
+                    textDecoration: 'none',
                   }}
                 >
-                  {f.label} · {n}
-                </span>
+                  {f.label} · {f.count}
+                </Link>
               );
             })}
           </div>
@@ -118,6 +138,10 @@ export default async function MentorshipsPage() {
         <div className="dz-card" style={{ padding: 24 }}>
           <p className="dz-body">{t('empty')}</p>
         </div>
+      ) : visibleMentorships.length === 0 ? (
+        <div className="dz-card" style={{ padding: 24 }}>
+          <p className="dz-body" style={{ margin: 0 }}>{t('filter.empty')}</p>
+        </div>
       ) : (
         <div
           style={{
@@ -126,7 +150,7 @@ export default async function MentorshipsPage() {
             gap: 16,
           }}
         >
-          {mentorships.map((m, idx) => {
+          {visibleMentorships.map((m, idx) => {
             const iAmMentor = m.mentorProfile.userId === userId;
             const otherUser = iAmMentor ? m.menteeProfile.user : m.mentorProfile.user;
             const otherName =

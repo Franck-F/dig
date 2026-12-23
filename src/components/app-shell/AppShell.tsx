@@ -121,7 +121,10 @@ export default function AppShell({
     };
   }, [mobileOpen]);
 
-  if (isMentoraShell && !isMentoraAdminShell) {
+  // The legacy compact Mentora shell is retained for admin screens only.
+  // Member screens use this design-system shell so the product-specific
+  // Mentora styles in mentora-redesign.css apply consistently on every route.
+  if (isMentoraAdminShell) {
     return (
       <MentoraAppShell
         title={title}

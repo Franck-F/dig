@@ -53,7 +53,7 @@ function relativeTime(d: Date, t: ReturnType<typeof getTranslations> extends Pro
 export default async function MessagesInboxPage({
   searchParams,
 }: {
-  searchParams: Promise<{ c?: string }>;
+  searchParams: Promise<{ c?: string; q?: string }>;
 }) {
   const session = await auth();
   if (!session?.user?.id) redirect('/login?next=/mentora/dashboard/messages');
@@ -65,6 +65,7 @@ export default async function MessagesInboxPage({
   ]);
   const sp = await searchParams;
   const requestedThreadId = sp.c ?? null;
+  const query = sp.q?.trim().toLocaleLowerCase() ?? '';
 
   const mentorships = await prisma.mentorship.findMany({
     where: {
@@ -104,11 +105,22 @@ export default async function MessagesInboxPage({
 
   const totalUnread = enriched.reduce((acc, e) => acc + e.unread, 0);
 
+  const visibleThreads = query
+    ? enriched.filter(({ mentorship }) => {
+        const iAmMentor = mentorship.mentorProfile.userId === userId;
+        const otherUser = iAmMentor ? mentorship.menteeProfile.user : mentorship.mentorProfile.user;
+        const otherName = otherUser.name ??
+          ([otherUser.firstName, otherUser.lastName].filter(Boolean).join(' ').trim() || otherUser.email);
+        const lastMessage = mentorship.messages[0]?.body ?? '';
+        return `${otherName} ${otherUser.email} ${lastMessage}`.toLocaleLowerCase().includes(query);
+      })
+    : enriched;
+
   // Pick the active conversation. If the URL points at a valid one,
   // honour it. Otherwise default to the first row so the right pane
   // is never empty when conversations exist.
   const activeRow =
-    enriched.find((e) => e.mentorship.id === requestedThreadId) ?? enriched[0] ?? null;
+    visibleThreads.find((e) => e.mentorship.id === requestedThreadId) ?? visibleThreads[0] ?? null;
   const activeMentorship = activeRow?.mentorship ?? null;
 
   // Compute the "other party" for the active conversation header.
@@ -208,13 +220,14 @@ export default async function MessagesInboxPage({
                 </span>
               )}
             </header>
-            {/* Search input — UI only for now (no client filtering). */}
-            <input
-              type="text"
-              placeholder={t('searchPlaceholder')}
-              aria-label={t('searchPlaceholder')}
-              disabled
-              style={{
+            <form action="/mentora/dashboard/messages" role="search">
+              <input
+                type="search"
+                name="q"
+                defaultValue={sp.q ?? ''}
+                placeholder={t('searchPlaceholder')}
+                aria-label={t('searchPlaceholder')}
+                style={{
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: 10,
@@ -223,8 +236,9 @@ export default async function MessagesInboxPage({
                 fontSize: 13,
                 color: '#545b7a',
                 outline: 'none',
-              }}
-            />
+                }}
+              />
+            </form>
             <div
               style={{
                 display: 'flex',
@@ -235,7 +249,9 @@ export default async function MessagesInboxPage({
                 padding: '0 6px',
               }}
             >
-              {enriched.map(({ mentorship, unread }, idx) => {
+              {visibleThreads.length === 0 ? (
+                <p className="dz-small" style={{ padding: '8px 6px' }}>{t('noSearchResults')}</p>
+              ) : visibleThreads.map(({ mentorship, unread }, idx) => {
                 const iAmMentor = mentorship.mentorProfile.userId === userId;
                 const otherUser = iAmMentor
                   ? mentorship.menteeProfile.user
@@ -254,7 +270,7 @@ export default async function MessagesInboxPage({
                 return (
                   <Link
                     key={mentorship.id}
-                    href={`/mentora/dashboard/messages?c=${mentorship.id}`}
+                    href={`/mentora/dashboard/messages?c=${mentorship.id}${query ? `&q=${encodeURIComponent(sp.q ?? '')}` : ''}`}
                     style={{
                       display: 'flex',
                       gap: 10,

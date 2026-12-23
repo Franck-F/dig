@@ -1349,6 +1349,10 @@
     "mentorships": {
       "title": "Mes mentorats",
       "subtitle": "L'historique de vos relations de mentorat.",
+      "filter": {
+        "all": "Tous",
+        "empty": "Aucun mentorat ne correspond à ce filtre."
+      },
       "statusLabels": {
         "active": "Actif",
         "paused": "En pause",
@@ -1548,6 +1552,7 @@
       "selectThreadBody": "Tes derniers échanges avec tes mentor·e·s apparaîtront ici.",
       "conversationsTitle": "Conversations",
       "searchPlaceholder": "Rechercher…",
+      "noSearchResults": "Aucune conversation ne correspond à cette recherche.",
       "headerOnline": "En ligne",
       "totalUnread": "{count} non {count, plural, one {lu} other {lus}}",
       "openMentorshipCta": "Ouvrir le mentorat →",

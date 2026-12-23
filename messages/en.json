@@ -2947,6 +2947,10 @@
     "mentorships": {
       "title": "My mentorships",
       "subtitle": "The history of your mentorship relationships.",
+      "filter": {
+        "all": "All",
+        "empty": "No mentorships match this filter."
+      },
       "statusLabels": {
         "active": "Active",
         "paused": "Paused",
@@ -3146,6 +3150,7 @@
       "selectThreadBody": "Your latest exchanges with your mentors will show up here.",
       "conversationsTitle": "Conversations",
       "searchPlaceholder": "Search…",
+      "noSearchResults": "No conversations match this search.",
       "headerOnline": "Online",
       "totalUnread": "{count} unread",
       "openMentorshipCta": "Open mentorship →",
