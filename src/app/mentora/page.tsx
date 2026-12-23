@@ -52,7 +52,7 @@ export default async function MentoraPage() {
         id: true,
         rating: true,
         comment: true,
-        author: { select: { name: true, firstName: true, lastName: true, image: true, menteeProfile: { select: { photoUrl: true } } } },
+        author: { select: { name: true, firstName: true, lastName: true } },
       },
     }).catch(() => []),
     prisma.mentorProfile.count({ where: { status: 'ACTIVE', deletedAt: null } }).catch(() => 0),
@@ -74,7 +74,6 @@ export default async function MentoraPage() {
     quote: compactQuote(review.comment ?? ''),
     rating: review.rating,
     name: review.author.name ?? ([review.author.firstName, review.author.lastName].filter(Boolean).join(' ') || t('anonymous')),
-    photoUrl: review.author.menteeProfile?.photoUrl ?? null,
   }));
   const searchHref = '/mentora/discover';
 
@@ -113,7 +112,7 @@ export default async function MentoraPage() {
           {reviewCards.map((review, index) => <article className={`${styles.testimonialCard} ${styles[`testimonialTone${index % 4}`]}`} key={review.id}>
             <div className={styles.quoteRating} aria-label={`${review.rating} / 5`}>{Array.from({ length: review.rating }, (_, star) => <Star key={star} size={12} fill="currentColor" />)}</div>
             <blockquote>“{review.quote}”</blockquote>
-            <div className={styles.reviewer}>{review.photoUrl ? <Image src={review.photoUrl} alt="" width={42} height={42} /> : <span>{review.name.slice(0, 1).toUpperCase()}</span>}<div><strong>{review.name}</strong><small>{t('testimonials.role')}</small></div></div>
+            <div className={styles.reviewer}><span>{review.name.slice(0, 1).toUpperCase()}</span><div><strong>{review.name}</strong><small>{t('testimonials.role')}</small></div></div>
           </article>)}
         </LandingCarousel>
       </section>}
