@@ -121,6 +121,7 @@ model User {
   messagesSent        MentorshipMessage[]         @relation("messageSender")
   trainingCompletions MentoraTrainingCompletion[]
   notifications       Notification[]
+  savedMentors        SavedMentor[]
 
   // ── Community back-relation (1↔1; all community models hang off CommunityMember) ──
   communityMember CommunityMember?
@@ -457,6 +458,7 @@ model MentorProfile {
   exceptions       AvailabilityException[]
   mentorships      Mentorship[]
   receivedRequests MentorshipRequest[]     @relation("requestsToMentor")
+  savedBy           SavedMentor[]
 
   @@index([status, isAcceptingMentees])
   @@index([publishedAt])
@@ -486,6 +488,20 @@ model MenteeProfile {
   goalSkills   MenteeGoalSkill[]
   mentorships  Mentorship[]
   sentRequests MentorshipRequest[] @relation("requestsFromMentee")
+}
+
+/// A member's private shortlist of mentor profiles.
+model SavedMentor {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mentorProfileId String
+  mentorProfile   MentorProfile @relation(fields: [mentorProfileId], references: [id], onDelete: Cascade)
+  createdAt       DateTime      @default(now())
+
+  @@unique([userId, mentorProfileId])
+  @@index([userId, createdAt])
+  @@index([mentorProfileId])
 }
 
 model Skill {

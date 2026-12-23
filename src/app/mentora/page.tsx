@@ -1,140 +1,81 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import AppShell, { type AppShellNavItem } from '@/components/app-shell/AppShell';
 import { auth } from '@/auth';
-import Frame from '@/components/Frame';
-import {
-  breadcrumbJsonLd,
-  jsonLdScriptProps,
-  serviceJsonLd,
-} from '@/lib/seo/jsonld';
+import { discoverMentors, type MentorCardData } from '@/lib/actions/mentora/discovery';
+import { breadcrumbJsonLd, jsonLdScriptProps, serviceJsonLd } from '@/lib/seo/jsonld';
 import { pageMetadata } from '@/lib/seo/page-metadata';
-
-import FeaturedMentors from './_components/FeaturedMentors';
+import MentorDirectoryCard from './_components/MentorDirectoryCard';
 import styles from './MentoraLanding.module.css';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('mentora');
-  return pageMetadata({
-    path: '/mentora',
-    title: t('metaTitle'),
-    description: t('metaDescription'),
-  });
+  return pageMetadata({ path: '/mentora', title: t('metaTitle'), description: t('metaDescription') });
 }
 
-const steps = [0, 1, 2, 3] as const;
-
-export default async function MentoratPage() {
-  const t = await getTranslations('mentora');
+export default async function MentoraPage() {
   const session = await auth();
-  const isAuthed = Boolean(session?.user);
-  const findMentorHref = isAuthed ? '/mentora/discover' : '/mentora/onboarding';
-  const findMentorLabel = isAuthed
-    ? t('landing.ctas.findMentorAuthed')
-    : t('landing.ctas.findMentor');
+  if (session?.user) redirect('/mentora/dashboard');
+
+  const t = await getTranslations('mentora.landing.finalDesign');
+  let mentors: MentorCardData[] = [];
+  try {
+    const result = await discoverMentors({ page: 1, pageSize: 4 });
+    if (result.status === 'success' && result.data) mentors = result.data.items;
+  } catch {
+    mentors = [];
+  }
+
+  const loginHref = '/login?next=/mentora/dashboard';
+  const nav: AppShellNavItem[] = [
+    { href: '/mentora', label: t('nav.dashboard'), icon: 'home' },
+    { href: '/mentora/discover', label: t('nav.explore'), icon: 'compass', matchPrefix: true },
+    { href: '/mentora/dashboard/messages', label: t('nav.messages'), icon: 'messages', matchPrefix: true },
+    { href: '/mentora/dashboard/sessions', label: t('nav.sessions'), icon: 'calendar', matchPrefix: true },
+    { href: '/mentora/dashboard/mentorships', label: t('nav.bookings'), icon: 'book', matchPrefix: true },
+    { href: '/mentora/dashboard/saved', label: t('nav.saved'), icon: 'saved', matchPrefix: true },
+    { href: '/mentora/dashboard/reviews', label: t('nav.reviews'), icon: 'star', matchPrefix: true },
+    { href: loginHref, label: t('nav.settings'), icon: 'settings' },
+  ];
 
   return (
-    <Frame active="mentora">
-      <script
-        {...jsonLdScriptProps(
-          serviceJsonLd({
-            name: 'Mentorat — programme de mentorat 1-to-1 Digizelle',
-            description: t('metaDescription'),
-            url: '/mentora',
-            serviceType: 'Programme de mentorat',
-          }),
-        )}
-      />
-      <script
-        {...jsonLdScriptProps(
-          breadcrumbJsonLd([
-            { name: 'Accueil', url: '/' },
-            { name: 'Mentorat', url: '/mentora' },
-          ]),
-        )}
-      />
-
-      <div className={styles.page}>
-        <section className={styles.hero} aria-labelledby="mentora-title">
-          <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>{t('eyebrow')}</p>
-            <h1 id="mentora-title" className={styles.title}>
-              {t('title')} <span>{t('titleHighlight')}</span>
-            </h1>
-            <p className={styles.intro}>{t('body')}</p>
-            <div className={styles.actions}>
-              <Link href={findMentorHref} className="dz-btn dz-btn-primary dz-btn-lg">
-                {findMentorLabel}
-              </Link>
-              <Link href="/mentora/become-a-mentor" className="dz-btn dz-btn-ghost dz-btn-lg">
-                {t('landing.ctas.becomeMentor')}
-              </Link>
+    <>
+      <script {...jsonLdScriptProps(serviceJsonLd({ name: 'Mentora', description: t('subtitle'), url: '/mentora', serviceType: 'Verified mentoring platform' }))} />
+      <script {...jsonLdScriptProps(breadcrumbJsonLd([{ name: 'Accueil', url: '/' }, { name: 'Mentora', url: '/mentora' }]))} />
+      <AppShell
+        title="Mentora"
+        nav={nav}
+        profile={{ name: '', sub: '', initial: '', color: '#3b35ac' }}
+        hideProfile
+        searchPlaceholder={t('search')}
+        topbarExtra={<div className={styles.topActions}><Link href={loginHref} className={styles.login}>{t('login')}</Link><Link href="/mentora/onboarding" className={styles.signup}>{t('signup')}</Link></div>}
+      >
+        <main className={styles.page}>
+          <section className={styles.hero} aria-labelledby="mentora-title">
+            <div className={styles.heroCopy}>
+              <p className={styles.eyebrow}>{t('eyebrow')}</p>
+              <h1 id="mentora-title">{t('title')}</h1>
+              <p>{t('subtitle')}</p>
             </div>
-            <div className={styles.trustLine}>
-              <span className={styles.trustMark} aria-hidden="true" />
-              <strong>{t('stats.mentors')}</strong> {t('stats.mentorsLabel')}
-              <span aria-hidden="true">·</span>
-              <strong>{t('stats.duration')}</strong> {t('stats.durationLabel')}
+            <aside className={styles.learningCard}>
+              <div><p className={styles.cardEyebrow}>{t('learningEyebrow')}</p><h2>{t('learningTitle')}</h2><p>{t('learningBody')}</p><Link href="/mentora/onboarding">{t('findMentor')}</Link></div>
+              <div className={styles.learningArt} aria-hidden="true"><span /><span /><span /><i /></div>
+            </aside>
+          </section>
+
+          <section className={styles.featured} aria-labelledby="featured-title">
+            <div className={styles.sectionHeading}>
+              <div><p className={styles.eyebrow}>{t('featuredEyebrow')}</p><h2 id="featured-title">{t('featuredTitle')}</h2><p>{t('featuredBody')}</p></div>
+              <Link href="/mentora/discover" className={styles.viewAll}>{t('viewAll')} <span aria-hidden>→</span></Link>
             </div>
-          </div>
-
-          <div className={styles.preview} aria-labelledby="mentora-preview-title">
-            <div className={styles.previewTop}>
-              <div>
-                <span className={styles.previewKicker} aria-hidden="true" />
-                <h2 id="mentora-preview-title">{t('appPreview.greeting')}</h2>
-              </div>
-              <div className={styles.previewAvatar} aria-hidden="true" />
-            </div>
-            <p className={styles.previewText}>{t('appPreview.matchOfDay')}</p>
-            <ol className={styles.stepList}>
-              {steps.map((step) => (
-                <li key={step}>
-                  <span className={styles.stepNumber}>{step + 1}</span>
-                  <span>{t(`landing.howItWorks.steps.${step}.title`)}</span>
-                  <span className={styles.stepArrow} aria-hidden="true" />
-                </li>
-              ))}
-            </ol>
-            <div className={styles.previewFooter}>
-              <span className={styles.verifiedDot} aria-hidden="true" />
-              <span>{t('landing.howItWorks.title')}</span>
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.mentorSection} aria-labelledby="featured-mentors">
-          <FeaturedMentors limit={4} />
-        </section>
-
-        <section className={styles.features} aria-labelledby="mentora-features">
-          <div className={styles.sectionHeading}>
-            <p className={styles.eyebrow}>{t('landing.howItWorks.eyebrow')}</p>
-            <h2 id="mentora-features">{t('landing.howItWorks.title')} {t('landing.howItWorks.titleHighlight')}</h2>
-          </div>
-          <div className={styles.featureGrid}>
-            {steps.map((step) => (
-              <article className={styles.feature} key={step}>
-                <span className={styles.featureNumber}>{String(step + 1).padStart(2, '0')}</span>
-                <h3>{t(`landing.howItWorks.steps.${step}.title`)}</h3>
-                <p>{t(`landing.howItWorks.steps.${step}.desc`)}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className={styles.finalCta}>
-          <div>
-            <h2>{t('finalCta.title')} {t('finalCta.titleHighlight')}</h2>
-            <p>{t('finalCta.body')}</p>
-          </div>
-          <Link href={findMentorHref} className="dz-btn dz-btn-primary dz-btn-lg">
-            {findMentorLabel}
-          </Link>
-        </section>
-      </div>
-    </Frame>
+            {mentors.length ? <div className={styles.grid}>{mentors.map((mentor) => <MentorDirectoryCard key={mentor.mentorProfileId} mentor={mentor} showSave={false} />)}</div> : <div className={styles.empty}>{t('empty')}</div>}
+          </section>
+        </main>
+      </AppShell>
+    </>
   );
 }

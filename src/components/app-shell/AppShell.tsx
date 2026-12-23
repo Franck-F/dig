@@ -9,6 +9,7 @@ import { ArrowLeft, BookOpen, CalendarDays, Compass, Home, LogOut, Menu, Message
 
 import { useTheme } from '@/components/ThemeProvider';
 import NotificationsBell, { type NotificationPreview } from './NotificationsBell';
+import MentoraAppShell from './MentoraAppShell';
 
 export type AppShellNavItem = {
   href: string;
@@ -31,6 +32,7 @@ export type AppShellProfile = {
   initial: string;
   color: string;
   email?: string | null;
+  photoUrl?: string | null;
 };
 
 export type AppShellProps = {
@@ -41,6 +43,7 @@ export type AppShellProps = {
   profile: AppShellProfile;
   /** Optional href; when set, the sidebar profile card becomes a Link to this URL. */
   profileHref?: string;
+  hideProfile?: boolean;
   searchPlaceholder?: string;
   notificationsHref?: string;
   notificationsBadge?: boolean;
@@ -74,6 +77,7 @@ export default function AppShell({
   switchItems,
   profile,
   profileHref,
+  hideProfile,
   searchPlaceholder,
   notificationsHref,
   notificationsBadge,
@@ -88,6 +92,7 @@ export default function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const isMentoraShell = nav.some((item) => item.href.startsWith('/mentora/'));
+  const isMentoraAdminShell = nav.some((item) => item.href === '/mentora/admin');
   const [mobileOpen, setMobileOpen] = useState(false);
   const isDark = theme === 'dark';
 
@@ -115,6 +120,27 @@ export default function AppShell({
       document.body.style.overflow = prevOverflow;
     };
   }, [mobileOpen]);
+
+  if (isMentoraShell && !isMentoraAdminShell) {
+    return (
+      <MentoraAppShell
+        title={title}
+        nav={nav}
+        profile={profile}
+        profileHref={profileHref}
+        hideProfile={hideProfile}
+        searchPlaceholder={searchPlaceholder}
+        notificationsHref={notificationsHref}
+        notificationItems={notificationItems}
+        notificationsUnread={notificationsUnread}
+        notificationsCopy={notificationsCopy}
+        signOutAction={signOutAction}
+        topbarExtra={topbarExtra}
+      >
+        {children}
+      </MentoraAppShell>
+    );
+  }
 
   const isActive = (href: string, matchPrefix = false) => {
     if (!pathname) return false;

@@ -158,6 +158,7 @@ export default async function MentoratDashboardLayout({ children }: { children: 
         initial: initials,
         color: profileColor,
         email: safeUser.email,
+        photoUrl: roleProfile.mentorProfile?.photoUrl ?? roleProfile.menteeProfile?.photoUrl ?? null,
       }}
       profileHref="/mentora/dashboard/profile/edit"
       searchPlaceholder={

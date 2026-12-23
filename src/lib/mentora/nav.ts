@@ -28,6 +28,9 @@ export type MentoraNavLabels = {
   sessions: string;
   messages: string;
   resources: string;
+  bookings: string;
+  saved: string;
+  reviews: string;
   settings: string;
   becomeMentee: string;
   becomeMentor: string;
@@ -41,6 +44,9 @@ export type MentoraNavLabelKey =
   | 'nav.mentora.sessions'
   | 'nav.mentora.messages'
   | 'nav.mentora.resources'
+  | 'nav.mentora.bookings'
+  | 'nav.mentora.saved'
+  | 'nav.mentora.reviews'
   | 'nav.mentora.becomeMentee'
   | 'nav.mentora.becomeMentor'
   | 'nav.community.settings';
@@ -55,6 +61,9 @@ export function mentoraNavLabels(t: (key: MentoraNavLabelKey) => string): Mentor
     sessions: t('nav.mentora.sessions'),
     messages: t('nav.mentora.messages'),
     resources: t('nav.mentora.resources'),
+    bookings: t('nav.mentora.bookings'),
+    saved: t('nav.mentora.saved'),
+    reviews: t('nav.mentora.reviews'),
     settings: t('nav.community.settings'),
     becomeMentee: t('nav.mentora.becomeMentee'),
     becomeMentor: t('nav.mentora.becomeMentor'),
@@ -90,6 +99,12 @@ export function buildMentoraNav(
     icon: '◌',
     matchPrefix: true,
   };
+  const bookings: MentoraNavItem = {
+    href: '/mentora/dashboard/mentorships',
+    label: labels.bookings,
+    icon: 'bookings',
+    matchPrefix: true,
+  };
   const messages: MentoraNavItem = {
     href: '/mentora/dashboard/messages',
     label: labels.messages,
@@ -113,10 +128,12 @@ export function buildMentoraNav(
   if (kind === 'mentor') {
     return [
       home,
-      { href: '/mentora/dashboard/mentorships', label: labels.mentees, icon: '☷', matchPrefix: true },
-      sessions,
+      discover,
       messages,
-      resources,
+      sessions,
+      bookings,
+      { href: '/mentora/dashboard/saved', label: labels.saved, icon: 'saved', matchPrefix: true },
+      { href: '/mentora/dashboard/reviews', label: labels.reviews, icon: 'reviews', matchPrefix: true },
       settings,
     ];
   }
@@ -125,10 +142,11 @@ export function buildMentoraNav(
     return [
       home,
       discover,
-      { href: '/mentora/dashboard/mentorships', label: labels.mentors, icon: '☷', matchPrefix: true },
-      sessions,
       messages,
-      resources,
+      sessions,
+      bookings,
+      { href: '/mentora/dashboard/saved', label: labels.saved, icon: 'saved', matchPrefix: true },
+      { href: '/mentora/dashboard/reviews', label: labels.reviews, icon: 'reviews', matchPrefix: true },
       settings,
     ];
   }

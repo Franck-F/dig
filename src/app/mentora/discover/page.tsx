@@ -1,261 +1,60 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { ArrowRight, Compass, UsersRound } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
-import {
-  breadcrumbJsonLd,
-  jsonLdScriptProps,
-} from '@/lib/seo/jsonld';
-
-// Provided by Agent 2B-2.
-import { discoverMentors } from '@/lib/actions/mentora/discovery';
+import { prisma } from '@/lib/prisma';
+import { breadcrumbJsonLd, jsonLdScriptProps } from '@/lib/seo/jsonld';
+import { discoverMentors, type MentorCardData } from '@/lib/actions/mentora/discovery';
 import { buildDiscoverHref, parseDiscoverParams } from '@/lib/mentora/discover-params';
-
-import MentorCard, { type MentorCardData } from '../_components/MentorCard';
+import MentorDirectoryCard from '../_components/MentorDirectoryCard';
 import DiscoverFilters from './DiscoverFilters';
+import styles from './DiscoverPage.module.css';
 
 export const dynamic = 'force-dynamic';
+const PAGE_SIZE = 12;
+type SearchParams = Record<string, string | undefined>;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('mentora.discover');
-  return {
-    title: t('metaTitle'),
-    description: t('metaDescription'),
-  };
+  return { title: t('metaTitle'), description: t('metaDescription') };
 }
 
-const PAGE_SIZE = 12;
-
-type SearchParams = Record<string, string | undefined>;
-
-export default async function DiscoverPage({
-  searchParams,
-}: {
-  searchParams: Promise<SearchParams>;
-}) {
+export default async function DiscoverPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
   if (!session?.user?.id) redirect('/login?next=/mentora/discover');
-
-  const t = await getTranslations('mentora.discover');
-  const sp = await searchParams;
-
-  // Invalid params degrade to defaults (see discover-params.ts).
+  const [t, sp] = await Promise.all([getTranslations('mentora.discover'), searchParams]);
   const filters = parseDiscoverParams(sp);
-  const { page } = filters;
-
   let mentors: MentorCardData[] = [];
   let totalCount = 0;
   try {
     const result = await discoverMentors({ ...filters, pageSize: PAGE_SIZE });
-    if (result.status === 'success' && result.data) {
-      mentors = result.data.items as unknown as MentorCardData[];
-      totalCount = result.data.total;
-    }
-  } catch {
-    mentors = [];
-    totalCount = 0;
-  }
+    if (result.status === 'success' && result.data) { mentors = result.data.items; totalCount = result.data.total; }
+  } catch { mentors = []; }
+  const savedRows = await prisma.savedMentor.findMany({ where: { userId: session.user.id }, select: { mentorProfileId: true } }).catch(() => []);
+  const savedIds = new Set(savedRows.map((row) => row.mentorProfileId));
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const skillChips = [...new Map(mentors.flatMap((mentor) => mentor.topSkills).map((skill) => [skill.id, skill])).values()].slice(0, 8);
+  const pageHref = (page: number) => buildDiscoverHref(filters, { page });
 
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-
-  // Pagination links preserve every active filter.
-  const buildPageHref = (p: number) => buildDiscoverHref(filters, { page: p });
-
-  return (
-    <>
-      <script
-        {...jsonLdScriptProps(
-          breadcrumbJsonLd([
-            { name: 'Accueil', url: '/' },
-            { name: 'Mentorat', url: '/mentora' },
-            { name: t('breadcrumb'), url: '/mentora/discover' },
-          ]),
-        )}
-      />
-
-      {/* Full-width container — bypasses `.dz-section`'s 1440px max so the
-          discover catalog uses the entire AppShell main column. Compact
-          horizontal header strip + 2-col layout (filters / grid). */}
-      <div style={{ padding: '20px 28px 40px', maxWidth: '100%' }}>
-        <header
-          style={{
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'space-between',
-            gap: 16,
-            flexWrap: 'wrap',
-            marginBottom: 22,
-          }}
-        >
-          <div style={{ flex: 1, minWidth: 240 }}>
-            <span
-              style={{
-                display: 'inline-block',
-                padding: '3px 10px',
-                borderRadius: 999,
-                background: 'rgba(115,1,255,0.08)',
-                color: '#7301FF',
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                marginBottom: 8,
-              }}
-            >
-              ✦ Catalogue mentors
-            </span>
-            <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, color: '#1a1f3a', lineHeight: 1.15 }}>
-              {t('title')} <span className="dz-grad-text">{t('titleHighlight')}</span>
-            </h1>
-            <p style={{ margin: '6px 0 0', fontSize: 14, color: '#545b7a', maxWidth: 640 }}>
-              {t('subtitle')}
-            </p>
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '10px 16px',
-              borderRadius: 999,
-              background: '#fff',
-              border: '1px solid rgba(115,1,255,0.15)',
-              fontSize: 13,
-              color: '#1a1f3a',
-              fontWeight: 600,
-              flexShrink: 0,
-            }}
-          >
-            <span aria-hidden style={{ color: '#7301FF' }}>◉</span>
-            {t('resultsCount', { count: totalCount })}
-          </div>
-        </header>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(220px, 260px) minmax(0, 1fr)',
-            gap: 24,
-            alignItems: 'flex-start',
-          }}
-          className="dz-discover-grid"
-        >
-          <div style={{ position: 'sticky', top: 80, alignSelf: 'flex-start' }}>
-            <DiscoverFilters />
-          </div>
-
-          <div style={{ minWidth: 0 }}>
-            {mentors.length === 0 ? (
-              <div
-                style={{
-                  background: '#fff',
-                  border: '1px solid rgba(115,1,255,0.10)',
-                  borderRadius: 22,
-                  padding: 48,
-                  textAlign: 'center',
-                  boxShadow: '0 14px 38px -24px rgba(36,18,80,0.16)',
-                }}
-              >
-                <div
-                  aria-hidden
-                  style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 16,
-                    background: 'linear-gradient(135deg, rgba(115,1,255,0.12), rgba(244,111,177,0.08))',
-                    color: '#7301FF',
-                    fontSize: 28,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: 12,
-                  }}
-                >
-                  ✦
-                </div>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#1a1f3a' }}>
-                  {t('empty.title')}
-                </h2>
-                <p style={{ margin: '8px auto 0', maxWidth: 520, fontSize: 14, color: '#545b7a' }}>
-                  {t('empty.body')}
-                </p>
-                <Link
-                  href="/mentora/discover"
-                  style={{
-                    display: 'inline-block',
-                    marginTop: 18,
-                    padding: '10px 22px',
-                    borderRadius: 10,
-                    background: "var(--brand-violet-action)",
-                    color: '#fff',
-                    fontSize: 13,
-                    fontWeight: 700,
-                    textDecoration: 'none',
-                    boxShadow: '0 8px 22px -10px rgba(115,1,255,0.55)',
-                  }}
-                >
-                  {t('empty.reset')}
-                </Link>
-              </div>
-            ) : (
-              <>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-                    gap: 16,
-                  }}
-                >
-                  {mentors.map((m) => (
-                    <MentorCard key={m.userId} mentor={m} />
-                  ))}
-                </div>
-
-                {totalPages > 1 && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      gap: 12,
-                      marginTop: 32,
-                    }}
-                  >
-                    {page > 1 ? (
-                      <Link href={buildPageHref(page - 1)} className="dz-btn dz-btn-ghost dz-btn-sm">
-                        ← {t('pagination.prev')}
-                      </Link>
-                    ) : (
-                      <span className="dz-btn dz-btn-ghost dz-btn-sm" aria-disabled style={{ opacity: 0.4 }}>
-                        ← {t('pagination.prev')}
-                      </span>
-                    )}
-                    <span className="dz-small">
-                      {t('pagination.page', { page, total: totalPages })}
-                    </span>
-                    {page < totalPages ? (
-                      <Link href={buildPageHref(page + 1)} className="dz-btn dz-btn-ghost dz-btn-sm">
-                        {t('pagination.next')} →
-                      </Link>
-                    ) : (
-                      <span className="dz-btn dz-btn-ghost dz-btn-sm" aria-disabled style={{ opacity: 0.4 }}>
-                        {t('pagination.next')} →
-                      </span>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </div>
-
-        <style>{`
-          @media (max-width: 860px) {
-            .dz-discover-grid { grid-template-columns: 1fr !important; }
-          }
-        `}</style>
-      </div>
-    </>
-  );
+  return <div className={styles.page}>
+    <script {...jsonLdScriptProps(breadcrumbJsonLd([{ name: 'Accueil', url: '/' }, { name: 'Mentora', url: '/mentora' }, { name: t('breadcrumb'), url: '/mentora/discover' }]))} />
+    <header className={styles.header}>
+      <div><p className={styles.kicker}><Compass size={14} /> {t('breadcrumb')}</p><h1>{t('title')} {t('titleHighlight')}</h1><p className={styles.subtitle}>{t('subtitle')}</p></div>
+      <div className={styles.count}><UsersRound size={17} /><strong>{totalCount}</strong><span>{t('resultsCount', { count: totalCount })}</span></div>
+    </header>
+    {skillChips.length > 0 && <div className={styles.skillChips} aria-label={t('filters.category')}>
+      {skillChips.map((skill) => <Link key={skill.id} href={`/mentora/discover?q=${encodeURIComponent(skill.name)}`}>{skill.name}</Link>)}
+    </div>}
+    <DiscoverFilters />
+    {mentors.length ? <section className={styles.results} aria-label={t('breadcrumb')}>
+      <div className={styles.grid}>{mentors.map((mentor) => <MentorDirectoryCard key={mentor.mentorProfileId} mentor={mentor} initialSaved={savedIds.has(mentor.mentorProfileId)} />)}</div>
+      {pageCount > 1 && <nav className={styles.pagination} aria-label={t('pagination.page', { page: filters.page, total: pageCount })}>
+        {filters.page > 1 ? <Link href={pageHref(filters.page - 1)}>{t('pagination.prev')}</Link> : <span aria-disabled>{t('pagination.prev')}</span>}
+        <span>{t('pagination.page', { page: filters.page, total: pageCount })}</span>
+        {filters.page < pageCount ? <Link href={pageHref(filters.page + 1)}>{t('pagination.next')}</Link> : <span aria-disabled>{t('pagination.next')}</span>}
+      </nav>}
+    </section> : <section className={styles.empty}><span><Compass size={22} /></span><h2>{t('empty.title')}</h2><p>{t('empty.body')}</p><Link href="/mentora/discover">{t('empty.reset')} <ArrowRight size={15} /></Link></section>}
+  </div>;
 }

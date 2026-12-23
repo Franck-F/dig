@@ -1,0 +1,62 @@
+import Link from 'next/link';
+import { ArrowRight, Bookmark } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
+import { redirect } from 'next/navigation';
+import { auth } from '@/auth';
+import { prisma } from '@/lib/prisma';
+import { isMentorAvailable, computeMentorBadges } from '@/lib/mentora/badges';
+import { getPublicMentorMetrics } from '@/lib/mentora/services/discovery';
+import MentorDirectoryCard from '../../_components/MentorDirectoryCard';
+import styles from '../_components/dashboard-home.module.css';
+
+export default async function SavedMentorsPage() {
+  const session = await auth();
+  if (!session?.user?.id) redirect('/login?next=/mentora/dashboard/saved');
+  const userId = session.user.id;
+  const [rows, t] = await Promise.all([
+    prisma.savedMentor.findMany({
+      where: { userId, mentorProfile: { status: 'ACTIVE' } },
+      orderBy: { createdAt: 'desc' }, take: 60,
+      include: {
+        mentorProfile: {
+          include: {
+            user: { select: { name: true, firstName: true, lastName: true } },
+            skills: { include: { skill: { select: { id: true, name: true, slug: true } } }, orderBy: { isFeatured: 'desc' }, take: 4 },
+          },
+        },
+      },
+    }),
+    getTranslations('mentora.dashboard.home.design'),
+  ]);
+  const mentorIds = rows.map((row) => row.mentorProfile.id);
+  const [metrics, activeRows] = await Promise.all([
+    getPublicMentorMetrics(mentorIds),
+    mentorIds.length ? prisma.mentorship.groupBy({ by: ['mentorProfileId'], where: { mentorProfileId: { in: mentorIds }, status: 'ACTIVE' }, _count: { _all: true } }) : Promise.resolve([]),
+  ]);
+  const activeByMentor = new Map(activeRows.map((row) => [row.mentorProfileId, row._count._all]));
+  const mentors = rows.map(({ mentorProfile: mentor }) => {
+    const active = activeByMentor.get(mentor.id) ?? 0;
+    return {
+      mentorProfileId: mentor.id,
+      userId: mentor.userId,
+      name: mentor.user.name ?? ([mentor.user.firstName, mentor.user.lastName].filter(Boolean).join(' ') || null),
+      headline: mentor.headline,
+      photoUrl: mentor.photoUrl,
+      yearsExperience: mentor.yearsExperience,
+      languages: mentor.languages,
+      timezone: mentor.timezone,
+      averageRating: metrics.averageByProfile.get(mentor.id) ?? null,
+      reviewCount: metrics.reviewCountByProfile.get(mentor.id) ?? 0,
+      topSkills: mentor.skills.map((item) => item.skill),
+      responseTime: mentor.responseTime,
+      completedSessions: metrics.completedByProfile.get(mentor.id) ?? 0,
+      activeMentorships: active,
+      isAvailable: isMentorAvailable({ isAcceptingMentees: mentor.isAcceptingMentees, activeMentorships: active, maxConcurrentMentees: mentor.maxConcurrentMentees }),
+      badges: computeMentorBadges({ responseTime: mentor.responseTime, completedSessions: metrics.completedByProfile.get(mentor.id) ?? 0, activeMentorships: active }),
+    };
+  });
+  return <div className={styles.page}>
+    <header className={styles.listHeader}><div><p className={styles.kicker}>MENTORA</p><h1>{t('savedTitle')}</h1><p>{t('savedSubtitle')}</p></div><Link href="/mentora/discover" className={styles.primary}>{t('exploreMentors')} <ArrowRight size={15} /></Link></header>
+    {mentors.length ? <div className={styles.mentorGrid}>{mentors.map((mentor) => <MentorDirectoryCard key={mentor.mentorProfileId} mentor={mentor} initialSaved />)}</div> : <section className={styles.savedEmpty}><span><Bookmark size={22} /></span><h2>{t('savedEmptyTitle')}</h2><p>{t('savedEmptyBody')}</p><Link href="/mentora/discover" className={styles.primary}>{t('exploreMentors')} <ArrowRight size={15} /></Link></section>}
+  </div>;
+}

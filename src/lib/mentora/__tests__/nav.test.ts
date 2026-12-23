@@ -16,6 +16,9 @@ const labels: MentoraNavLabels = {
   sessions: 'Sessions',
   messages: 'Messages',
   resources: 'Ressources',
+  bookings: 'Mes réservations',
+  saved: 'Enregistrés',
+  reviews: 'Avis',
   settings: 'Paramètres',
   becomeMentee: 'Devenir mentorée',
   becomeMentor: 'Devenir mentor',
@@ -30,36 +33,38 @@ const ALL_CASES: { kind: MentoraNavKind; isAdmin: boolean }[] = [
   { kind: 'none', isAdmin: true },
 ];
 
-test('mentee nav lists the 7 Entourage-style entries in order', () => {
+test('mentee nav follows the final Mentora navigation order', () => {
   const items = buildMentoraNav('mentee', { isAdmin: false, labels });
   assert.deepEqual(
     items.map((i) => i.href),
     [
       '/mentora/dashboard',
       '/mentora/discover',
-      '/mentora/dashboard/mentorships',
-      '/mentora/dashboard/sessions',
       '/mentora/dashboard/messages',
-      '/mentora/dashboard/resources',
+      '/mentora/dashboard/sessions',
+      '/mentora/dashboard/mentorships',
+      '/mentora/dashboard/saved',
+      '/mentora/dashboard/reviews',
       '/account/settings',
     ],
   );
 });
 
-test('mentor nav lists 6 entries and no discover link', () => {
+test('mentor nav uses the same product structure', () => {
   const items = buildMentoraNav('mentor', { isAdmin: false, labels });
   assert.deepEqual(
     items.map((i) => i.href),
     [
       '/mentora/dashboard',
-      '/mentora/dashboard/mentorships',
-      '/mentora/dashboard/sessions',
+      '/mentora/discover',
       '/mentora/dashboard/messages',
-      '/mentora/dashboard/resources',
+      '/mentora/dashboard/sessions',
+      '/mentora/dashboard/mentorships',
+      '/mentora/dashboard/saved',
+      '/mentora/dashboard/reviews',
       '/account/settings',
     ],
   );
-  assert.equal(items.find((i) => i.href === '/mentora/dashboard/mentorships')?.label, 'Mes mentorées');
 });
 
 test('no nav ever links to a removed route', () => {
@@ -114,7 +119,7 @@ test('mentoraNavLabels reads the app.shell nav keys', () => {
   assert.equal(result.home, 'T(nav.mentora.home)');
   assert.equal(result.settings, 'T(nav.community.settings)');
   assert.equal(result.becomeMentor, 'T(nav.mentora.becomeMentor)');
-  assert.equal(seen.length, 10);
+  assert.equal(seen.length, 13);
 });
 
 test('removed routes list covers the six retired dashboard pages', () => {
