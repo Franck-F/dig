@@ -481,6 +481,8 @@
 }
 
 .entryCard > img { object-fit: cover; transition: transform 350ms ease; }
+.entryCard:first-child > img { object-position: center 46%; }
+.entryCard:last-child > img { object-position: center 50%; }
 .entryCard:hover > img { transform: scale(1.025); }
 
 .entryCard::after {
@@ -489,9 +491,6 @@
   background: linear-gradient(180deg, transparent, rgba(20, 25, 45, 0.76));
   content: '';
 }
-
-.entryPlaceholder { position: absolute; inset: 0; background: var(--brand-violet); }
-.mentorPlaceholder { background: var(--brand-navy); }
 
 .entryOverlay {
   position: relative;

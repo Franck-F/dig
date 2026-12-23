@@ -133,11 +133,11 @@ export default async function MentoraPage() {
 
       <section className={styles.entryCards} aria-label={t('entry.title')}>
         <Link href="/mentora/onboarding" className={styles.entryCard}>
-          {mentors[0]?.photoUrl ? <Image src={mentors[0].photoUrl} alt="" fill sizes="(max-width: 700px) 100vw, 460px" /> : <span className={`${styles.entryPlaceholder} ${styles.menteePlaceholder}`} aria-hidden />}
+          <Image src="/mentora/mentee-mentoring.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 460px" />
           <span className={styles.entryOverlay}><strong>{t('entry.menteeTitle')}</strong><span>{t('entry.menteeSubtitle')}</span></span><ArrowRight size={20} />
         </Link>
         <Link href="/mentora/become-a-mentor" className={styles.entryCard}>
-          {mentors[1]?.photoUrl ? <Image src={mentors[1].photoUrl} alt="" fill sizes="(max-width: 700px) 100vw, 460px" /> : <span className={`${styles.entryPlaceholder} ${styles.mentorPlaceholder}`} aria-hidden />}
+          <Image src="/mentora/become-mentor.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 460px" />
           <span className={styles.entryOverlay}><strong>{t('entry.mentorTitle')}</strong><span>{t('entry.mentorSubtitle')}</span></span><ArrowRight size={20} />
         </Link>
       </section>
