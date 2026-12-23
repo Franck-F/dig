@@ -232,7 +232,15 @@ export default function AppShell({
           >
             {isMentoraShell ? (
               <span className="dz-mentora-brand" aria-hidden="true">
-                <span className="dz-mentora-brand-mark">M</span>
+                <span className="dz-mentora-brand-mark">
+                  <Image
+                    src="/images/robot-mascotte-brand.webp"
+                    alt=""
+                    width={30}
+                    height={30}
+                    priority
+                  />
+                </span>
                 <span>Mentora</span>
               </span>
             ) : (

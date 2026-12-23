@@ -135,11 +135,17 @@
 }
 
 .dz-app-shell[data-product="mentora"] .dz-mentora-brand-mark {
-  width: 25px;
+  width: 29px;
   height: 29px;
-  border-left-width: 3px;
-  color: var(--dz-mentora-action);
-  font-size: 27px;
+  border: 0;
+  color: inherit;
+  font-size: 0;
+}
+.dz-app-shell[data-product="mentora"] .dz-mentora-brand-mark img {
+  display: block;
+  width: 29px;
+  height: 29px;
+  object-fit: contain;
 }
 
 .dz-app-shell[data-product="mentora"] .dz-app-sidebar nav > div:first-child {
@@ -586,46 +592,6 @@
   min-height: 220px;
   place-items: center;
   padding: 24px 0;
-}
-.dz-frame[data-screen-label="login"] .dz-login-preview-card {
-  display: flex;
-  width: min(390px, 85%);
-  min-height: 120px;
-  align-items: center;
-  gap: 18px;
-  padding: 22px;
-  border: 1px solid #dedff1;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 8px 22px rgba(37, 39, 93, .05);
-}
-.dz-frame[data-screen-label="login"] .dz-login-preview-avatar {
-  width: 58px;
-  height: 58px;
-  flex: 0 0 58px;
-  border-radius: 50%;
-  background: var(--brand-violet-action);
-}
-.dz-frame[data-screen-label="login"] .dz-login-preview-lines {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 10px;
-}
-.dz-frame[data-screen-label="login"] .dz-login-preview-lines i {
-  display: block;
-  height: 9px;
-  border-radius: 99px;
-  background: #ededfc;
-}
-.dz-frame[data-screen-label="login"] .dz-login-preview-lines i:first-child { width: 74%; background: #c8c6f7; }
-.dz-frame[data-screen-label="login"] .dz-login-preview-lines i:last-child { width: 48%; }
-.dz-frame[data-screen-label="login"] .dz-login-preview-badge {
-  width: 12px;
-  height: 12px;
-  align-self: flex-start;
-  border-radius: 50%;
-  background: #007f6d;
 }
 .dz-frame[data-screen-label="login"] .dz-login-side h2,
 .dz-frame[data-screen-label="login"] .dz-login-side p,

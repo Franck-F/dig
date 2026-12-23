@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import Frame from '@/components/Frame';
 import { oauthEnabled } from '@/auth';
@@ -48,7 +49,7 @@ export default async function LoginPage({
           >
             <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'radial-gradient(60% 60% at 20% 20%, rgba(255,255,255,0.30), transparent 70%)' }} />
               <div aria-hidden className="dz-login-grid-overlay" />
-            <div style={{ position: 'relative', padding: '36px 36px 28px', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 540 }}>
+            <div style={{ position: 'relative', padding: '36px 36px 28px', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', minHeight: 540, textAlign: 'center' }}>
               <div>
                 {isMentoraLogin && (
                   <div className="dz-mentora-brand dz-login-brand" aria-label="Mentora">
@@ -56,26 +57,30 @@ export default async function LoginPage({
                     <span>Mentora</span>
                   </div>
                 )}
-                <span className="dz-chip --white">
+                <span className="dz-chip --white dz-login-side-chip">
                   {isMentoraLogin ? tMentora('authVisual.chip') : t('side.chip')}
                 </span>
-                <h2 className="dz-h2" style={{ color: 'white', marginTop: 12, fontSize: 30, letterSpacing: '-0.01em' }}>
+                <h2 className="dz-h2 dz-login-side-title" style={{ color: 'white', marginTop: 12, fontSize: 30, letterSpacing: '-0.01em' }}>
                   {isMentoraLogin ? tMentora('authVisual.titleLine1') : t('side.titleLine1')}
                   <br />
                   {isMentoraLogin ? tMentora('authVisual.titleLine2') : t('side.titleLine2')}
                 </h2>
-                <p style={{ color: 'rgba(255,255,255,0.85)', marginTop: 10, fontSize: 14.5, maxWidth: 380, lineHeight: 1.55 }}>
+                <p className="dz-login-side-body" style={{ color: 'rgba(255,255,255,0.85)', marginTop: 10, fontSize: 14.5, maxWidth: 380, lineHeight: 1.55 }}>
                   {isMentoraLogin ? tMentora('authVisual.body') : t('side.body')}
                 </p>
               </div>
               <div className="dz-login-quiet-space">
-                <div className="dz-login-preview-card" aria-hidden="true">
-                  <span className="dz-login-preview-avatar" />
-                  <span className="dz-login-preview-lines"><i /><i /></span>
-                  <span className="dz-login-preview-badge" />
+                <div className="dz-login-security-visual">
+                  <Image
+                    src="/mentora/login-security.webp"
+                    alt=""
+                    fill
+                    priority
+                    sizes="(max-width: 700px) 90vw, 460px"
+                  />
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: 14, fontSize: 12, color: 'rgba(255,255,255,0.85)', flexWrap: 'wrap' }}>
+              <div className="dz-login-trust" style={{ display: 'flex', gap: 14, fontSize: 12, color: 'rgba(255,255,255,0.85)', flexWrap: 'wrap' }}>
                 <div>● {t('side.secure')}</div>
                 <div>● {t('side.rgpd')}</div>
                 <div>● {t('side.noSpam')}</div>

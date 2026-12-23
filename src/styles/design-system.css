@@ -897,6 +897,8 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
    the viewport (typically the Inscription tab). The page itself
    doesn't scroll on desktop — it's a fixed two-column app shell. */
 .dz-login-section {
+  display: grid;
+  place-items: center;
   padding-top: 16px;
   padding-bottom: 16px;
   /* Header is ~80 px (sticky liquid glass). Subtract that plus the
@@ -909,11 +911,13 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 }
 .dz-login-grid {
   display: grid;
+  width: min(1440px, 100%);
   grid-template-columns: 1fr 1fr;
   gap: 24px;
   align-items: stretch;
   height: 100%;
   min-height: 0;
+  margin-inline: auto;
 }
 .dz-login-side {
   /* Stretches to the section height; the inner flex column uses
@@ -966,6 +970,30 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
   background-size: 20px 20px;
   pointer-events: none;
 }
+.dz-login-quiet-space {
+  display: grid;
+  width: 100%;
+  flex: 1;
+  min-height: 220px;
+  place-items: center;
+  padding: 18px 0;
+}
+.dz-login-security-visual {
+  position: relative;
+  width: min(460px, 100%);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.65);
+  border-radius: 20px;
+  box-shadow: 0 14px 36px rgba(37, 39, 93, .12);
+}
+.dz-login-security-visual img { object-fit: cover; }
+.dz-login-trust { justify-content: center; }
+.dz-login-form-pane > .dz-glass-strong { justify-content: center; }
+.dz-login-form-pane .dz-seg { align-self: center !important; }
+.dz-login-form-pane form { width: min(100%, 560px); margin-inline: auto; }
+.dz-login-form-pane form > h2,
+.dz-login-form-pane form > p { text-align: center; }
 @media (max-width: 1024px) {
   /* Below desktop the split-screen lock makes no sense: the form has
      to expand and the page returns to natural document flow with the
