@@ -735,6 +735,11 @@
 
 @media (max-width: 520px) {
   .heroStage { min-height: 460px; padding: 30px 16px; }
+  .avatarOne, .dot { display: none; }
+  .avatarTwo { top: 128px; left: 2%; }
+  .avatarFour { top: 128px; right: 2%; }
+  .avatarThree { bottom: 15px; left: 5%; }
+  .avatarFive { right: 5%; bottom: 15px; }
   .heroContent h1 { max-width: 360px; font-size: 36px; }
   .heroSubtitle { max-width: 340px; margin-bottom: 21px; font-size: 15px; }
   .searchForm { min-height: 0; flex-wrap: wrap; overflow: visible; border: 0; border-radius: 0; gap: 9px; background: transparent; box-shadow: none; }
@@ -745,11 +750,6 @@
   .searchForm > button { width: 100%; min-height: 46px; border-radius: 999px; }
   .searchTip { max-width: 300px; line-height: 1.45; }
   .browseLink { margin-top: 17px; }
-  .avatarOne { top: 15px; left: 12%; width: 35px; height: 35px; }
-  .avatarTwo { top: 84px; left: 1%; }
-  .avatarThree { bottom: 16px; left: 3%; width: 36px; height: 36px; }
-  .avatarFour { top: 71px; right: 1%; width: 37px; height: 37px; }
-  .avatarFive { right: 4%; bottom: 20px; }
   .testimonials, .categories { padding-right: 16px; padding-left: 16px; }
   .testimonialTrack, .categoryTrack { margin-right: -16px; padding-right: 16px; }
   .testimonialCard { width: 235px; min-width: 235px; min-height: 232px; }
