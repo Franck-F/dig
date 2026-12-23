@@ -736,8 +736,8 @@
 @media (max-width: 520px) {
   .heroStage { min-height: 460px; padding: 30px 16px; }
   .avatarOne, .dot { display: none; }
-  .avatarTwo { top: 128px; left: 2%; }
-  .avatarFour { top: 128px; right: 2%; }
+  .avatarTwo { top: 128px; left: 1%; width: 32px; height: 32px; font-size: 11px; }
+  .avatarFour { top: 128px; right: 1%; width: 32px; height: 32px; font-size: 11px; }
   .avatarThree { bottom: 15px; left: 5%; }
   .avatarFive { right: 5%; bottom: 15px; }
   .heroContent h1 { max-width: 360px; font-size: 36px; }
