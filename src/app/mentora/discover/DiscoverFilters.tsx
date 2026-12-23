@@ -28,6 +28,7 @@ export default function DiscoverFilters() {
   const router = useRouter();
   const params = useSearchParams();
   const [pending, startTransition] = useTransition();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const [category, setCategory] = useState<Category | ''>(
     (CATEGORIES as readonly string[]).includes(params.get('category') ?? '')
@@ -53,6 +54,7 @@ export default function DiscoverFilters() {
     if (language.trim()) next.set('language', language.trim().toLowerCase());
     if (format) next.set('format', format);
     if (minRating) next.set('minRating', minRating);
+    setMobileOpen(false);
     startTransition(() => {
       router.push(`/mentora/discover?${next.toString()}`);
     });
@@ -65,6 +67,7 @@ export default function DiscoverFilters() {
     setLanguage('');
     setFormat('');
     setMinRating('');
+    setMobileOpen(false);
     startTransition(() => {
       router.push('/mentora/discover');
     });
@@ -73,12 +76,27 @@ export default function DiscoverFilters() {
   return (
     <aside
       className={`dz-glass ${styles.sidebar}`}
+      data-mobile-open={mobileOpen ? 'true' : 'false'}
     >
       <h2 className={`dz-h3 ${styles.title}`}>
         {t('title')}
       </h2>
 
-      <div>
+      <div className={styles.mobileHeader}>
+        <h2 className={styles.mobileTitle}>{t('title')}</h2>
+        <button
+          type="button"
+          className="dz-btn dz-btn-ghost dz-btn-sm"
+          aria-expanded={mobileOpen}
+          aria-controls="mentora-discover-filters"
+          onClick={() => setMobileOpen((open) => !open)}
+        >
+          {mobileOpen ? t('mobileHide') : t('mobileShow')}
+        </button>
+      </div>
+
+      <div id="mentora-discover-filters" className={styles.filtersBody}>
+        <div>
         <label htmlFor="filter-sort" className="dz-label">{t('sort')}</label>
         <select
           id="filter-sort"
@@ -196,6 +214,7 @@ export default function DiscoverFilters() {
         >
           {t('reset')}
         </button>
+      </div>
       </div>
     </aside>
   );

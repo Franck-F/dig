@@ -1834,6 +1834,8 @@
       "searchPlaceholder": "Rechercher un mentor, une compétence...",
       "filters": {
         "title": "Filtres",
+        "mobileShow": "Afficher les filtres",
+        "mobileHide": "Masquer les filtres",
         "language": "Langue",
         "languageAny": "Toutes",
         "format": "Format",

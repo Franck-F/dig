@@ -98,6 +98,473 @@
   }
 }
 
+/* Product screens follow the Behance prototype: white navigation, a quiet
+   lavender work surface, compact indigo actions, and content-first pages. */
+.dz-app-shell[data-product="mentora"] {
+  --dz-mentora-canvas: #f3f4fc;
+  --dz-mentora-tint: #eeefff;
+  --dz-mentora-border: #e3e5f1;
+  --dz-mentora-ink: #24233a;
+  --dz-mentora-muted: #68677b;
+  --dz-mentora-action: #4038ad;
+  --dz-mentora-action-hover: #332c93;
+  color-scheme: light;
+  min-height: 100vh;
+  background: var(--dz-mentora-canvas) !important;
+  color: var(--dz-mentora-ink) !important;
+  font-family: Inter, Arial, sans-serif !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-shell-grid {
+  grid-template-columns: 188px minmax(0, 1fr) !important;
+  background: var(--dz-mentora-canvas) !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar {
+  gap: 20px !important;
+  padding: 22px 14px !important;
+  background: #fff !important;
+  border-right: 1px solid var(--dz-mentora-border) !important;
+  box-shadow: none !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-mentora-brand {
+  gap: 7px;
+  font-size: 19px;
+  color: #24233a;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-mentora-brand-mark {
+  width: 25px;
+  height: 29px;
+  border-left-width: 3px;
+  color: var(--dz-mentora-action);
+  font-size: 27px;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav > div:first-child {
+  padding: 4px 11px !important;
+  margin: 0 0 4px !important;
+  color: #8a899a !important;
+  font-size: 10px !important;
+  letter-spacing: .08em !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a {
+  min-height: 38px;
+  padding: 8px 10px !important;
+  border-color: transparent !important;
+  border-radius: 8px !important;
+  color: var(--dz-mentora-muted) !important;
+  font-size: 12.5px !important;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a:hover {
+  background: #f6f6fc !important;
+  color: var(--dz-mentora-action) !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a[data-active="true"],
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a[aria-current="page"],
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a:has([style*="#EDEDFC"]) {
+  background: #eeefff !important;
+  color: var(--dz-mentora-action) !important;
+  border-color: transparent !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a > span:first-child {
+  width: 21px !important;
+  height: 21px !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: currentColor !important;
+  font-size: 13px !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a[data-active="true"] > span:first-child,
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a[aria-current="page"] > span:first-child,
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a:has([style*="#EDEDFC"]) > span:first-child {
+  color: var(--dz-mentora-action) !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar > a[style*="border-radius: 14px"] {
+  border-color: var(--dz-mentora-border) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar a,
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar button {
+  font-family: inherit;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-topbar {
+  min-height: 62px;
+  padding: 10px 24px !important;
+  gap: 16px !important;
+  border-bottom: 1px solid var(--dz-mentora-border) !important;
+  background: #fff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-topbar > div:first-child {
+  flex: 1;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-topbar .dz-app-title,
+.dz-app-shell[data-product="mentora"] .dz-app-topbar .dz-app-subtitle,
+.dz-app-shell[data-product="mentora"] .dz-app-back {
+  display: none !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-topbar[data-route-title="dashboard"] .dz-app-title {
+  display: block !important;
+  font-size: 17px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.02em;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-search {
+  width: min(440px, 100%);
+  margin-right: auto;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-search input {
+  width: 100% !important;
+  height: 38px;
+  padding: 8px 14px 8px 38px !important;
+  border: 1px solid #e6e7ef !important;
+  border-radius: 7px !important;
+  background: #fafaff !important;
+  color: var(--dz-mentora-ink) !important;
+  font-size: 12px !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-search input:focus {
+  border-color: #9c98df !important;
+  outline: 3px solid rgba(64, 56, 173, .13) !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-topbar > div:last-child {
+  gap: 12px !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-topbar > div:last-child > a,
+.dz-app-shell[data-product="mentora"] .dz-app-signout,
+.dz-app-shell[data-product="mentora"] .dz-app-burger {
+  border-radius: 7px !important;
+  box-shadow: none !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-main {
+  padding: 24px 28px 40px !important;
+  color: var(--dz-mentora-ink);
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-main > div {
+  gap: 16px !important;
+}
+
+.dz-app-shell[data-product="mentora"] :is(h1, h2, h3, h4) {
+  color: var(--dz-mentora-ink);
+  letter-spacing: -.025em;
+}
+
+.dz-app-shell[data-product="mentora"] :is(p, .dz-body, .dz-small) {
+  color: var(--dz-mentora-muted);
+}
+
+.dz-app-shell[data-product="mentora"] :is(.dz-card, .dz-glass, .dz-glass-strong) {
+  border-color: var(--dz-mentora-border) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  box-shadow: 0 1px 3px rgba(34, 33, 63, .035) !important;
+}
+
+.dz-app-shell[data-product="mentora"] :is(.dz-btn, .dz-btn-primary, .dz-btn-ghost, .dz-btn-outline) {
+  min-height: 36px;
+  border-radius: 7px !important;
+  font-family: inherit;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-btn-primary {
+  border-color: var(--dz-mentora-action) !important;
+  background: var(--dz-mentora-action) !important;
+  color: #fff !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-btn-primary:hover {
+  border-color: var(--dz-mentora-action-hover) !important;
+  background: var(--dz-mentora-action-hover) !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-grad-text,
+.dz-app-shell[data-product="mentora"] .dz-text-gradient {
+  color: var(--dz-mentora-action) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.dz-app-shell[data-product="mentora"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  border-color: #dedfeb !important;
+  border-radius: 7px !important;
+  background-color: #fff !important;
+  color: var(--dz-mentora-ink) !important;
+  box-shadow: none;
+}
+
+.dz-app-shell[data-product="mentora"] :is(input, select, textarea):focus-visible {
+  border-color: #8d89d4 !important;
+  outline: 3px solid rgba(64, 56, 173, .12) !important;
+  outline-offset: 1px;
+}
+
+.dz-app-shell[data-product="mentora"] a {
+  text-underline-offset: 3px;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-discover-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 18px !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-discover-grid > div:first-child {
+  position: static !important;
+  width: 100%;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-discover-grid > div:last-child > div:first-child {
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)) !important;
+  gap: 14px !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-discover-grid article.dz-card {
+  padding: 16px !important;
+  border-radius: 10px !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-discover-grid article.dz-card > div[aria-hidden="true"] {
+  background: var(--dz-mentora-action) !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-discover-grid article.dz-card img {
+  flex: 0 0 50px;
+  width: 50px;
+  height: 50px;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-home-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, .82fr) minmax(0, 1.18fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-home-col {
+  gap: 16px;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-messages-grid {
+  grid-template-columns: minmax(260px, 310px) minmax(0, 1fr) !important;
+  gap: 14px !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-new-session-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 320px) !important;
+  gap: 16px !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-main :is(section, article, aside).dz-card {
+  padding: clamp(16px, 2vw, 22px) !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-main .dz-chip {
+  min-height: 24px;
+  padding: 4px 9px !important;
+  border: 1px solid #e1e2f2 !important;
+  border-radius: 6px !important;
+  background: #f3f3ff !important;
+  color: #4641a4 !important;
+  font-size: 11px !important;
+  font-weight: 500;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-main article.dz-card > div[aria-hidden="true"] {
+  background-image: none !important;
+  background-color: var(--dz-mentora-action) !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-main [style*="linear-gradient"][style*="border-radius: 50%"] {
+  background-image: none !important;
+  background-color: var(--dz-mentora-action) !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-app-main :is(a, button):focus-visible,
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar :is(a, button):focus-visible {
+  outline: 3px solid rgba(64, 56, 173, .35) !important;
+  outline-offset: 2px;
+}
+
+/* Onboarding keeps its real multi-step form and changes the visual shell to
+   the same paired lavender/white composition used by the Behance sign-up. */
+.dz-onboarding-shell[data-product="mentora"] {
+  --dz-mentora-ink: #24233a;
+  --dz-mentora-muted: #68677b;
+  --dz-mentora-border: #e3e5f1;
+  --dz-mentora-action: #4038ad;
+  grid-template-columns: minmax(270px, 34%) minmax(0, 1fr) !important;
+  background: #fff !important;
+  color: var(--dz-mentora-ink) !important;
+  font-family: Inter, Arial, sans-serif !important;
+}
+
+.dz-onboarding-shell[data-product="mentora"] .dz-onboarding-aside {
+  min-height: 100vh;
+  padding: 32px clamp(24px, 4vw, 52px) !important;
+  background: #eeefff !important;
+  color: var(--dz-mentora-ink) !important;
+}
+
+.dz-onboarding-shell[data-product="mentora"] .dz-onboarding-aside > [aria-hidden="true"] {
+  display: none !important;
+}
+
+.dz-onboarding-shell[data-product="mentora"] .dz-onboarding-aside h1,
+.dz-onboarding-shell[data-product="mentora"] .dz-onboarding-aside p,
+.dz-onboarding-shell[data-product="mentora"] .dz-onboarding-aside .dz-onboarding-steps div {
+  color: var(--dz-mentora-ink) !important;
+}
+
+.dz-onboarding-shell[data-product="mentora"] .dz-onboarding-aside .dz-onboarding-steps [aria-hidden="true"] {
+  border: 1px solid #d5d6ef;
+  background: #fff !important;
+  color: var(--dz-mentora-action) !important;
+}
+
+.dz-onboarding-shell[data-product="mentora"] .dz-onboarding-illustration img {
+  max-width: min(180px, 100%);
+  filter: none !important;
+}
+
+.dz-onboarding-shell[data-product="mentora"] > main {
+  background: #fff !important;
+}
+
+.dz-onboarding-shell[data-product="mentora"] > main > div:first-child {
+  border-bottom-color: var(--dz-mentora-border) !important;
+}
+
+.dz-onboarding-shell[data-product="mentora"] :is(input, select, textarea, button) {
+  font-family: inherit;
+}
+
+.dz-onboarding-shell[data-product="mentora"] :is(.dz-btn, button[type="submit"]) {
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+.dz-onboarding-shell[data-product="mentora"] :is(.dz-btn-primary, button[type="submit"]) {
+  border-color: var(--dz-mentora-action) !important;
+  background-color: var(--dz-mentora-action) !important;
+  color: #fff !important;
+}
+
+.dz-onboarding-shell[data-product="mentora"] .dz-grad-text,
+.dz-onboarding-shell[data-product="mentora"] .dz-text-gradient {
+  background: none !important;
+  color: var(--dz-mentora-action) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+@media (max-width: 960px) {
+  .dz-app-shell[data-product="mentora"] .dz-app-shell-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .dz-app-shell[data-product="mentora"] .dz-app-main {
+    padding: 18px 16px 32px !important;
+  }
+
+  .dz-app-shell[data-product="mentora"] .dz-app-topbar {
+    padding: 10px 16px !important;
+  }
+
+  .dz-app-shell[data-product="mentora"] .dz-app-search {
+    width: min(440px, 52vw);
+  }
+}
+
+@media (max-width: 720px) {
+  .dz-app-shell[data-product="mentora"] .dz-app-topbar {
+    min-height: 58px;
+    gap: 8px !important;
+  }
+
+  .dz-app-shell[data-product="mentora"] .dz-app-topbar > div:first-child {
+    flex: 0 0 auto;
+  }
+
+  .dz-app-shell[data-product="mentora"] .dz-app-burger {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px !important;
+    height: 36px !important;
+    color: var(--dz-mentora-action) !important;
+    background: #fff !important;
+    border-color: var(--dz-mentora-border) !important;
+  }
+
+  .dz-app-shell[data-product="mentora"] .dz-app-search {
+    width: min(48vw, 240px);
+  }
+
+  .dz-app-shell[data-product="mentora"] .dz-app-topbar > div:last-child {
+    flex: 1;
+    justify-content: flex-end;
+    gap: 8px !important;
+  }
+
+  .dz-app-shell[data-product="mentora"] .dz-app-signout-text,
+  .dz-app-shell[data-product="mentora"] .dz-app-topbar > div:last-child > .dz-app-back {
+    display: none !important;
+  }
+
+  .dz-app-shell[data-product="mentora"] .dz-discover-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .dz-app-shell[data-product="mentora"] .dz-home-grid,
+  .dz-app-shell[data-product="mentora"] .dz-messages-grid,
+  .dz-app-shell[data-product="mentora"] .dz-new-session-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .dz-onboarding-shell[data-product="mentora"] {
+    display: flex !important;
+    flex-direction: column;
+  }
+
+  .dz-onboarding-shell[data-product="mentora"] .dz-onboarding-aside {
+    min-height: auto;
+    padding: 20px !important;
+  }
+
+  .dz-onboarding-shell[data-product="mentora"] .dz-onboarding-aside > div:nth-of-type(2) {
+    margin-top: 16px !important;
+  }
+
+  .dz-onboarding-shell[data-product="mentora"] .dz-onboarding-steps,
+  .dz-onboarding-shell[data-product="mentora"] .dz-onboarding-illustration {
+    display: none !important;
+  }
+}
+
 /* Auth layout follows the Behance login screens while retaining the existing
    Auth.js form, OAuth providers and verification flows. */
 .dz-frame[data-screen-label="login"] {

@@ -49,6 +49,7 @@ export default function OnboardingShell({
   return (
     <div
       className="dz-onboarding-shell"
+      data-product={role === 'community' ? undefined : 'mentora'}
       style={{
         minHeight: '100vh',
         display: 'grid',

@@ -3429,6 +3429,8 @@
       "searchPlaceholder": "Search a mentor, a skill...",
       "filters": {
         "title": "Filters",
+        "mobileShow": "Show filters",
+        "mobileHide": "Hide filters",
         "language": "Language",
         "languageAny": "All",
         "format": "Format",

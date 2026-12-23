@@ -124,6 +124,7 @@ export default function AppShell({
   return (
     <div
       className="dz-app-shell"
+      data-product={isMentoraShell ? 'mentora' : undefined}
       data-theme={isDark ? 'dark' : 'light'}
       style={{
         minHeight: '100vh',
@@ -284,6 +285,7 @@ export default function AppShell({
                 <Link
                   key={item.href + item.label}
                   href={item.href}
+                  data-active={on ? 'true' : 'false'}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -469,6 +471,8 @@ export default function AppShell({
         {/* MAIN */}
         <main style={{ display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative' }}>
           <div
+            className="dz-app-topbar"
+            data-route-title={isMentoraShell && pathname === '/mentora/dashboard' ? 'dashboard' : 'page'}
             style={{
               padding: '20px 32px',
               display: 'flex',
