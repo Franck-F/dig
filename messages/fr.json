@@ -1843,6 +1843,57 @@
       "createProfile": "Créer mon profil →"
     },
     "landing": {
+      "publicPage": {
+        "anonymous": "Membre Mentora",
+        "hero": {
+          "eyebrow": "MENTORAT ET RENCONTRES PROFESSIONNELLES",
+          "title": "Tout le monde a besoin d’un",
+          "highlight": "mentor",
+          "subtitle": "Rencontrez des personnes inspirantes, trouvez un mentor et développez votre réseau professionnel.",
+          "categoryLabel": "Domaine de mentorat",
+          "searchLabel": "Rechercher un mentor",
+          "searchPlaceholder": "Rechercher un mentor",
+          "searchButton": "RECHERCHER",
+          "searchTip": "Par compétence, domaine, localisation ou nom",
+          "browse": "Explorer tous les mentors"
+        },
+        "testimonials": { "title": "Découvrez les retours de la communauté", "subtitle": "Leurs expériences de mentorat, avec leurs propres mots.", "role": "Membre accompagné·e" },
+        "how": {
+          "title": "Comment fonctionne Mentora",
+          "steps": [
+            { "visualTitle": "Inscription", "callout": "Votre profil est prêt à être complété", "title": "Créer votre profil", "body": "Présentez vos objectifs et les sujets sur lesquels vous souhaitez progresser.", "cta": "COMMENCER" },
+            { "visualTitle": "Recherche", "callout": "Explorez les profils disponibles", "title": "Rechercher un mentor", "body": "Comparez les expériences, compétences et disponibilités des mentors.", "cta": "RECHERCHER" },
+            { "visualTitle": "Mise en relation", "callout": "Échangez autour de vos objectifs", "title": "Créer une relation", "body": "Contactez un mentor et convenez ensemble de la suite de votre accompagnement.", "cta": "VOIR LES AVIS" }
+          ]
+        },
+        "entry": { "title": "Choisissez votre parcours", "menteeTitle": "Trouver un mentor", "menteeSubtitle": "Créer mon profil de mentoré·e", "mentorTitle": "Devenir mentor", "mentorSubtitle": "Partager mon expérience" },
+        "faq": {
+          "title": "Questions fréquentes",
+          "tabs": { "general": "Général", "mentees": "Pour les mentoré·es", "mentors": "Pour les mentors" },
+          "general": [
+            { "q": "Les mentors sont-ils vérifiés ?", "a": "Les profils publiés sont examinés par l’équipe Mentora avant d’être proposés dans l’annuaire." },
+            { "q": "Le mentorat est-il payant ?", "a": "Le programme Mentorat de Digizelle est gratuit pour les bénéficiaires. Les modalités sont précisées sur chaque parcours." }
+          ],
+          "mentees": [
+            { "q": "Comment trouver le bon mentor ?", "a": "Recherchez par domaine, compétence ou localisation, puis comparez les profils et leurs expériences." },
+            { "q": "Comment commencer un mentorat ?", "a": "Créez votre profil, choisissez un mentor et envoyez-lui une demande en expliquant vos objectifs." }
+          ],
+          "mentors": [
+            { "q": "Qui peut devenir mentor ?", "a": "Nous accueillons des professionnels capables de partager leur expérience et d’accompagner les objectifs des mentoré·es." },
+            { "q": "Combien de temps faut-il consacrer ?", "a": "Le rythme se définit avec votre mentoré·e en fonction de vos disponibilités et de ses objectifs." }
+          ]
+        },
+        "categories": {
+          "title": "Choisir un domaine de mentorat",
+          "TECHNICAL": "Technique",
+          "SOFT": "Compétences humaines",
+          "CAREER": "Carrière",
+          "BUSINESS": "Business",
+          "CREATIVE": "Création",
+          "mentorCount": "{count, plural, =0 {Aucun mentor disponible} one {# mentor disponible} other {# mentors disponibles}}"
+        },
+        "cta": { "eyebrow": "MENTORAT DIGIZELLE", "title": "Explorez nos {count} mentors vérifiés", "subtitle": "Trouvez une personne qui pourra vous aider à avancer sur vos objectifs.", "button": "EXPLORER LES MENTORS" }
+      },
       "finalDesign": {
         "nav": { "dashboard": "Tableau de bord", "explore": "Explorer", "messages": "Messages", "sessions": "Sessions", "bookings": "Mes réservations", "saved": "Enregistrés", "reviews": "Avis", "settings": "Paramètres" },
         "search": "Rechercher des mentors, compétences ou sujets",

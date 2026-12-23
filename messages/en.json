@@ -3441,6 +3441,57 @@
       "createProfile": "Create my profile →"
     },
     "landing": {
+      "publicPage": {
+        "anonymous": "Mentora member",
+        "hero": {
+          "eyebrow": "MENTORSHIP AND PROFESSIONAL CONNECTIONS",
+          "title": "Everyone needs a",
+          "highlight": "mentor",
+          "subtitle": "Meet inspiring people, find a mentor, grow your professional network and learn from experienced professionals.",
+          "categoryLabel": "Mentorship area",
+          "searchLabel": "Search for a mentor",
+          "searchPlaceholder": "Search mentor",
+          "searchButton": "SEARCH",
+          "searchTip": "Search by skill, field, location or name",
+          "browse": "Browse all mentors"
+        },
+        "testimonials": { "title": "Don’t just take our word for it", "subtitle": "Hear what the community is saying about mentorship.", "role": "Mentee" },
+        "how": {
+          "title": "How Mentora works",
+          "steps": [
+            { "visualTitle": "Registration", "callout": "Your profile is ready to complete", "title": "Create your profile", "body": "Share your goals and the areas where you want to grow.", "cta": "GET STARTED" },
+            { "visualTitle": "Search", "callout": "Explore available profiles", "title": "Search for a mentor", "body": "Compare mentors’ experience, skills and availability.", "cta": "SEARCH" },
+            { "visualTitle": "Connection", "callout": "Talk through your goals", "title": "Make a connection", "body": "Contact a mentor and agree together on the next step.", "cta": "SEE TESTIMONIALS" }
+          ]
+        },
+        "entry": { "title": "Choose your path", "menteeTitle": "Find a mentor", "menteeSubtitle": "Create your mentee profile", "mentorTitle": "Become a mentor", "mentorSubtitle": "Share your experience" },
+        "faq": {
+          "title": "Frequently asked questions",
+          "tabs": { "general": "General", "mentees": "For mentees", "mentors": "For mentors" },
+          "general": [
+            { "q": "Are mentors verified?", "a": "Published profiles are reviewed by the Mentora team before they appear in the directory." },
+            { "q": "Is mentorship paid?", "a": "Digizelle’s Mentorship program is free for beneficiaries. Details are shown for each journey." }
+          ],
+          "mentees": [
+            { "q": "How do I find the right mentor?", "a": "Search by field, skill or location, then compare profiles and experience." },
+            { "q": "How do I start a mentorship?", "a": "Create your profile, choose a mentor and send a request describing your goals." }
+          ],
+          "mentors": [
+            { "q": "Who can become a mentor?", "a": "We welcome professionals who can share their experience and support mentees’ goals." },
+            { "q": "How much time will it take?", "a": "You and your mentee agree on a rhythm that fits your availability and their goals." }
+          ]
+        },
+        "categories": {
+          "title": "Choose a mentor category",
+          "TECHNICAL": "Technical",
+          "SOFT": "People skills",
+          "CAREER": "Career",
+          "BUSINESS": "Business",
+          "CREATIVE": "Creative",
+          "mentorCount": "{count, plural, =0 {No mentors available} one {# mentor available} other {# mentors available}}"
+        },
+        "cta": { "eyebrow": "DIGIZELLE MENTORSHIP", "title": "Explore our {count} verified mentors", "subtitle": "Find someone who can help you move forward on your goals.", "button": "BROWSE MENTORS" }
+      },
       "finalDesign": {
         "nav": { "dashboard": "Dashboard", "explore": "Explore", "messages": "Messages", "sessions": "Sessions", "bookings": "My bookings", "saved": "Saved", "reviews": "Reviews", "settings": "Settings" },
         "search": "Search mentors, skills or topics",
