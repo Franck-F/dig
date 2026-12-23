@@ -349,7 +349,7 @@ export default async function MenteeProfilePage({
                 width: 96,
                 height: 96,
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg,#7301FF,#A34BF5)',
+                background: '#0b8f8c',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -382,7 +382,7 @@ export default async function MenteeProfilePage({
                   pillTone === 'active'
                     ? {
                         background:
-                          'linear-gradient(135deg,#7301FF,#F46FB1)',
+                          '#0b8f8c',
                         color: 'white',
                       }
                     : {
@@ -423,7 +423,7 @@ export default async function MenteeProfilePage({
             borderRadius: 20,
             border: '1px solid rgba(115,1,255,0.18)',
             background:
-              'linear-gradient(135deg, rgba(115,1,255,0.06), rgba(244,111,177,0.06))',
+              'rgba(11,178,174,0.07)',
           }}
         >
           <h2 className="dz-h3" style={{ marginTop: 0 }}>
@@ -460,7 +460,7 @@ export default async function MenteeProfilePage({
                     gs.priority === 1
                       ? {
                           background:
-                            'linear-gradient(135deg,#7301FF,#A34BF5)',
+                            '#0b8f8c',
                           color: 'white',
                         }
                       : {
@@ -657,7 +657,7 @@ export default async function MenteeProfilePage({
                       borderRadius: 14,
                       border: '1px solid rgba(115,1,255,0.12)',
                       background: b.achieved
-                        ? 'linear-gradient(135deg, rgba(115,1,255,0.10), rgba(244,111,177,0.10))'
+                        ? 'rgba(11,178,174,0.10)'
                         : 'rgba(36,50,95,0.04)',
                       opacity: b.achieved ? 1 : 0.55,
                     }}
@@ -737,7 +737,7 @@ function StatTile({
         borderRadius: 14,
         background: muted
           ? 'rgba(36,50,95,0.06)'
-          : 'linear-gradient(135deg, rgba(115,1,255,0.08), rgba(59,123,255,0.08))',
+          : 'rgba(11,178,174,0.08)',
         border: '1px solid rgba(115,1,255,0.12)',
       }}
     >

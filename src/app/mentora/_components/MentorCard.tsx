@@ -43,10 +43,10 @@ type Props = {
 };
 
 const palettes: Array<[string, string]> = [
-  ['#7301FF', '#A34BF5'],
-  ['#A34BF5', '#F46FB1'],
-  ['#F46FB1', '#7301FF'],
-  ['#24325F', '#A34BF5'],
+  ['#3B35AC', '#3B35AC'],
+  ['#4A63B8', '#4A63B8'],
+  ['#6675B8', '#6675B8'],
+  ['#24325F', '#24325F'],
 ];
 
 function avatarColors(seed: string): [string, string] {
@@ -73,7 +73,7 @@ export default async function MentorCard({
   const t = await getTranslations('mentora.discover.card');
   const tBadges = await getTranslations('mentora.badges');
   const badges = (mentor.badges ?? []).slice(0, 2);
-  const [a, b] = avatarColors(mentor.userId);
+  const [a] = avatarColors(mentor.userId);
   const displayName = mentor.name ?? 'Mentor';
   const responseLabel = mentor.responseTime ? t(`responseTime.${mentor.responseTime}`) : null;
   const profileUrl = `/mentora/${mentor.userId}`;
@@ -126,7 +126,7 @@ export default async function MentorCard({
               width: 56,
               height: 56,
               borderRadius: '50%',
-              background: `linear-gradient(135deg, ${a}, ${b})`,
+              background: a,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

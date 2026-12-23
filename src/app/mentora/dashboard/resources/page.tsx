@@ -153,8 +153,7 @@ async function MenteeView({
       {featured && (
         <div
           style={{
-            background:
-              'linear-gradient(135deg, #F46FB1 0%, #A34BF5 60%, #7301FF 110%)',
+            background: '#3B35AC',
             borderRadius: 18,
             padding: '24px 28px',
             color: 'white',
@@ -164,7 +163,7 @@ async function MenteeView({
             flexWrap: 'wrap',
             position: 'relative',
             overflow: 'hidden',
-            boxShadow: '0 12px 32px rgba(115,1,255,0.28)',
+            boxShadow: '0 8px 24px rgba(32,40,50,0.10)',
           }}
         >
           <div
@@ -278,7 +277,7 @@ async function MenteeView({
                       right: 14,
                       padding: '3px 8px',
                       borderRadius: 999,
-                      background: 'linear-gradient(135deg, #F46FB1, #A34BF5)',
+                      background: '#3B35AC',
                       color: 'white',
                       fontSize: 10,
                       fontWeight: 800,

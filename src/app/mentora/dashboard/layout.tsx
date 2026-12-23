@@ -240,7 +240,7 @@ async function NoProfileBanner() {
       style={{
         padding: 24,
         marginBottom: 20,
-        background: 'linear-gradient(135deg, rgba(115,1,255,0.06), rgba(244,111,177,0.05))',
+        background: 'rgba(59,53,172,0.07)',
       }}
     >
       <h2 className="dz-h2" style={{ fontSize: 22, marginBottom: 8 }}>
@@ -288,7 +288,7 @@ async function AdminNoProfileBanner() {
         padding: 28,
         marginBottom: 20,
         borderRadius: 22,
-        background: 'linear-gradient(135deg, #7301FF 0%, #24325F 100%)',
+        background: '#24325F',
         color: 'white',
         position: 'relative',
         overflow: 'hidden',
@@ -299,7 +299,7 @@ async function AdminNoProfileBanner() {
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'radial-gradient(60% 80% at 100% 0%, rgba(244,111,177,0.30), transparent 60%)',
+          background: 'transparent',
           pointerEvents: 'none',
         }}
       />

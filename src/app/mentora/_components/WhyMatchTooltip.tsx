@@ -96,7 +96,7 @@ export default function WhyMatchTooltip({ breakdown }: { breakdown: MatchBreakdo
                       style={{
                         width: `${Math.min(100, Math.max(0, value))}%`,
                         height: '100%',
-                        background: 'linear-gradient(90deg,#7301FF,#A34BF5)',
+                        background: '#3B35AC',
                       }}
                     />
                   </div>

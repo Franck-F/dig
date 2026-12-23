@@ -9,7 +9,7 @@ import MessagePane from './MessagePane';
 
 export const dynamic = 'force-dynamic';
 
-const ACCENT_PALETTE = ['#7301FF', '#A34BF5', '#F46FB1', '#3B7BFF', '#23c55e'] as const;
+const ACCENT_PALETTE = ['#3B35AC'] as const;
 
 function initialsFor(name: string): string {
   const cleaned = name.trim();
@@ -275,7 +275,7 @@ export default async function MessagesInboxPage({
                         width: 36,
                         height: 36,
                         borderRadius: '50%',
-                        background: `linear-gradient(135deg, ${accent}, ${accent}cc)`,
+                        background: accent,
                         color: 'white',
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -376,7 +376,7 @@ export default async function MessagesInboxPage({
                       width: 40,
                       height: 40,
                       borderRadius: '50%',
-                      background: `linear-gradient(135deg, ${activeOther.accent}, ${activeOther.accent}cc)`,
+                      background: activeOther.accent,
                       color: 'white',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -459,9 +459,8 @@ export default async function MessagesInboxPage({
                     width: 64,
                     height: 64,
                     borderRadius: 18,
-                    background:
-                      'linear-gradient(135deg, rgba(115,1,255,0.12), rgba(244,111,177,0.12))',
-                    color: '#7301FF',
+                    background: 'rgba(59,53,172,0.10)',
+                    color: '#3B35AC',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',

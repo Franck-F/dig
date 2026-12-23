@@ -141,13 +141,13 @@ export default async function NewSessionPage({
               width: 64,
               height: 64,
               borderRadius: 16,
-              background: 'linear-gradient(135deg, rgba(115,1,255,0.10), rgba(244,111,177,0.10))',
-              border: '1px solid rgba(115,1,255,0.10)',
+              background: 'rgba(59,53,172,0.10)',
+              border: '1px solid rgba(59,53,172,0.18)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: 26,
-              color: '#7301FF',
+              color: '#3B35AC',
             }}
           >
             ✦

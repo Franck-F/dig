@@ -67,7 +67,7 @@ export default async function TrainingsPanel({
               width: `${progress.percent}%`,
               height: '100%',
               borderRadius: 999,
-              background: 'linear-gradient(90deg, #7301FF, #A34BF5)',
+              background: '#3B35AC',
             }}
           />
         </div>

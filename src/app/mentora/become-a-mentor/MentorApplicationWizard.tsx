@@ -584,7 +584,7 @@ export default function MentorApplicationWizard({ skills }: Props) {
             position: 'relative',
             background: photoUrl
               ? `${isDark ? '#1c123c' : '#fff'} url("${photoUrl}") center/cover no-repeat`
-              : 'linear-gradient(135deg, #A34BF5, #24325F)',
+              : '#3B35AC',
             color: photoUrl ? 'transparent' : 'white',
             display: 'flex',
             alignItems: 'center',
@@ -1152,7 +1152,7 @@ export default function MentorApplicationWizard({ skills }: Props) {
             borderRadius: 14,
             border: consent ? '2px solid #A34BF5' : cardBd,
             background: consent
-              ? 'linear-gradient(135deg, rgba(163,75,245,0.08), rgba(36,50,95,0.05))'
+              ? 'rgba(59,53,172,0.08)'
               : cardBg,
             marginTop: 8,
             cursor: 'pointer',
@@ -1379,7 +1379,7 @@ function SlotGrid({
                         height: 38,
                         borderRadius: 8,
                         background: on
-                          ? 'linear-gradient(135deg, #A34BF5, #24325F)'
+                          ? '#3B35AC'
                           : isDark
                             ? 'rgba(255,255,255,0.04)'
                             : cardBg,
@@ -1485,7 +1485,7 @@ function SlotGrid({
                     height: 32,
                     borderRadius: 8,
                     background: on
-                      ? 'linear-gradient(135deg, #A34BF5, #24325F)'
+                      ? '#3B35AC'
                       : isDark
                         ? 'rgba(255,255,255,0.04)'
                         : cardBg,

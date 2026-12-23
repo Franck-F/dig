@@ -16,7 +16,7 @@ import { fmtDate } from '../_components/format';
  * Order: ACTIVE first, then PAUSED, then COMPLETED / TERMINATED, most
  * recent within each group.
  */
-const ACCENT_PALETTE = ['#7301FF', '#A34BF5', '#F46FB1', '#3B7BFF', '#23c55e'] as const;
+const ACCENT_PALETTE = ['#3B35AC'] as const;
 
 function initialsFor(name: string): string {
   const cleaned = name.trim();
@@ -168,7 +168,7 @@ export default async function MentorshipsPage() {
                   aria-hidden
                   style={{
                     height: 70,
-                    background: `linear-gradient(135deg, ${accent}, ${accent}99)`,
+                    background: accent,
                     position: 'relative',
                   }}
                 >
@@ -192,7 +192,7 @@ export default async function MentorshipsPage() {
                       width: 56,
                       height: 56,
                       borderRadius: 16,
-                      background: `linear-gradient(135deg, ${accent}, ${accent}cc)`,
+                      background: accent,
                       color: 'white',
                       display: 'flex',
                       alignItems: 'center',

@@ -72,7 +72,7 @@ export default async function BecomeAMentorPage() {
           justifyContent: 'center',
           padding: '40px 24px',
           background:
-            'linear-gradient(160deg, #A34BF5 0%, #24325F 100%)',
+            '#24325F',
           color: 'white',
         }}
       >

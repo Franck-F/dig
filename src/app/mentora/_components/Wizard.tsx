@@ -80,7 +80,7 @@ export default function Wizard({
               height: 4,
               borderRadius: 99,
               background:
-                i <= current ? 'linear-gradient(90deg,#7301FF,#A34BF5)' : 'rgba(115,1,255,0.12)',
+                i <= current ? '#3B35AC' : 'rgba(59,53,172,0.12)',
             }}
           />
         ))}

@@ -546,7 +546,7 @@ export default function OnboardingWizard({ prefill, redirectAfter, skills }: Pro
             position: 'relative',
             background: photoUrl
               ? `${isDark ? '#1c123c' : '#fff'} url("${photoUrl}") center/cover no-repeat`
-              : 'linear-gradient(135deg, #7301FF, #A34BF5)',
+              : '#3B35AC',
             color: photoUrl ? 'transparent' : 'white',
             display: 'flex',
             alignItems: 'center',
@@ -1005,7 +1005,7 @@ export default function OnboardingWizard({ prefill, redirectAfter, skills }: Pro
             marginTop: 8,
             padding: 18,
             borderRadius: 16,
-            background: 'linear-gradient(135deg, rgba(115,1,255,0.08), rgba(244,111,177,0.06))',
+            background: 'rgba(59,53,172,0.08)',
             border: '1px solid rgba(115,1,255,0.15)',
             display: 'flex',
             alignItems: 'center',
@@ -1018,7 +1018,7 @@ export default function OnboardingWizard({ prefill, redirectAfter, skills }: Pro
               width: 44,
               height: 44,
               borderRadius: 12,
-              background: 'linear-gradient(135deg, #7301FF, #F46FB1)',
+              background: '#3B35AC',
               color: 'white',
               display: 'flex',
               alignItems: 'center',
@@ -1248,7 +1248,7 @@ function SlotGrid({
                         height: 38,
                         borderRadius: 8,
                         background: on
-                          ? 'linear-gradient(135deg, #7301FF, #A34BF5)'
+                          ? '#3B35AC'
                           : isDark
                             ? 'rgba(255,255,255,0.04)'
                             : cardBg,
@@ -1354,7 +1354,7 @@ function SlotGrid({
                     height: 32,
                     borderRadius: 8,
                     background: on
-                      ? 'linear-gradient(135deg, #7301FF, #A34BF5)'
+                      ? '#3B35AC'
                       : isDark
                         ? 'rgba(255,255,255,0.04)'
                         : cardBg,

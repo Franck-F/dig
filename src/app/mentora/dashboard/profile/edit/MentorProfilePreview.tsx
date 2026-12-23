@@ -61,7 +61,7 @@ export default async function MentorProfilePreview({
               width: 64,
               height: 64,
               borderRadius: '50%',
-              background: 'linear-gradient(135deg,#7301FF,#A34BF5)',
+              background: '#3B35AC',
               color: 'white',
               fontWeight: 700,
               fontSize: 22,
