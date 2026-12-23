@@ -2,9 +2,9 @@
 .photoLink { height:126px; position:relative; display:block; overflow:hidden; background:#f0efff; }
 .photoAnchor { position:absolute; inset:0; display:block; }
 .photo { width:100%; height:100%; object-fit:cover; }
-.placeholder { width:100%; height:100%; display:grid; place-items:center; color:#3b35ac; font-size:40px; font-weight:700; background:#efeeff; }
+.placeholder { width:100%; height:100%; display:grid; place-items:center; color:var(--brand-violet-action); font-size:40px; font-weight:700; background:#efeeff; }
 .available { position:absolute; left:9px; top:9px; padding:4px 7px; border-radius:3px; color:#16734b; background:#fff; font-size:9px; font-weight:650; }
-.save { position:absolute; top:7px; right:7px; width:29px; height:29px; display:grid; place-items:center; border:0; border-radius:50%; color:#56526d; background:#fff; cursor:pointer; }.save:hover,.isSaved { color:#3b35ac; }.save:disabled { opacity:.55; cursor:wait; }
+.save { position:absolute; top:7px; right:7px; width:29px; height:29px; display:grid; place-items:center; border:0; border-radius:50%; color:#56526d; background:#fff; cursor:pointer; }.save:hover,.isSaved { color:var(--brand-violet-action); }.save:disabled { opacity:.55; cursor:wait; }
 .body { display:block; padding:10px 11px 11px; color:inherit; text-decoration:none; }
 .heading { display:flex; align-items:flex-start; justify-content:space-between; gap:7px; }.heading h3 { margin:0; font-size:13px; line-height:1.3; font-weight:700; }.heading p { height:22px; overflow:hidden; margin:3px 0 0; color:#777786; font-size:10px; line-height:1.4; }.verified { flex:none; color:#39806a; }
 .rating { display:flex; align-items:center; gap:4px; margin-top:7px; color:#bc771f; font-size:10px; }.rating strong { color:#343341; }.rating span { color:#777786; }

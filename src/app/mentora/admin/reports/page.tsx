@@ -273,7 +273,7 @@ export default async function ReportsPage() {
         style={{
           padding: 22,
           background:
-            'linear-gradient(135deg, rgba(115,1,255,0.06), rgba(244,111,177,0.06))',
+            'rgba(98,67,168,0.07)',
         }}
       >
         <h2 style={{ margin: '0 0 14px', fontSize: 16, fontWeight: 700, color: '#1a1f3a' }}>
@@ -312,7 +312,7 @@ export default async function ReportsPage() {
                     width: `${Math.max(0, Math.min(100, kpi.value))}%`,
                     height: '100%',
                     borderRadius: 3,
-                    background: `linear-gradient(90deg, ${kpi.color}, ${kpi.color}99)`,
+                    background: kpi.color,
                   }}
                 />
               </div>

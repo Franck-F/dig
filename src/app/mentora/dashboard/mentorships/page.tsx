@@ -16,7 +16,7 @@ import { fmtDate } from '../_components/format';
  * Order: ACTIVE first, then PAUSED, then COMPLETED / TERMINATED, most
  * recent within each group.
  */
-const ACCENT_PALETTE = ['#3B35AC'] as const;
+const ACCENT_PALETTE = ['var(--brand-violet-action)'] as const;
 
 function initialsFor(name: string): string {
   const cleaned = name.trim();

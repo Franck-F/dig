@@ -147,7 +147,7 @@ export default async function NewSessionPage({
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: 26,
-              color: '#3B35AC',
+              color: 'var(--brand-violet-action)',
             }}
           >
             ✦

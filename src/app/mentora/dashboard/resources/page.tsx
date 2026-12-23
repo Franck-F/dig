@@ -153,7 +153,7 @@ async function MenteeView({
       {featured && (
         <div
           style={{
-            background: '#3B35AC',
+            background: 'var(--brand-violet-action)',
             borderRadius: 18,
             padding: '24px 28px',
             color: 'white',
@@ -277,7 +277,7 @@ async function MenteeView({
                       right: 14,
                       padding: '3px 8px',
                       borderRadius: 999,
-                      background: '#3B35AC',
+                      background: 'var(--brand-violet-action)',
                       color: 'white',
                       fontSize: 10,
                       fontWeight: 800,

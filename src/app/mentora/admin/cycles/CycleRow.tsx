@@ -223,7 +223,7 @@ export default function CycleRow({
             width: `${progress}%`,
             height: '100%',
             borderRadius: 3,
-            background: `linear-gradient(90deg, ${accentColor}, ${accentColor}99)`,
+            background: accentColor,
             transition: 'width 250ms ease',
           }}
         />

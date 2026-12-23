@@ -193,8 +193,7 @@ export default async function AdminMatchingPage({
         className="dz-card"
         style={{
           padding: 22,
-          background:
-            'linear-gradient(135deg, rgba(115,1,255,0.06), rgba(244,111,177,0.06))',
+          background: 'rgba(98,67,168,0.07)',
           border: '1px solid rgba(115,1,255,0.18)',
         }}
       >
@@ -212,7 +211,7 @@ export default async function AdminMatchingPage({
               width: 48,
               height: 48,
               borderRadius: 12,
-              background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+              background: '#6243A8',
               color: 'white',
               display: 'flex',
               alignItems: 'center',
@@ -307,7 +306,7 @@ export default async function AdminMatchingPage({
                           width: 42,
                           height: 42,
                           borderRadius: '50%',
-                          background: `linear-gradient(135deg, ${menteeAccent}, ${menteeAccent}99)`,
+                          background: menteeAccent,
                           color: 'white',
                           display: 'flex',
                           alignItems: 'center',
@@ -373,7 +372,7 @@ export default async function AdminMatchingPage({
                           width: 42,
                           height: 42,
                           borderRadius: '50%',
-                          background: `linear-gradient(135deg, ${mentorAccent}, ${mentorAccent}99)`,
+                          background: mentorAccent,
                           color: 'white',
                           display: 'flex',
                           alignItems: 'center',

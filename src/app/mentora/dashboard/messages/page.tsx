@@ -9,7 +9,7 @@ import MessagePane from './MessagePane';
 
 export const dynamic = 'force-dynamic';
 
-const ACCENT_PALETTE = ['#3B35AC'] as const;
+const ACCENT_PALETTE = ['var(--brand-violet-action)'] as const;
 
 function initialsFor(name: string): string {
   const cleaned = name.trim();
@@ -460,7 +460,7 @@ export default async function MessagesInboxPage({
                     height: 64,
                     borderRadius: 18,
                     background: 'rgba(59,53,172,0.10)',
-                    color: '#3B35AC',
+                    color: 'var(--brand-violet-action)',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',

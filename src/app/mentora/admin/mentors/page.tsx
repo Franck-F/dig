@@ -344,7 +344,7 @@ export default async function AdminMentorsPage({
                               width: 36,
                               height: 36,
                               borderRadius: '50%',
-                              background: `linear-gradient(135deg, ${accent}, ${accent}cc)`,
+                              background: accent,
                               color: 'white',
                               display: 'flex',
                               alignItems: 'center',

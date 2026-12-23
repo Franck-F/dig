@@ -339,7 +339,7 @@ export default function AppShell({
                     color: on
                       ? isDark
                         ? 'white'
-                        : isMentoraShell ? '#3B35AC' : '#7301FF'
+                        : isMentoraShell ? 'var(--brand-violet-action)' : '#7301FF'
                       : isDark
                         ? 'rgba(255,255,255,0.7)'
                         : '#545b7a',
@@ -355,11 +355,11 @@ export default function AppShell({
                       height: 22,
                       borderRadius: 7,
                       background: on
-                        ? isMentoraShell ? '#3B35AC' : '#7301FF'
+                        ? isMentoraShell ? 'var(--brand-violet-action)' : '#7301FF'
                         : isDark
                           ? 'rgba(255,255,255,0.08)'
                           : 'rgba(115,1,255,0.08)',
-                      color: on ? 'white' : isDark ? 'rgba(255,255,255,0.7)' : isMentoraShell ? '#3B35AC' : '#7301FF',
+                      color: on ? 'white' : isDark ? 'rgba(255,255,255,0.7)' : isMentoraShell ? 'var(--brand-violet-action)' : '#7301FF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -421,7 +421,7 @@ export default function AppShell({
                       width: 36,
                       height: 36,
                       borderRadius: 10,
-                      background: isMentoraShell ? '#3B35AC' : `linear-gradient(135deg, ${profile.color}, #A34BF5)`,
+                      background: isMentoraShell ? 'var(--brand-violet-action)' : `linear-gradient(135deg, ${profile.color}, #A34BF5)`,
                       color: 'white',
                       display: 'flex',
                       alignItems: 'center',

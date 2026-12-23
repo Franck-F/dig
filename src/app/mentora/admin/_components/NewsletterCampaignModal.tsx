@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useState, useTransition } from 'react';
 import { createPortal } from 'react-dom';
 
 import {
@@ -94,6 +94,18 @@ export default function NewsletterCampaignModal({
     };
   }, [open, audience]);
 
+  const closeModal = useCallback(() => {
+    setOpen(false);
+    // Reset on close so re-open starts clean — but only after the closing
+    // animation completes-ish; immediate reset is fine since we conditionally
+    // render the modal.
+    setTimeout(() => {
+      setView('compose');
+      setError(null);
+      setResult(null);
+    }, 100);
+  }, []);
+
   // Esc to close + scroll lock.
   useEffect(() => {
     if (!open) return;
@@ -108,19 +120,7 @@ export default function NewsletterCampaignModal({
       document.body.style.overflow = prev;
     };
      
-  }, [open]);
-
-  const closeModal = () => {
-    setOpen(false);
-    // Reset on close so re-open starts clean — but only after the closing
-    // animation completes-ish; immediate reset is fine since we conditionally
-    // render the modal.
-    setTimeout(() => {
-      setView('compose');
-      setError(null);
-      setResult(null);
-    }, 100);
-  };
+  }, [open, closeModal]);
 
   const validateForCompose = (): string | null => {
     if (subject.trim().length < 5) return 'Le sujet doit faire au moins 5 caractères.';
@@ -298,7 +298,7 @@ export default function NewsletterCampaignModal({
             >
               <div
                 style={{
-                  background: 'linear-gradient(135deg,#7301FF,#A34BF5)',
+                  background: '#6243A8',
                   color: 'white',
                   padding: '22px 28px 18px',
                   position: 'relative',
@@ -745,7 +745,7 @@ function ResultView({
             style={{
               width: `${pct}%`,
               height: '100%',
-              background: 'linear-gradient(90deg, #7301FF, #A34BF5)',
+              background: '#6243A8',
               transition: 'width 0.4s ease',
             }}
           />

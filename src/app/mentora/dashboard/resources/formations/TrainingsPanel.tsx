@@ -67,7 +67,7 @@ export default async function TrainingsPanel({
               width: `${progress.percent}%`,
               height: '100%',
               borderRadius: 999,
-              background: '#3B35AC',
+              background: 'var(--brand-violet-action)',
             }}
           />
         </div>

@@ -184,7 +184,7 @@ export default async function MentorProfilePage({
                 width: 120,
                 height: 120,
                 borderRadius: '50%',
-                background: '#3B35AC',
+                background: 'var(--brand-violet-action)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -306,7 +306,7 @@ export default async function MentorProfilePage({
                       key={s.id}
                       className={`dz-chip ${s.isFeatured ? '' : '--navy'}`}
                       style={s.isFeatured
-                        ? { background: '#3B35AC', color: 'white' }
+                        ? { background: 'var(--brand-violet-action)', color: 'white' }
                         : undefined}
                     >
                       {s.skill.name}

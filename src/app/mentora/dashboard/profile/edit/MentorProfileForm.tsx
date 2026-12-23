@@ -428,7 +428,7 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
                   borderRadius: '50%',
                   background: photoUrl
                     ? `#fff url("${photoUrl}") center/cover no-repeat`
-                    : '#3B35AC',
+                    : 'var(--brand-violet-action)',
                   color: '#fff',
                   display: 'flex',
                   alignItems: 'center',

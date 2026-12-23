@@ -35,7 +35,7 @@ export default async function ReferentCard() {
             width: 88,
             height: 88,
             borderRadius: '50%',
-            background: '#3B35AC',
+            background: 'var(--brand-violet-action)',
             color: 'white',
             display: 'flex',
             alignItems: 'center',

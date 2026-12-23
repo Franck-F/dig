@@ -43,7 +43,7 @@ type Props = {
 };
 
 const palettes: Array<[string, string]> = [
-  ['#3B35AC', '#3B35AC'],
+  ['var(--brand-violet-action)', 'var(--brand-violet-action)'],
   ['#4A63B8', '#4A63B8'],
   ['#6675B8', '#6675B8'],
   ['#24325F', '#24325F'],

@@ -10,7 +10,7 @@ import { getViewerFormat } from '@/lib/mentora/viewer-format';
 
 type Tab = 'upcoming' | 'past' | 'cancelled';
 
-const ACCENT_PALETTE = ['#3B35AC'] as const;
+const ACCENT_PALETTE = ['var(--brand-violet-action)'] as const;
 
 const FORMAT_LABEL_KEY: Record<string, 'remoteVideo' | 'inPerson' | 'phone'> = {
   REMOTE_VIDEO: 'remoteVideo',
@@ -268,7 +268,7 @@ export default async function SessionsListingPage({
                     minWidth: 64,
                     padding: '10px 0',
                     borderRadius: 14,
-                    background: `${accent}15`,
+                    background: 'rgba(98,67,168,0.10)',
                     color: accent,
                     textAlign: 'center',
                     fontWeight: 800,
@@ -364,8 +364,8 @@ export default async function SessionsListingPage({
                         style={{
                           padding: '3px 10px',
                           borderRadius: 999,
-                          background: `${accent}12`,
-                          color: accent,
+                          background: 'rgba(98,67,168,0.10)',
+                          color: 'var(--brand-violet-action)',
                           fontSize: 11,
                           fontWeight: 600,
                         }}

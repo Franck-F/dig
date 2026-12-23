@@ -445,7 +445,7 @@ export default async function MentoratAdminPage({
               width: `${progressPct}%`,
               height: '100%',
               borderRadius: 3,
-              background: 'linear-gradient(90deg, #7301FF, #F46FB1)',
+              background: '#6243A8',
             }}
           />
           {phases.map((p, i) => (
@@ -716,8 +716,8 @@ export default async function MentoratAdminPage({
                         height: `${(b.value / maxBar) * 100}%`,
                         borderRadius: '6px 6px 2px 2px',
                         background: isLast
-                          ? 'linear-gradient(180deg, #F46FB1, #7301FF)'
-                          : 'linear-gradient(180deg, #7301FF, #A34BF5)',
+                          ? '#F46FB1'
+                          : '#6243A8',
                         opacity: isLast ? 1 : 0.85,
                         position: 'relative',
                         marginTop: 'auto',
@@ -1122,7 +1122,7 @@ export default async function MentoratAdminPage({
           {/* Communication */}
           <div
             style={{
-              background: 'linear-gradient(160deg, #7301FF 0%, #24325F 100%)',
+              background: '#24325F',
               borderRadius: 20,
               padding: 22,
               color: 'white',

@@ -109,7 +109,7 @@ export default async function MentoratAdminLayout({ children }: { children: Reac
         // label so the privileged status is visible at a glance.
         sub: user.isSuperAdmin ? 'Super admin' : tShell('profile.admin'),
         initial: initials,
-        color: user.isSuperAdmin ? '#7301FF' : '#24325F',
+        color: user.isSuperAdmin ? '#6243A8' : '#24325F',
         email: user.email,
       }}
       searchPlaceholder={tShell('topbar.searchAdmin')}

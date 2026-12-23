@@ -2,15 +2,15 @@
    following the Behance reference's final desktop design. */
 .dz-frame[data-screen-label="mentora"],
 .dz-app-shell:has(a[href="/mentora/discover"]) {
-  --brand-violet: #3b35ac;
-  --brand-violet-action: #3b35ac;
-  --brand-violet-action-hover: #302b95;
-  --brand-violet-light: #4f46e5;
-  --brand-violet-soft: #c8c6f7;
-  --dz-mentora-canvas: #f5f6ff;
-  --dz-mentora-tint: #ededfc;
-  --dz-mentora-border: #e4e5f2;
-  font-family: Inter, Arial, sans-serif;
+  --brand-violet: #7301FF;
+  --brand-violet-action: #6243A8;
+  --brand-violet-action-hover: #50378E;
+  --brand-violet-light: #A34BF5;
+  --brand-violet-soft: #C28BFA;
+  --dz-mentora-canvas: #f7f6fb;
+  --dz-mentora-tint: #f3f0fa;
+  --dz-mentora-border: rgba(26, 22, 48, 0.10);
+  font-family: var(--font-signika), 'Signika', sans-serif;
 }
 
 .dz-frame[data-screen-label="mentora"] { background: var(--dz-mentora-canvas); }
@@ -70,7 +70,7 @@
   align-items: center;
   gap: 9px;
   color: #202020;
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--font-signika), 'Signika', sans-serif;
   font-size: 19px;
   font-weight: 750;
   letter-spacing: -.04em;
@@ -80,8 +80,8 @@
   width: 30px;
   height: 34px;
   place-items: center;
-  border-left: 3px solid #3b35ac;
-  color: #3b35ac;
+  border-left: 3px solid var(--brand-violet-action);
+  color: var(--brand-violet-action);
   font-size: 30px;
   font-weight: 800;
   line-height: 1;
@@ -101,18 +101,18 @@
 /* Product screens follow the Behance prototype: white navigation, a quiet
    lavender work surface, compact indigo actions, and content-first pages. */
 .dz-app-shell[data-product="mentora"] {
-  --dz-mentora-canvas: #f3f4fc;
-  --dz-mentora-tint: #eeefff;
-  --dz-mentora-border: #e3e5f1;
-  --dz-mentora-ink: #24233a;
-  --dz-mentora-muted: #68677b;
-  --dz-mentora-action: #4038ad;
-  --dz-mentora-action-hover: #332c93;
+  --dz-mentora-canvas: #f7f6fb;
+  --dz-mentora-tint: #f3f0fa;
+  --dz-mentora-border: rgba(26, 22, 48, 0.10);
+  --dz-mentora-ink: #1a1f3a;
+  --dz-mentora-muted: #545b7a;
+  --dz-mentora-action: var(--brand-violet-action);
+  --dz-mentora-action-hover: var(--brand-violet-action-hover);
   color-scheme: light;
   min-height: 100vh;
   background: var(--dz-mentora-canvas) !important;
   color: var(--dz-mentora-ink) !important;
-  font-family: Inter, Arial, sans-serif !important;
+  font-family: var(--font-signika), 'Signika', sans-serif !important;
 }
 
 .dz-app-shell[data-product="mentora"] .dz-app-shell-grid {
@@ -409,14 +409,14 @@
 /* Onboarding keeps its real multi-step form and changes the visual shell to
    the same paired lavender/white composition used by the Behance sign-up. */
 .dz-onboarding-shell[data-product="mentora"] {
-  --dz-mentora-ink: #24233a;
-  --dz-mentora-muted: #68677b;
-  --dz-mentora-border: #e3e5f1;
-  --dz-mentora-action: #4038ad;
+  --dz-mentora-ink: #1a1f3a;
+  --dz-mentora-muted: #545b7a;
+  --dz-mentora-border: rgba(26, 22, 48, 0.10);
+  --dz-mentora-action: var(--brand-violet-action);
   grid-template-columns: minmax(270px, 34%) minmax(0, 1fr) !important;
   background: #fff !important;
   color: var(--dz-mentora-ink) !important;
-  font-family: Inter, Arial, sans-serif !important;
+  font-family: var(--font-signika), 'Signika', sans-serif !important;
 }
 
 .dz-onboarding-shell[data-product="mentora"] .dz-onboarding-aside {
@@ -565,9 +565,9 @@
 /* Auth layout follows the Behance login screens while retaining the existing
    Auth.js form, OAuth providers and verification flows. */
 .dz-frame[data-screen-label="login"] {
-  --brand-violet: #3b35ac;
-  --brand-violet-action: #3b35ac;
-  --brand-violet-action-hover: #302b95;
+  --brand-violet: #7301FF;
+  --brand-violet-action: #6243A8;
+  --brand-violet-action-hover: #50378E;
 }
 .dz-frame[data-screen-label="login"]:has(.dz-login-brand) > header { display: none !important; }
 .dz-frame[data-screen-label="login"] .dz-login-brand { margin-bottom: 24px; }
@@ -604,7 +604,7 @@
   height: 58px;
   flex: 0 0 58px;
   border-radius: 50%;
-  background: #3b35ac;
+  background: var(--brand-violet-action);
 }
 .dz-frame[data-screen-label="login"] .dz-login-preview-lines {
   display: flex;
@@ -635,7 +635,7 @@
 .dz-frame[data-screen-label="login"] .dz-login-side .dz-chip {
   background: #fff !important;
   border: 1px solid #dcdcf0 !important;
-  color: #3b35ac !important;
+  color: var(--brand-violet-action) !important;
 }
 .dz-frame[data-screen-label="login"] .dz-login-form-pane {
   background: #fff !important;
@@ -644,11 +644,11 @@
 }
 .dz-frame[data-screen-label="login"] .dz-login-form-pane .dz-grad-text {
   background: none !important;
-  color: #3b35ac !important;
+  color: var(--brand-violet-action) !important;
   -webkit-text-fill-color: currentColor !important;
 }
 .dz-frame[data-screen-label="login"] .dz-login-form-pane .dz-btn-primary {
-  background: #3b35ac !important;
-  border-color: #3b35ac !important;
+  background: var(--brand-violet-action) !important;
+  border-color: var(--brand-violet-action) !important;
 }
-.dz-frame[data-screen-label="login"] .dz-login-form-pane a { color: #3b35ac; }
+.dz-frame[data-screen-label="login"] .dz-login-form-pane a { color: var(--brand-violet-action); }

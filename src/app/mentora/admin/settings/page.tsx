@@ -145,7 +145,7 @@ export default async function MentoratAdminSettingsPage() {
                       width: 36,
                       height: 36,
                       borderRadius: '50%',
-                      background: `linear-gradient(135deg, ${accent}, ${accent}cc)`,
+                      background: accent,
                       color: 'white',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -269,7 +269,7 @@ export default async function MentoratAdminSettingsPage() {
       <section
         style={{
           background:
-            'linear-gradient(135deg, rgba(115,1,255,0.06), rgba(244,111,177,0.04))',
+            'rgba(98,67,168,0.07)',
           border: '1px solid rgba(115,1,255,0.10)',
           borderRadius: 18,
           padding: 22,

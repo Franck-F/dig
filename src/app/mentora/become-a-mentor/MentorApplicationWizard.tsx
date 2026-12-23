@@ -584,7 +584,7 @@ export default function MentorApplicationWizard({ skills }: Props) {
             position: 'relative',
             background: photoUrl
               ? `${isDark ? '#1c123c' : '#fff'} url("${photoUrl}") center/cover no-repeat`
-              : '#3B35AC',
+              : 'var(--brand-violet-action)',
             color: photoUrl ? 'transparent' : 'white',
             display: 'flex',
             alignItems: 'center',
@@ -1379,7 +1379,7 @@ function SlotGrid({
                         height: 38,
                         borderRadius: 8,
                         background: on
-                          ? '#3B35AC'
+                          ? 'var(--brand-violet-action)'
                           : isDark
                             ? 'rgba(255,255,255,0.04)'
                             : cardBg,
@@ -1485,7 +1485,7 @@ function SlotGrid({
                     height: 32,
                     borderRadius: 8,
                     background: on
-                      ? '#3B35AC'
+                      ? 'var(--brand-violet-action)'
                       : isDark
                         ? 'rgba(255,255,255,0.04)'
                         : cardBg,

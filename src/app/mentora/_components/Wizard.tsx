@@ -80,7 +80,7 @@ export default function Wizard({
               height: 4,
               borderRadius: 99,
               background:
-                i <= current ? '#3B35AC' : 'rgba(59,53,172,0.12)',
+                i <= current ? 'var(--brand-violet-action)' : 'rgba(59,53,172,0.12)',
             }}
           />
         ))}

@@ -50,7 +50,7 @@ export default async function ProfileSummaryCard({
               height: 64,
               flexShrink: 0,
               borderRadius: '50%',
-              background: '#3B35AC',
+              background: 'var(--brand-violet-action)',
               color: 'white',
               display: 'flex',
               alignItems: 'center',
