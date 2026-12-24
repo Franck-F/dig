@@ -68,6 +68,7 @@ export default async function MenteeOverview({ profile }: { profile: Extract<Cur
       <Link href="/mentora/dashboard/learning">{t('learningTab')}</Link>
       <Link href="/mentora/dashboard/sessions">{t('sessionsTab')}</Link>
       <Link href="/mentora/dashboard/messages">{t('messagesTab')}</Link>
+      <Link href="/mentora/dashboard/help">{t('helpTab')}</Link>
     </nav>
 
     <div className={styles.dashboardColumns}>

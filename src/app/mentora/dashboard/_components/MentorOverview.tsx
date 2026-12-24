@@ -36,6 +36,7 @@ export default async function MentorOverview({ profile }: { profile: Extract<Cur
       <Link href="/mentora/dashboard/sessions">{t('sessionsTab')}</Link>
       <Link href="/mentora/dashboard/messages">{t('messagesTab')}</Link>
       <Link href="/mentora/dashboard/profile/edit">{t('manageProfile')}</Link>
+      <Link href="/mentora/dashboard/help">{t('helpTab')}</Link>
     </nav>
 
     {isNew && <section className={styles.start} aria-labelledby="getting-started-title"><div className={styles.sectionHeading}><div><p className={styles.kicker}>MENTORA</p><h2 id="getting-started-title">{t('mentorGettingStarted')}</h2></div></div><div className={styles.steps}>

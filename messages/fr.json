@@ -1230,6 +1230,38 @@
           "stepTrackBody": "Retrouvez vos objectifs et votre progression au même endroit.",
           "recommended": "Des mentors recommandés pour vous",
           "homeSections": "Sections du tableau de bord",
+          "helpTab": "Aide",
+          "support": {
+            "eyebrow": "CENTRE D’AIDE",
+            "title": "Aide & accompagnement",
+            "subtitle": "Retrouvez des réponses utiles et les accès rapides à votre espace Mentora.",
+            "welcomeTitle": "Besoin d’un coup de main ?",
+            "welcomeBody": "Consultez les réponses ci-dessous ou contactez l’équipe Digizelle.",
+            "contactCta": "Contacter l’équipe",
+            "topicsTitle": "Accès rapides",
+            "topics": {
+              "findTitle": "Trouver un mentor",
+              "findBody": "Parcourez les profils disponibles et envoyez une demande.",
+              "sessionsTitle": "Gérer mes sessions",
+              "sessionsBody": "Retrouvez vos réservations à venir et passées.",
+              "messagesTitle": "Échanger avec mon mentor",
+              "messagesBody": "Retrouvez vos conversations liées à vos mentorats.",
+              "securityTitle": "Compte et sécurité",
+              "securityBody": "Gérez vos informations de compte et vos paramètres de sécurité."
+            },
+            "faqEyebrow": "QUESTIONS FRÉQUENTES",
+            "faqTitle": "Comment pouvons-nous vous aider ?",
+            "faq": {
+              "booking": { "question": "Comment réserver une session ?", "answer": "Une fois votre demande de mentorat acceptée, ouvrez Mes sessions puis choisissez un créneau disponible. Confirmez les détails de la réservation. Aucun paiement n’est demandé." },
+              "reschedule": { "question": "Puis-je déplacer une session ?", "answer": "Ouvrez le détail de la session pour voir les actions disponibles. Si le créneau ne peut plus être modifié, écrivez à votre mentor depuis Messages." },
+              "messages": { "question": "Où retrouver mes messages ?", "answer": "L’onglet Messages regroupe les conversations ouvertes avec vos mentors." },
+              "goals": { "question": "Comment suivre mes objectifs ?", "answer": "La page Mon apprentissage rassemble les objectifs définis avec vos mentors et leur état d’avancement." },
+              "privacy": { "question": "Qui peut voir mes informations ?", "answer": "Vos informations de compte servent au fonctionnement de Mentora. Consultez les pages de confidentialité ou contactez l’équipe Digizelle pour toute question." },
+              "mentor": { "question": "Comment devenir mentor ?", "answer": "Utilisez le parcours Devenir mentor depuis Mentora et soumettez votre candidature à l’équipe." }
+            },
+            "contactTitle": "Vous n’avez pas trouvé votre réponse ?",
+            "contactBody": "L’équipe Digizelle peut vous aider pour votre compte ou votre parcours de mentorat."
+          },
           "overviewTab": "Vue d’ensemble",
           "learningTab": "Mon apprentissage",
           "sessionsTab": "Mes sessions",

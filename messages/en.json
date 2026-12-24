@@ -2828,6 +2828,38 @@
           "stepTrackBody": "Keep your goals and progress in one place.",
           "recommended": "Recommended mentors for you",
           "homeSections": "Dashboard sections",
+          "helpTab": "Help",
+          "support": {
+            "eyebrow": "HELP CENTRE",
+            "title": "Help & support",
+            "subtitle": "Find useful answers and quick links to your Mentora space.",
+            "welcomeTitle": "Need a hand?",
+            "welcomeBody": "Browse the answers below or contact the Digizelle team.",
+            "contactCta": "Contact the team",
+            "topicsTitle": "Quick links",
+            "topics": {
+              "findTitle": "Find a mentor",
+              "findBody": "Browse available profiles and send a request.",
+              "sessionsTitle": "Manage my sessions",
+              "sessionsBody": "Find your upcoming and past bookings.",
+              "messagesTitle": "Talk with my mentor",
+              "messagesBody": "Find conversations linked to your mentorships.",
+              "securityTitle": "Account and security",
+              "securityBody": "Manage your account details and security settings."
+            },
+            "faqEyebrow": "FREQUENTLY ASKED QUESTIONS",
+            "faqTitle": "How can we help?",
+            "faq": {
+              "booking": { "question": "How do I book a session?", "answer": "Once your mentorship request is accepted, open My sessions and choose an available time. Confirm the booking details. No payment is requested." },
+              "reschedule": { "question": "Can I reschedule a session?", "answer": "Open the session details to see the available actions. If the time can no longer be changed, message your mentor." },
+              "messages": { "question": "Where can I find my messages?", "answer": "The Messages tab contains your conversations with mentors." },
+              "goals": { "question": "How do I track my goals?", "answer": "The My learning page brings together goals set with your mentors and their progress." },
+              "privacy": { "question": "Who can see my information?", "answer": "Your account information is used to operate Mentora. Check the privacy pages or contact the Digizelle team with questions." },
+              "mentor": { "question": "How can I become a mentor?", "answer": "Start the Become a mentor journey in Mentora and submit your application to the team." }
+            },
+            "contactTitle": "Didn’t find your answer?",
+            "contactBody": "The Digizelle team can help with your account or mentorship journey."
+          },
           "overviewTab": "Overview",
           "learningTab": "My learning",
           "sessionsTab": "My sessions",
