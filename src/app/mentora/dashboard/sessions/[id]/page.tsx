@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
@@ -7,6 +8,8 @@ import StatusPill from '../../_components/StatusPill';
 import { fmtDateTime } from '../../_components/format';
 import { getViewerFormat } from '@/lib/mentora/viewer-format';
 import SessionActions from './SessionActions';
+import { CalendarDays, CheckCircle2, Clock3, MapPin, Video } from 'lucide-react';
+import styles from './session.module.css';
 
 /**
  * Session detail page.
@@ -39,6 +42,7 @@ export default async function SessionDetailPage({
         include: {
           mentorProfile: { include: { user: true } },
           menteeProfile: { include: { user: true } },
+          goals: { orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } },
         },
       },
     },
@@ -67,92 +71,47 @@ export default async function SessionDetailPage({
   const isPast = new Date(s.scheduledAt).getTime() < Date.now();
   const canMarkComplete = iAmMentor && s.status === 'SCHEDULED' && isPast;
   const canReview = iAmMentee && s.status === 'COMPLETED' && !myReview;
+  const mentor = s.mentorship.mentorProfile;
+  const otherProfilePhoto = iAmMentor ? s.mentorship.menteeProfile.photoUrl : mentor.photoUrl;
+  const nextSession = s.status === 'SCHEDULED' ? null : await prisma.session.findFirst({
+    where: { mentorshipId: s.mentorshipId, status: 'SCHEDULED', scheduledAt: { gte: new Date() }, id: { not: s.id } },
+    orderBy: { scheduledAt: 'asc' }, select: { id: true, scheduledAt: true, agenda: true },
+  });
+  const initials = otherName.split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase();
+  const formatLabel = tShared(`formatLabels.${formatKey}`);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="dz-card" style={{ padding: 24 }}>
-        <header style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
-          <h1 className="dz-h2" style={{ fontSize: 24 }}>{t('title')}</h1>
-          <StatusPill status={s.status} label={tShared(`statusLabels.${statusKey}`)} />
-        </header>
-
-        <dl
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'auto 1fr',
-            gap: '6px 16px',
-            margin: 0,
-            fontSize: 14,
-          }}
-        >
-          <dt style={{ fontWeight: 600 }}>{t('whenLabel')}</dt>
-          <dd style={{ margin: 0 }}>{fmtDateTime(s.scheduledAt, viewerFormat)}</dd>
-
-          <dt style={{ fontWeight: 600 }}>{t('durationLabel')}</dt>
-          <dd style={{ margin: 0 }}>{s.durationMinutes} min</dd>
-
-          <dt style={{ fontWeight: 600 }}>{t('formatLabel')}</dt>
-          <dd style={{ margin: 0 }}>{tShared(`formatLabels.${formatKey}`)}</dd>
-
-          <dt style={{ fontWeight: 600 }}>{t('withLabel')}</dt>
-          <dd style={{ margin: 0 }}>{otherName}</dd>
-
-          {s.meetingUrl && (
-            <>
-              <dt style={{ fontWeight: 600 }}>{t('meetingUrlLabel')}</dt>
-              <dd style={{ margin: 0 }}>
-                <a href={s.meetingUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#7301FF' }}>
-                  {s.meetingUrl}
-                </a>
-              </dd>
-            </>
-          )}
-
-          {s.location && (
-            <>
-              <dt style={{ fontWeight: 600 }}>{t('locationLabel')}</dt>
-              <dd style={{ margin: 0 }}>{s.location}</dd>
-            </>
-          )}
-
-          {s.agenda && (
-            <>
-              <dt style={{ fontWeight: 600 }}>{t('agendaLabel')}</dt>
-              <dd style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{s.agenda}</dd>
-            </>
-          )}
-        </dl>
-
-        {s.status === 'CANCELLED' && (
-          <p className="dz-small" style={{ marginTop: 12 }}>{t('cancelledHint')}</p>
-        )}
-        {s.status === 'COMPLETED' && (
-          <p className="dz-small" style={{ marginTop: 12 }}>{t('completedHint')}</p>
-        )}
+    <main className={styles.page}>
+      <Link href="/mentora/dashboard/sessions" className={styles.back}>← {t('backToSessions')}</Link>
+      <header className={styles.hero}>
+        <div className={styles.person}>
+          <span className={styles.avatar}>{otherProfilePhoto ? <Image src={otherProfilePhoto} alt="" fill unoptimized sizes="56px" /> : initials || 'M'}</span>
+          <div><p>{t('sessionWith')}</p><h1>{otherName}</h1><span>{mentor.headline}</span></div>
+        </div>
+        <div className={styles.heroStatus}><StatusPill status={s.status} label={tShared(`statusLabels.${statusKey}`)} /><span>{t('title')}</span></div>
+        <div className={styles.heroActions}>
+          {s.meetingUrl && s.status === 'SCHEDULED' ? <a href={s.meetingUrl} target="_blank" rel="noopener noreferrer" className={styles.primary}><Video size={16} />{t('joinCta')}</a> : null}
+          <Link href={`/mentora/dashboard/mentorships/${s.mentorshipId}?tab=sessions`} className={styles.secondary}>{t('mentorshipLink')}</Link>
+        </div>
+      </header>
+      <nav className={styles.tabs} aria-label={t('sectionsLabel')}><a href="#overview" aria-current="page">{t('overviewTab')}</a><a href="#notes">{t('notesTab')}</a><a href="#goals">{t('goalsTab')}</a><a href="#actions">{t('actionsTab')}</a></nav>
+      <section className={styles.meta} id="overview">
+        <div><CalendarDays size={17} /><span><small>{t('whenLabel')}</small><strong>{fmtDateTime(s.scheduledAt, viewerFormat)}</strong></span></div>
+        <div><Clock3 size={17} /><span><small>{t('durationLabel')}</small><strong>{tShared('card.duration', { minutes: s.durationMinutes })}</strong></span></div>
+        <div>{s.format === 'IN_PERSON' ? <MapPin size={17} /> : <Video size={17} />}<span><small>{t('formatLabel')}</small><strong>{formatLabel}{s.location ? ` · ${s.location}` : ''}</strong></span></div>
+      </section>
+      <div className={styles.columns}>
+        <div className={styles.mainColumn}>
+          <section className={styles.card}><header><div><p>{t('agendaEyebrow')}</p><h2>{t('agendaLabel')}</h2></div></header><p className={styles.agenda}>{s.agenda || t('agendaEmpty')}</p>{s.status === 'CANCELLED' ? <p className={styles.notice}>{t('cancelledHint')}</p> : null}{s.status === 'COMPLETED' ? <p className={styles.notice}>{t('completedHint')}</p> : null}</section>
+          <section className={styles.card} id="notes"><header><div><p>{t('notesEyebrow')}</p><h2>{t('notesTitle')}</h2></div></header><SessionActions sessionId={s.id} status={s.status} isMentor={iAmMentor} isMentee={iAmMentee} canComplete={canMarkComplete} canReview={canReview} sharedNotes={s.sharedNotes ?? ''} privateNotes={s.mentorNotesPrivate ?? ''} meetingUrl={s.meetingUrl} /></section>
+        </div>
+        <aside className={styles.sideColumn}>
+          <section className={styles.card} id="goals"><header><div><p>{t('progressEyebrow')}</p><h2>{t('goalsTab')}</h2></div></header>{s.mentorship.goals.length ? <ul className={styles.goals}>{s.mentorship.goals.map((goal) => <li key={goal.id}><span className={goal.isAchieved ? styles.goalDone : styles.goalIcon}>{goal.isAchieved ? <CheckCircle2 size={16} /> : <Clock3 size={16} />}</span><span><strong>{goal.description}</strong>{goal.skill ? <small>{goal.skill.name}</small> : null}</span></li>)}</ul> : <p className={styles.muted}>{t('goalsEmpty')}</p>}</section>
+          {nextSession ? <section className={styles.next}><p>{t('nextSessionEyebrow')}</p><h2>{nextSession.agenda?.split('\n')[0] || t('title')}</h2><span>{fmtDateTime(nextSession.scheduledAt, viewerFormat)}</span><Link href={`/mentora/dashboard/sessions/${nextSession.id}`}>{t('nextSessionCta')} →</Link></section> : null}
+        </aside>
       </div>
-
-      <SessionActions
-        sessionId={s.id}
-        status={s.status}
-        isMentor={iAmMentor}
-        isMentee={iAmMentee}
-        canComplete={canMarkComplete}
-        canReview={canReview}
-        sharedNotes={s.sharedNotes ?? ''}
-        privateNotes={s.mentorNotesPrivate ?? ''}
-        meetingUrl={s.meetingUrl}
-      />
-
-      <div>
-        <Link
-          href={`/mentora/dashboard/mentorships/${s.mentorshipId}?tab=sessions`}
-          className="dz-small"
-          style={{ color: '#7301FF', fontWeight: 600 }}
-        >
-          ← {otherName}
-        </Link>
-      </div>
-    </div>
+      <div id="actions" className={styles.actionFooter}><Link href={`/mentora/dashboard/mentorships/${s.mentorshipId}?tab=sessions`}>← {t('mentorshipLink')}</Link></div>
+    </main>
   );
 }
 
