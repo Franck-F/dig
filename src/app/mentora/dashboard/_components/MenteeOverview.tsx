@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, BookOpenCheck, CalendarDays, Compass, MessageCircle, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CalendarDays, Compass, MessageCircle, Sparkles, Target } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { prisma } from '@/lib/prisma';
@@ -11,6 +11,7 @@ import { fmtDateTime } from './format';
 import { getViewerFormat } from '@/lib/mentora/viewer-format';
 import { MENTORA_NOTIFICATION_TYPES } from '@/lib/mentora/notification-types';
 import styles from './dashboard-home.module.css';
+import TrainingsPanel from '../resources/formations/TrainingsPanel';
 
 type Activity = { id: string; title: string; body: string; at: Date };
 
@@ -19,7 +20,7 @@ export default async function MenteeOverview({ profile }: { profile: Extract<Cur
   const mentee = profile.menteeProfile;
   const firstName = user.firstName || user.name?.split(' ')[0] || user.email.split('@')[0];
   const viewerFormat = await getViewerFormat(user.id);
-  const [t, recommendations, upcomingSessions, mentorshipCount, notifications, notificationsText, savedRows] = await Promise.all([
+  const [t, recommendations, upcomingSessions, mentorshipCount, learningMentorships, completedSessionCount, notifications, notificationsText, savedRows] = await Promise.all([
     getTranslations('mentora.dashboard.home.design'),
     safeRecommend(),
     prisma.session.findMany({
@@ -34,11 +35,20 @@ export default async function MenteeOverview({ profile }: { profile: Extract<Cur
       },
     }).catch(() => []),
     prisma.mentorship.count({ where: { menteeProfileId: mentee.id } }).catch(() => 0),
+    prisma.mentorship.findMany({
+      where: { menteeProfileId: mentee.id, status: 'ACTIVE' },
+      take: 10,
+      select: { id: true, goals: { select: { isAchieved: true } } },
+    }).catch(() => []),
+    prisma.session.count({ where: { menteeProfileId: mentee.id, status: 'COMPLETED' } }).catch(() => 0),
     prisma.notification.findMany({ where: { userId: user.id, type: { in: [...MENTORA_NOTIFICATION_TYPES] } }, orderBy: { createdAt: 'desc' }, take: 5, select: { id: true, type: true, createdAt: true } }).catch(() => []),
     getTranslations('mentora.notifications'),
     prisma.savedMentor.findMany({ where: { userId: user.id }, select: { mentorProfileId: true } }).catch(() => []),
   ]);
   const savedIds = new Set(savedRows.map((row) => row.mentorProfileId));
+  const goalTotal = learningMentorships.reduce((sum, mentorship) => sum + mentorship.goals.length, 0);
+  const goalDone = learningMentorships.reduce((sum, mentorship) => sum + mentorship.goals.filter((goal) => goal.isAchieved).length, 0);
+  const learningPercent = goalTotal ? Math.round((goalDone / goalTotal) * 100) : 0;
   const isNew = mentorshipCount === 0 && upcomingSessions.length === 0;
   const activity: Activity[] = notifications.map((item) => ({
     id: item.id,
@@ -53,6 +63,15 @@ export default async function MenteeOverview({ profile }: { profile: Extract<Cur
       <div className={styles.welcomeArt} aria-hidden="true"><div className={styles.artHalo} /><div className={styles.artDesk}><span /><BookOpenCheck size={52} strokeWidth={1.3} /></div><div className={styles.artPlant}><i /><i /><i /><i /></div><Sparkles className={styles.artSparkle} size={22} /></div>
     </section>
 
+    <nav className={styles.homeTabs} aria-label={t('homeSections')}>
+      <Link href="/mentora/dashboard" aria-current="page">{t('overviewTab')}</Link>
+      <Link href="/mentora/dashboard/learning">{t('learningTab')}</Link>
+      <Link href="/mentora/dashboard/sessions">{t('sessionsTab')}</Link>
+      <Link href="/mentora/dashboard/messages">{t('messagesTab')}</Link>
+    </nav>
+
+    <div className={styles.dashboardColumns}>
+      <div className={styles.dashboardMain}>
     {isNew ? <section className={styles.start} aria-labelledby="getting-started-title">
       <div className={styles.sectionHeading}><div><p className={styles.kicker}>VOTRE PARCOURS</p><h2 id="getting-started-title">{t('gettingStarted')}</h2></div></div>
       <div className={styles.steps}>
@@ -85,6 +104,29 @@ export default async function MenteeOverview({ profile }: { profile: Extract<Cur
     </section>}
 
     {isNew && <section className={styles.ready}><div><span className={styles.readyIcon}><Sparkles size={20} /></span><div><h2>{t('readyTitle')}</h2><p>{t('readyBody')}</p></div></div><Link href="/mentora/discover" className={styles.readyLink}>{t('browseMentors')} <ArrowRight size={15} /></Link></section>}
+      </div>
+
+      <aside className={styles.dashboardAside} aria-label={t('learningTitle')}>
+        <section className={styles.learningCard} aria-labelledby="learning-summary-title">
+          <div className={styles.learningHeading}>
+            <span className={styles.learningIcon}><Target size={18} /></span>
+            <div><p className={styles.kicker}>{t('learningEyebrow')}</p><h2 id="learning-summary-title">{t('learningTitle')}</h2></div>
+          </div>
+          <div className={styles.learningStats}>
+            <div><strong>{goalDone}<span>/{goalTotal}</span></strong><small>{t('goalsProgress')}</small></div>
+            <div><strong>{completedSessionCount}</strong><small>{t('sessionsCompleted')}</small></div>
+          </div>
+          <div className={styles.progressTrack} role="progressbar" aria-label={t('goalsProgress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={learningPercent}>
+            <span style={{ width: `${learningPercent}%` }} />
+          </div>
+          <p className={styles.progressCaption}>{goalTotal ? t('progressPercent', { percent: learningPercent }) : t('progressEmpty')}</p>
+          <Link className={styles.learningLink} href="/mentora/dashboard/learning">
+            {t('viewLearning')} <ArrowRight size={14} />
+          </Link>
+        </section>
+        <TrainingsPanel userId={user.id} role="mentee" variant="compact" />
+      </aside>
+    </div>
   </div>;
 }
 

@@ -1,0 +1,43 @@
+.page { display:flex; flex-direction:column; gap:20px; color:#202947; }
+.heading { padding:4px 2px 6px; }
+.heading p,.sectionHeading p { margin:0 0 7px; color:#6040a8; font-size:10px; font-weight:800; letter-spacing:.12em; }
+.heading h1 { margin:0; font-size:30px; line-height:1.15; }
+.heading>span { display:block; margin-top:7px; color:#676d81; font-size:14px; }
+.tabs { display:flex; gap:6px; overflow-x:auto; border-bottom:1px solid #e6e3ec; scrollbar-width:none; }
+.tabs::-webkit-scrollbar { display:none; }
+.tabs a { flex:none; padding:12px 13px 10px; border-bottom:2px solid transparent; color:#696d80; font-size:13px; font-weight:650; text-decoration:none; white-space:nowrap; }
+.tabs a[aria-current="page"] { border-color:#6040a8; color:#6040a8; }
+.summary,.goalsSection,.trainingSection { padding:23px; border:1px solid #e8e5ee; border-radius:16px; background:#fff; }
+.summaryTitle { display:flex; align-items:center; gap:11px; }
+.summaryTitle>span { display:grid; width:40px; height:40px; place-items:center; border-radius:11px; background:#f0ecf8; color:#6040a8; }
+.summaryTitle h2,.sectionHeading h2 { margin:0; font-size:19px; }
+.summaryTitle p { margin:4px 0 0; color:#717589; font-size:13px; }
+.stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:21px 0 15px; }
+.stats>div { display:flex; flex-direction:column; gap:3px; padding:13px 15px; border-radius:10px; background:#f7f6fa; }
+.stats strong { color:#6040a8; font-size:23px; }
+.stats strong small { color:#8a8997; font-size:15px; }
+.stats span { color:#676d81; font-size:12px; }
+.progress { height:8px; overflow:hidden; border-radius:9px; background:#edeaf3; }
+.progress span { display:block; height:100%; border-radius:inherit; background:#6040a8; }
+.sectionHeading { display:flex; align-items:center; justify-content:space-between; margin-bottom:15px; }
+.count { display:grid; min-width:30px; height:30px; place-items:center; border-radius:9px; background:#f0ecf8; color:#6040a8; font-size:12px; font-weight:700; }
+.goalList { display:grid; gap:8px; }
+.goal { display:flex; align-items:center; gap:12px; padding:14px; border:1px solid #eeeaf3; border-radius:11px; color:inherit; text-decoration:none; }
+.goal:hover { border-color:#cfc4e5; background:#fcfbfe; }
+.goalIcon,.goalDone { display:grid; width:34px; height:34px; flex:none; place-items:center; border-radius:9px; background:#f0ecf8; color:#6040a8; }
+.goalDone { background:#e9f5ef; color:#23724f; }
+.goalCopy { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
+.goalCopy strong { font-size:13px; }
+.goalCopy small { color:#74798c; font-size:11px; }
+.status,.statusDone { color:#6040a8; font-size:11px; font-weight:700; white-space:nowrap; }
+.statusDone { color:#23724f; }
+.goal>svg { flex:none; color:#797d8d; }
+.empty { display:flex; align-items:center; gap:12px; padding:19px; border-radius:11px; background:#f7f6fa; color:#6040a8; }
+.empty>div { flex:1; color:#293049; }
+.empty strong { font-size:14px; }
+.empty p { margin:4px 0 0; color:#70758a; font-size:12px; line-height:1.5; }
+.empty a { display:inline-flex; align-items:center; gap:5px; color:#6040a8; font-size:12px; font-weight:700; text-decoration:none; white-space:nowrap; }
+.trainingSection>div:first-child { margin-bottom:13px; }
+.sessionsLink { display:flex; align-items:center; gap:10px; padding:16px 18px; border:1px solid #e8e5ee; border-radius:12px; background:#fff; color:#6040a8; font-size:14px; font-weight:700; text-decoration:none; }
+.sessionsLink svg:last-child { margin-left:auto; }
+@media(max-width:600px) { .heading h1 { font-size:25px; }.summary,.goalsSection,.trainingSection { padding:17px; }.stats { gap:7px; }.stats>div { padding:10px; }.stats strong { font-size:20px; }.empty { align-items:flex-start; flex-wrap:wrap; }.empty a { width:100%; margin-left:32px; }.goal { flex-wrap:wrap; }.status,.statusDone { margin-left:auto; } }

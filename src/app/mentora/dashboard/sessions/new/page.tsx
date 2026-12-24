@@ -67,29 +67,31 @@ export default async function NewSessionPage({
   const selected = mentorships.find((m) => m.id === selectedId) ?? null;
   const iAmMentor = selected ? selected.mentorProfile.userId === userId : false;
 
-  // Fetch slots best-effort. If `getAvailableSlots` is not yet exported by the
-  // lib (Agent 2B-2), or its arg shape drifts during integration, degrade to
-  // an empty list — the SlotPicker shows an empty state in that case.
   let slots: { startsAt: string; endsAt: string }[] = [];
   if (selected) {
     try {
-      // Cast through `unknown` so we don't depend on the exact argument
-      // contract while the upstream lib stabilizes.
-      const callable = getAvailableSlots as unknown as (
-        args: { mentorProfileId: string; durationMinutes: number; horizonDays: number },
-      ) => Promise<unknown>;
-      const raw = await callable({
-        mentorProfileId: selected.mentorProfileId,
+      const now = new Date();
+      const toUtc = new Date(now.getTime() + 14 * 86400_000);
+      const [rules, exceptions, bookedSessions] = await Promise.all([
+        prisma.availabilityRule.findMany({ where: { mentorProfileId: selected.mentorProfileId } }),
+        prisma.availabilityException.findMany({ where: { mentorProfileId: selected.mentorProfileId } }),
+        prisma.session.findMany({
+          where: { mentorProfileId: selected.mentorProfileId, status: 'SCHEDULED', scheduledAt: { lt: toUtc }, endsAt: { gt: now } },
+          select: { scheduledAt: true, durationMinutes: true },
+        }),
+      ]);
+      const available = getAvailableSlots({
+        mentorTimezone: selected.mentorProfile.timezone,
+        rules,
+        exceptions,
+        bookedSessions,
+        fromUtc: now,
+        toUtc,
         durationMinutes,
-        horizonDays: 14,
+        slotStepMinutes: 15,
+        minNoticeHours: 1,
       });
-      const list = (raw as unknown) as { startsAt: Date | string; endsAt: Date | string }[];
-      if (Array.isArray(list)) {
-        slots = list.map((s) => ({
-          startsAt: typeof s.startsAt === 'string' ? s.startsAt : s.startsAt.toISOString(),
-          endsAt: typeof s.endsAt === 'string' ? s.endsAt : s.endsAt.toISOString(),
-        }));
-      }
+      slots = available.map((slot) => ({ startsAt: slot.startUtc.toISOString(), endsAt: slot.endUtc.toISOString() }));
     } catch {
       slots = [];
     }
