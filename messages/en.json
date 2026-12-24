@@ -2260,9 +2260,13 @@
       "submitting": "Signing in…",
       "or": "or"
     },
+    "accountPrompt": "Don’t have an account yet?",
+    "accountLink": "Sign up",
+    "signupPrompt": "Already have an account?",
+    "signupLink": "Log in",
     "signupForm": {
-      "title": "Join",
-      "titleHighlight": "Digizelle.",
+      "title": "Create your",
+      "titleHighlight": "account.",
       "subtitle": "Create your account in under 2 minutes.",
       "firstName": "First name",
       "lastName": "Last name",

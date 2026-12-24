@@ -758,15 +758,6 @@ export default function LoginForm({
   return (
     <div className={styles.formCard}>
       <div className="dz-auth-form" data-mode={tab}>
-      <div className={styles.tabs} role="tablist" aria-label="Type d’accès">
-        <button type="button" role="tab" aria-selected={tab === 'login'} className={tab === 'login' ? styles.activeTab : ''} onClick={() => setTab('login')}>
-          {t('tabs.login')}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'signup'} className={tab === 'signup' ? styles.activeTab : ''} onClick={() => setTab('signup')}>
-          {t('tabs.signup')}
-        </button>
-      </div>
-
       {tab === 'login' ? (
         <form action={loginAction}>
           {/* Carry the original gated-route URL through so the server
@@ -1048,6 +1039,13 @@ export default function LoginForm({
           <SocialButtons enabled={oauthEnabled} disabledLabel={t("oauth.disabled")} next={nextPath} />
         </form>
       )}
+
+      <p className={styles.switchPrompt}>
+        {t(tab === 'login' ? 'accountPrompt' : 'signupPrompt')}{' '}
+        <Link href={tab === 'login' ? `/signup${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ''}` : `/login${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ''}`}>
+          {t(tab === 'login' ? 'accountLink' : 'signupLink')}
+        </Link>
+      </p>
 
       {state.status === 'success' && state.message && (
         <div role="status" className="dz-feedback dz-feedback--success" style={{ marginTop: 16 }}>
