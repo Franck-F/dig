@@ -15,6 +15,7 @@ import {
   type AuthState,
 } from '@/lib/actions/auth';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
+import styles from './LoginForm.module.css';
 
 // Each tuple: [translation key for label, UserRole enum value sent to server].
 // Partenaire was removed from public signup — partner accounts are
@@ -662,7 +663,13 @@ function ResetModal({
 /* ------------------------------------------------------------------
    Main login / signup component.
    ------------------------------------------------------------------ */
-export default function LoginForm({ oauthEnabled }: { oauthEnabled: OAuthEnabled }) {
+export default function LoginForm({
+  oauthEnabled,
+  initialMode = 'login',
+}: {
+  oauthEnabled: OAuthEnabled;
+  initialMode?: 'login' | 'signup';
+}) {
   const t = useTranslations('login');
   const tErr = useTranslations('login.errors');
   const router = useRouter();
@@ -674,7 +681,7 @@ export default function LoginForm({ oauthEnabled }: { oauthEnabled: OAuthEnabled
   const rawNext = searchParams?.get('next') ?? '';
   const nextPath =
     rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '';
-  const [tab, setTab] = useState<'login' | 'signup'>('login');
+  const [tab, setTab] = useState<'login' | 'signup'>(initialMode);
   // Two independent products. The user must pick at least one. We
   // intentionally start both OFF so signup is an explicit choice — the
   // server validates and the submit button stays disabled until at
@@ -749,20 +756,13 @@ export default function LoginForm({ oauthEnabled }: { oauthEnabled: OAuthEnabled
   const hidePasswordLabel = 'Masquer le mot de passe';
 
   return (
-    <div
-      className="dz-glass-strong"
-      style={{
-        padding: '32px 36px',
-        borderRadius: 28,
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <div className="dz-seg" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>
-        <button type="button" className={tab === 'login' ? '--on' : ''} onClick={() => setTab('login')}>
+    <div className={styles.formCard}>
+      <div className="dz-auth-form" data-mode={tab}>
+      <div className={styles.tabs} role="tablist" aria-label="Type d’accès">
+        <button type="button" role="tab" aria-selected={tab === 'login'} className={tab === 'login' ? styles.activeTab : ''} onClick={() => setTab('login')}>
           {t('tabs.login')}
         </button>
-        <button type="button" className={tab === 'signup' ? '--on' : ''} onClick={() => setTab('signup')}>
+        <button type="button" role="tab" aria-selected={tab === 'signup'} className={tab === 'signup' ? styles.activeTab : ''} onClick={() => setTab('signup')}>
           {t('tabs.signup')}
         </button>
       </div>
@@ -774,8 +774,8 @@ export default function LoginForm({ oauthEnabled }: { oauthEnabled: OAuthEnabled
               is sanitised server-side via safeNextPath() — anything
               off-origin is dropped. */}
           {nextPath && <input type="hidden" name="next" value={nextPath} />}
-          <h2 className="dz-h2" style={{ fontSize: 26, margin: 0, letterSpacing: '-0.01em' }}>
-            {t('loginForm.title')} <span className="dz-grad-text">{t('loginForm.titleHighlight')}</span>
+          <h2 className={styles.title}>
+            {t('loginForm.title')} {t('loginForm.titleHighlight')}
           </h2>
           <p className="dz-small" style={{ marginTop: 4 }}>{t('loginForm.subtitle')}</p>
           <div style={{ display: 'grid', gap: 10, marginTop: 16 }}>
@@ -835,8 +835,8 @@ export default function LoginForm({ oauthEnabled }: { oauthEnabled: OAuthEnabled
         </form>
       ) : (
         <form action={signupAction}>
-          <h2 className="dz-h2" style={{ fontSize: 26, margin: 0, letterSpacing: '-0.01em' }}>
-            {t('signupForm.title')} <span className="dz-grad-text">{t('signupForm.titleHighlight')}</span>
+          <h2 className={styles.title}>
+            {t('signupForm.title')} {t('signupForm.titleHighlight')}
           </h2>
           <p className="dz-small" style={{ marginTop: 4 }}>{t('signupForm.subtitle')}</p>
           <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
@@ -1121,6 +1121,7 @@ export default function LoginForm({ oauthEnabled }: { oauthEnabled: OAuthEnabled
           setTimeout(() => setPostResetBanner(null), 6000);
         }}
       />
+      </div>
     </div>
   );
 }

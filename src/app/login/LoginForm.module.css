@@ -1,0 +1,117 @@
+.formCard {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.tabs {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0 auto 28px;
+  padding: 4px;
+  border: 1px solid #dfe1eb;
+  border-radius: 999px;
+  background: #f0effa;
+}
+
+.tabs button {
+  min-width: 116px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #606887;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs .activeTab {
+  background: #fff;
+  color: #292663;
+  box-shadow: 0 1px 5px rgba(34, 36, 82, 0.12);
+}
+
+.title {
+  margin: 0;
+  color: #292b58;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+.formCard :global(form) { width: 100%; }
+.formCard :global(form > p.dz-small) {
+  margin: 8px 0 22px;
+  color: #747b94;
+  font-size: 15px;
+}
+
+.formCard :global(.dz-label) {
+  display: block;
+  margin-bottom: 7px;
+  color: #555d7c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.formCard :global(.dz-input) {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 15px;
+  border: 1px solid #d9dce8;
+  border-radius: 8px;
+  background: #f8f9fb;
+  color: #262947;
+  font: inherit;
+  font-size: 14px;
+  box-shadow: none;
+}
+
+.formCard :global(.dz-input::placeholder) { color: #8b91a6; }
+.formCard :global(.dz-input:focus) {
+  border-color: #6558ad;
+  outline: 3px solid rgba(101, 88, 173, 0.14);
+}
+
+.formCard :global(.dz-btn-primary) {
+  border: 1px solid #292663;
+  border-radius: 8px;
+  background: #292663;
+  color: #fff;
+  box-shadow: none;
+}
+
+.formCard :global(.dz-btn-primary:hover:not(:disabled)) { background: #37347b; }
+.formCard :global(.dz-btn-ghost) {
+  border-color: #d9dce8;
+  border-radius: 8px;
+  background: #fff;
+  color: #454c6e;
+  box-shadow: none;
+}
+
+.formCard :global(.dz-divider) { color: #7b8198; }
+.formCard :global(.dz-divider::before),
+.formCard :global(.dz-divider::after) { background: #e2e4ec; }
+
+@media (max-width: 520px) {
+  .tabs { margin-bottom: 22px; }
+  .tabs button { min-width: 104px; }
+  .title { font-size: 27px; }
+}
+
+@media (max-width: 400px) {
+  .formCard :global(form div[style*="grid-template-columns: 1fr 1fr"]) {
+    grid-template-columns: 1fr !important;
+  }
+}
