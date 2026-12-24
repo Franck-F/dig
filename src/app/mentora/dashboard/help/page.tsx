@@ -19,7 +19,7 @@ export default async function MentoraHelpPage() {
     { href: '/mentora/discover', icon: BookOpen, title: t('support.topics.findTitle'), body: t('support.topics.findBody') },
     { href: '/mentora/dashboard/sessions', icon: CalendarDays, title: t('support.topics.sessionsTitle'), body: t('support.topics.sessionsBody') },
     { href: '/mentora/dashboard/messages', icon: MessageCircle, title: t('support.topics.messagesTitle'), body: t('support.topics.messagesBody') },
-    { href: '/account/settings', icon: LockKeyhole, title: t('support.topics.securityTitle'), body: t('support.topics.securityBody') },
+    { href: '/mentora/dashboard/settings', icon: LockKeyhole, title: t('support.topics.securityTitle'), body: t('support.topics.securityBody') },
   ];
   return <main className={styles.page}>
     <header className={styles.heading}><p>{t('support.eyebrow')}</p><h1>{t('support.title')}</h1><span>{t('support.subtitle')}</span></header>

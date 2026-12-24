@@ -117,9 +117,9 @@ export function buildMentoraNav(
     icon: '◇',
     matchPrefix: true,
   };
-  // Settings are user-level, not space-level: same canonical page as Community.
+  // Keep account settings inside the Mentora shell when opened from Mentora.
   const settings: MentoraNavItem = {
-    href: '/account/settings',
+    href: '/mentora/dashboard/settings',
     label: labels.settings,
     icon: '⚙',
     matchPrefix: true,

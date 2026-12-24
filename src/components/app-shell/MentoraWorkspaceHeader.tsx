@@ -27,6 +27,11 @@ export default function MentoraWorkspaceHeader({
   profileHref: string;
 }) {
   const pathname = usePathname();
+  // The dashboard overview already owns its profile hero and section tabs.
+  // Rendering this shared header there duplicates both and makes the page
+  // feel like two layouts stacked together.
+  if (pathname === '/mentora/dashboard') return null;
+
   const activeTab = pathname?.startsWith('/mentora/dashboard/sessions')
     ? 'sessions'
     : pathname?.startsWith('/mentora/dashboard/learning')

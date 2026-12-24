@@ -45,7 +45,7 @@ test('mentee nav follows the final Mentora navigation order', () => {
       '/mentora/dashboard/mentorships',
       '/mentora/dashboard/saved',
       '/mentora/dashboard/reviews',
-      '/account/settings',
+      '/mentora/dashboard/settings',
     ],
   );
 });
@@ -62,7 +62,7 @@ test('mentor nav uses the same product structure', () => {
       '/mentora/dashboard/mentorships',
       '/mentora/dashboard/saved',
       '/mentora/dashboard/reviews',
-      '/account/settings',
+      '/mentora/dashboard/settings',
     ],
   );
 });
@@ -94,14 +94,14 @@ test('non-admin user without a role profile sees no mentorship-only routes', () 
     '/mentora/discover',
     '/mentora/onboarding',
     '/mentora/become-a-mentor',
-    '/account/settings',
+    '/mentora/dashboard/settings',
   ]);
 });
 
 test('admin without a role profile gets the pilotage shortcuts', () => {
   const hrefs = buildMentoraNav('none', { isAdmin: true, labels }).map((i) => i.href);
   assert.equal(hrefs[0], '/mentora/admin');
-  assert.equal(hrefs.at(-1), '/account/settings');
+  assert.equal(hrefs.at(-1), '/mentora/dashboard/settings');
 });
 
 test('every nav stays at 8 entries or fewer', () => {
