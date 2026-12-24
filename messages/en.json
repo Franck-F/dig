@@ -3098,6 +3098,15 @@
       "title": "My sessions",
       "subtitle": "All your upcoming and past mentorship sessions.",
       "emptyTitle": "Your first session starts here",
+      "summary": {
+        "eyebrow": "YOUR JOURNEY",
+        "title": "Learning summary",
+        "upcoming": "Upcoming sessions",
+        "completed": "Completed sessions",
+        "mentorships": "Active mentorships",
+        "continue": "Continue learning",
+        "findMentor": "Find a mentor"
+      },
       "tabs": {
         "upcoming": "Upcoming",
         "past": "Past",

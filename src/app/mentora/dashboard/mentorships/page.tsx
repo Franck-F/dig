@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { BookOpen, Compass } from 'lucide-react';
 import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
 import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
@@ -130,6 +131,7 @@ export default async function MentorshipsPage({
           {visibleMentorships.map((m, idx) => {
             const iAmMentor = m.mentorProfile.userId === userId;
             const otherUser = iAmMentor ? m.menteeProfile.user : m.mentorProfile.user;
+            const otherPhotoUrl = iAmMentor ? m.menteeProfile.photoUrl : m.mentorProfile.photoUrl;
             const otherName =
               otherUser.name ??
               ([otherUser.firstName, otherUser.lastName].filter(Boolean).join(' ').trim() ||
@@ -205,7 +207,7 @@ export default async function MentorshipsPage({
                       boxShadow: '0 8px 18px rgba(36,18,80,0.18)',
                     }}
                   >
-                    {initials}
+                    {otherPhotoUrl ? <Image src={otherPhotoUrl} alt="" width={56} height={56} unoptimized /> : initials}
                   </div>
 
                   <div style={{ marginTop: 12 }}>

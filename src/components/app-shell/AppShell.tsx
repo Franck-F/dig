@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, BookOpen, CalendarDays, Compass, Home, LogOut, Menu, MessageCircle, Moon, Search, Settings, Sun, UsersRound } from 'lucide-react';
+import { ArrowLeft, Bookmark, BookOpen, CalendarDays, Compass, Home, LogOut, Menu, MessageCircle, Moon, Search, Settings, Star, Sun, UsersRound } from 'lucide-react';
 
 import { useTheme } from '@/components/ThemeProvider';
 import NotificationsBell, { type NotificationPreview } from './NotificationsBell';
@@ -130,9 +130,11 @@ export default function AppShell({
       : href.includes('/sessions') ? CalendarDays
         : href.includes('/messages') ? MessageCircle
           : href.includes('/resources') ? BookOpen
-            : href.includes('/settings') ? Settings
-              : href.includes('/mentorships') ? UsersRound
-                : Home;
+            : href.includes('/saved') ? Bookmark
+              : href.includes('/reviews') ? Star
+                : href.includes('/settings') ? Settings
+                  : href.includes('/mentorships') ? UsersRound
+                    : Home;
     return <Icon size={size} strokeWidth={1.8} aria-hidden />;
   };
 

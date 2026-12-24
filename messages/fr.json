@@ -1500,6 +1500,15 @@
       "title": "Mes sessions",
       "subtitle": "Toutes vos sessions de mentorat à venir et passées.",
       "emptyTitle": "Votre première session commence ici",
+      "summary": {
+        "eyebrow": "VOTRE PARCOURS",
+        "title": "Suivi de progression",
+        "upcoming": "Sessions à venir",
+        "completed": "Sessions terminées",
+        "mentorships": "Mentorats actifs",
+        "continue": "Continuer mon apprentissage",
+        "findMentor": "Trouver un mentor"
+      },
       "tabs": {
         "upcoming": "À venir",
         "past": "Passées",

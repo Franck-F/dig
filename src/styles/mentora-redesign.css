@@ -627,6 +627,231 @@
   }
 }
 
+/* Final connected-app pass: make the navigation and page frame read as one
+   Mentora workspace, and keep every control within the content column. */
+.dz-app-shell[data-product="mentora"] {
+  overflow-x: clip;
+}
+body:has(.dz-app-shell[data-product="mentora"]) { overflow-x: hidden; }
+.dz-app-shell[data-product="mentora"] .dz-app-shell-grid {
+  grid-template-columns: 248px minmax(0, 1fr) !important;
+  min-width: 0;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar {
+  width: 248px;
+  box-sizing: border-box;
+  padding: 24px 16px 18px !important;
+  gap: 22px !important;
+  overflow-x: hidden;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar > a:first-child {
+  min-height: 42px;
+  padding: 3px 8px !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar > div:has(a[href="/community"]) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  gap: 2px !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar > div:has(a[href="/community"]) a {
+  min-width: 0;
+  padding-inline: 5px !important;
+  font-size: 11px !important;
+  letter-spacing: 0 !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav {
+  gap: 5px !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a {
+  min-height: 44px;
+  padding: 0 12px !important;
+  border-radius: 9px !important;
+  font-size: 14px !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a[data-active="true"] {
+  background: #f0edfa !important;
+  color: #50378e !important;
+  font-weight: 700 !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a > span:first-child {
+  width: 24px !important;
+  height: 24px !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main {
+  width: 100%;
+  max-width: 1440px;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: 28px clamp(22px, 3vw, 48px) 48px !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main > div {
+  width: 100%;
+  min-width: 0;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main :is(section, article, aside).dz-card {
+  min-width: 0;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main a.dz-btn-primary {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px !important;
+  white-space: normal;
+  line-height: 1.25;
+  text-align: center;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main .dz-messages-grid > :is(aside, section) {
+  min-height: min(660px, calc(100vh - 190px)) !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-session-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.dz-app-shell[data-product="mentora"] .dz-session-toolbar > span {
+  display: none;
+}
+.dz-app-shell[data-product="mentora"] .dz-session-toolbar > a {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.dz-app-shell[data-product="mentora"] .dz-session-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 285px);
+  align-items: start;
+  gap: 18px;
+}
+.dz-app-shell[data-product="mentora"] .dz-session-results {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+.dz-app-shell[data-product="mentora"] .dz-learning-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 20px !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-learning-summary-heading {
+  margin-bottom: 12px;
+}
+.dz-app-shell[data-product="mentora"] .dz-learning-summary-heading > span {
+  color: var(--dz-mentora-action);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+.dz-app-shell[data-product="mentora"] .dz-learning-summary-heading h2 {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+.dz-app-shell[data-product="mentora"] .dz-learning-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--dz-mentora-border);
+  color: var(--dz-mentora-muted);
+  font-size: 12px;
+}
+.dz-app-shell[data-product="mentora"] .dz-learning-stat strong {
+  color: var(--dz-mentora-ink);
+  font-size: 15px;
+}
+.dz-app-shell[data-product="mentora"] .dz-learning-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f0efff;
+  color: #50378e;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main .dz-session-toolbar .dz-mentora-filter-pills {
+  width: auto;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main .dz-session-toolbar .dz-btn-primary {
+  min-width: 154px;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main .dz-messages-grid {
+  align-items: stretch;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main .dz-messages-grid .dz-card {
+  border-radius: 12px !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main .dz-messages-grid > aside {
+  background: #fbfaff !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main .dz-messages-grid > aside a[aria-current="page"],
+.dz-app-shell[data-product="mentora"] .dz-app-main .dz-messages-grid > aside a[data-active="true"] {
+  background: #f0edfa !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-session-results span[title] img,
+.dz-app-shell[data-product="mentora"] .dz-messages-grid [title] img,
+.dz-app-shell[data-product="mentora"] .dz-app-main article.dz-card img[width="56"] {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main :is(.dz-mentora-filter-pills, .dz-session-toolbar) {
+  min-width: 0;
+}
+.dz-app-shell[data-product="mentora"] .dz-mentora-filter-pills > a {
+  text-decoration: none;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-sidebar > div:last-child {
+  margin-top: auto;
+}
+
+@media (max-width: 960px) {
+  .dz-app-shell[data-product="mentora"] .dz-app-sidebar {
+    width: min(300px, 86vw);
+    padding: 22px 16px !important;
+  }
+  .dz-app-shell[data-product="mentora"] .dz-app-main {
+    padding: 22px 20px 36px !important;
+  }
+}
+@media (max-width: 620px) {
+  .dz-app-shell[data-product="mentora"] .dz-app-main {
+    padding: 18px 14px 28px !important;
+  }
+  .dz-app-shell[data-product="mentora"] .dz-app-main > div {
+    gap: 14px !important;
+  }
+  .dz-app-shell[data-product="mentora"] .dz-app-topbar {
+    padding-inline: 12px !important;
+  }
+  .dz-app-shell[data-product="mentora"] .dz-mentora-filter-pills {
+    max-width: 100%;
+  }
+  .dz-app-shell[data-product="mentora"] .dz-messages-grid > aside {
+    min-height: 300px !important;
+  }
+  .dz-app-shell[data-product="mentora"] .dz-session-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dz-app-shell[data-product="mentora"] .dz-session-toolbar > a {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
 /* Auth layout follows the Behance login screens while retaining the existing
    Auth.js form, OAuth providers and verification flows. */
 .dz-frame[data-screen-label="login"] {

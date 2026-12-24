@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { MessageCircle } from 'lucide-react';
 import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
 import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
@@ -131,6 +132,7 @@ export default async function MessagesInboxPage({
     name: string;
     initials: string;
     accent: string;
+    photoUrl: string | null;
   } | null = null;
   let activeIsLocked = false;
   if (activeMentorship) {
@@ -138,6 +140,9 @@ export default async function MessagesInboxPage({
     const u = iAmMentor
       ? activeMentorship.menteeProfile.user
       : activeMentorship.mentorProfile.user;
+    const photoUrl = iAmMentor
+      ? activeMentorship.menteeProfile.photoUrl
+      : activeMentorship.mentorProfile.photoUrl;
     const name =
       u.name ??
       ([u.firstName, u.lastName].filter(Boolean).join(' ').trim() || u.email);
@@ -146,6 +151,7 @@ export default async function MessagesInboxPage({
       name,
       initials: initialsFor(name),
       accent: ACCENT_PALETTE[Math.max(0, idx) % ACCENT_PALETTE.length],
+      photoUrl,
     };
     activeIsLocked = activeMentorship.status === 'TERMINATED';
   }
@@ -244,6 +250,9 @@ export default async function MessagesInboxPage({
                 const otherUser = iAmMentor
                   ? mentorship.menteeProfile.user
                   : mentorship.mentorProfile.user;
+                const photoUrl = iAmMentor
+                  ? mentorship.menteeProfile.photoUrl
+                  : mentorship.mentorProfile.photoUrl;
                 const otherName =
                   otherUser.name ??
                   ([otherUser.firstName, otherUser.lastName]
@@ -289,7 +298,7 @@ export default async function MessagesInboxPage({
                         flexShrink: 0,
                       }}
                     >
-                      {initials}
+                      {photoUrl ? <Image src={photoUrl} alt="" width={36} height={36} unoptimized /> : initials}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div
@@ -390,7 +399,7 @@ export default async function MessagesInboxPage({
                       flexShrink: 0,
                     }}
                   >
-                    {activeOther.initials}
+                    {activeOther.photoUrl ? <Image src={activeOther.photoUrl} alt="" width={40} height={40} unoptimized /> : activeOther.initials}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 15, fontWeight: 700, color: '#1a1f3a' }}>

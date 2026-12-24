@@ -2,10 +2,10 @@
   display: grid;
   justify-items: center;
   align-content: center;
-  min-height: 250px;
-  padding: clamp(24px, 5vw, 48px);
+  min-height: 188px;
+  padding: clamp(22px, 3vw, 34px);
   border: 1px solid var(--dz-mentora-border, rgba(26, 22, 48, .10));
-  border-radius: 18px;
+  border-radius: 12px;
   background: #fff;
   text-align: center;
 }
@@ -14,7 +14,7 @@
   display: grid;
   width: 54px;
   height: 54px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   place-items: center;
   border-radius: 17px;
   background: #f0edfa;
@@ -24,7 +24,7 @@
 .title {
   margin: 0;
   color: var(--dz-mentora-ink, #1a1f3a);
-  font-size: clamp(19px, 2vw, 23px);
+  font-size: clamp(18px, 2vw, 21px);
   font-weight: 700;
   letter-spacing: -.025em;
 }
@@ -86,7 +86,7 @@
 }
 
 @media (max-width: 560px) {
-  .empty { min-height: 220px; border-radius: 14px; }
+  .empty { min-height: 160px; border-radius: 12px; }
   .actions { width: 100%; }
   .primary, .secondary { width: 100%; }
 }

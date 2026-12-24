@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { CalendarDays } from 'lucide-react';
 import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
 import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
@@ -100,10 +101,12 @@ export default async function SessionsListingPage({
             ],
           };
 
-  const [upcomingCount, pastCount, cancelledCount, sessions] = await Promise.all([
+  const [upcomingCount, pastCount, cancelledCount, completedCount, mentorshipCount, sessions] = await Promise.all([
     prisma.session.count({ where: whereForTab('upcoming') }),
     prisma.session.count({ where: whereForTab('past') }),
     prisma.session.count({ where: whereForTab('cancelled') }),
+    prisma.session.count({ where: { ...baseWhere, status: 'COMPLETED' } }),
+    prisma.mentorship.count({ where: { OR: [{ mentorProfile: { userId } }, { menteeProfile: { userId } }], status: 'ACTIVE' } }),
     prisma.session.findMany({
       where: whereForTab(tab),
       include: {
@@ -134,6 +137,7 @@ export default async function SessionsListingPage({
 
       {/* Tabs row + new-session CTA */}
       <div
+        className="dz-session-toolbar"
         style={{
           display: 'flex',
           gap: 12,
@@ -165,12 +169,14 @@ export default async function SessionsListingPage({
         </Link>
       </div>
 
+      <div className="dz-session-layout">
+      <section className="dz-session-results" aria-label={t('title')}>
       {sessions.length === 0 ? (
         <MentoraEmptyState
           icon={<CalendarDays size={24} strokeWidth={1.8} />}
           title={t('emptyTitle')}
           description={tab === 'upcoming' ? t('empty.upcoming') : t('empty.past')}
-          actions={tab === 'upcoming' ? [{ href: '/mentora/dashboard/sessions/new', label: t('empty.newCta') }] : []}
+          actions={[]}
         />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -179,6 +185,9 @@ export default async function SessionsListingPage({
             const otherUser = iAmMentor
               ? s.mentorship.menteeProfile.user
               : s.mentorship.mentorProfile.user;
+            const otherPhotoUrl = iAmMentor
+              ? s.mentorship.menteeProfile.photoUrl
+              : s.mentorship.mentorProfile.photoUrl;
             const otherName =
               otherUser.name ??
               ([otherUser.firstName, otherUser.lastName]
@@ -296,7 +305,7 @@ export default async function SessionsListingPage({
                         fontWeight: 700,
                       }}
                     >
-                      {initials}
+                      {otherPhotoUrl ? <Image src={otherPhotoUrl} alt="" width={24} height={24} unoptimized /> : initials}
                     </span>
                     <span style={{ fontWeight: 600 }}>{otherName}</span>
                     <span aria-hidden style={{ opacity: 0.5 }}>·</span>
@@ -412,6 +421,20 @@ export default async function SessionsListingPage({
           })}
         </div>
       )}
+      </section>
+      <aside className="dz-card dz-learning-summary" aria-label={t('summary.title')}>
+        <div className="dz-learning-summary-heading">
+          <span>{t('summary.eyebrow')}</span>
+          <h2>{t('summary.title')}</h2>
+        </div>
+        <div className="dz-learning-stat"><span>{t('summary.upcoming')}</span><strong>{upcomingCount}</strong></div>
+        <div className="dz-learning-stat"><span>{t('summary.completed')}</span><strong>{completedCount}</strong></div>
+        <div className="dz-learning-stat"><span>{t('summary.mentorships')}</span><strong>{mentorshipCount}</strong></div>
+        <Link href={mentorshipCount > 0 ? '/mentora/dashboard/learning' : '/mentora/discover'} className="dz-learning-next">
+          {mentorshipCount > 0 ? t('summary.continue') : t('summary.findMentor')} <span aria-hidden="true">→</span>
+        </Link>
+      </aside>
+      </div>
     </div>
   );
 }

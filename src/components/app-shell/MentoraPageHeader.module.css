@@ -3,10 +3,11 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
-  padding: clamp(18px, 2.4vw, 26px);
-  border: 1px solid var(--dz-mentora-border, rgba(26, 22, 48, .10));
-  border-radius: 16px;
-  background: #fff;
+  padding: 2px 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--dz-mentora-border, rgba(26, 22, 48, .10));
+  border-radius: 0;
+  background: transparent;
 }
 
 .copy { min-width: 0; }
@@ -21,14 +22,14 @@
 .title {
   margin: 0;
   color: var(--dz-mentora-ink, #1a1f3a);
-  font-size: clamp(23px, 2.4vw, 29px);
+  font-size: clamp(26px, 2.8vw, 34px);
   font-weight: 700;
   letter-spacing: -.035em;
   line-height: 1.15;
 }
 .description {
   max-width: 660px;
-  margin: 7px 0 0;
+  margin: 5px 0 0;
   color: var(--dz-mentora-muted, #545b7a);
   font-size: 14px;
   line-height: 1.55;

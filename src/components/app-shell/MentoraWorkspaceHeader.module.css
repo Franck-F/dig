@@ -1,0 +1,100 @@
+.profile {
+  overflow: hidden;
+  border: 1px solid #e8e5f0;
+  border-radius: 12px;
+  background: #fff;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 116px;
+  padding: 20px 24px;
+  background: #f0efff;
+}
+.avatar {
+  display: grid;
+  width: 68px;
+  height: 68px;
+  flex: 0 0 68px;
+  overflow: hidden;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #6243a8;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.details { min-width: 0; }
+.role {
+  display: block;
+  margin-bottom: 3px;
+  color: #6243a8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.details h1 {
+  margin: 0;
+  color: #1a1f3a;
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.2;
+}
+.details p {
+  margin: 4px 0 0;
+  color: #545b7a;
+  font-size: 13px;
+}
+.edit {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 0 13px;
+  border: 1px solid #dcd7eb;
+  border-radius: 7px;
+  background: #fff;
+  color: #50378e;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 8px 20px 0;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a {
+  display: inline-flex;
+  min-height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0 14px;
+  border-bottom: 2px solid transparent;
+  color: #545b7a;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tabs a:hover { color: #50378e; }
+.tabs a[data-active="true"] {
+  border-bottom-color: #6243a8;
+  color: #50378e;
+}
+@media (max-width: 620px) {
+  .identity { min-height: 96px; gap: 12px; padding: 16px; }
+  .avatar { width: 52px; height: 52px; flex-basis: 52px; }
+  .details p { font-size: 12px; }
+  .edit { width: 38px; min-width: 38px; justify-content: center; padding: 0; font-size: 0; }
+  .tabs { padding-inline: 8px; }
+  .tabs a { padding-inline: 12px; }
+}
