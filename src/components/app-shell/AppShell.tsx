@@ -9,7 +9,6 @@ import { ArrowLeft, BookOpen, CalendarDays, Compass, Home, LogOut, Menu, Message
 
 import { useTheme } from '@/components/ThemeProvider';
 import NotificationsBell, { type NotificationPreview } from './NotificationsBell';
-import MentoraAppShell from './MentoraAppShell';
 
 export type AppShellNavItem = {
   href: string;
@@ -92,7 +91,6 @@ export default function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const isMentoraShell = nav.some((item) => item.href.startsWith('/mentora/'));
-  const isMentoraAdminShell = nav.some((item) => item.href === '/mentora/admin');
   const [mobileOpen, setMobileOpen] = useState(false);
   const isDark = theme === 'dark';
 
@@ -120,30 +118,6 @@ export default function AppShell({
       document.body.style.overflow = prevOverflow;
     };
   }, [mobileOpen]);
-
-  // The legacy compact Mentora shell is retained for admin screens only.
-  // Member screens use this design-system shell so the product-specific
-  // Mentora styles in mentora-redesign.css apply consistently on every route.
-  if (isMentoraAdminShell) {
-    return (
-      <MentoraAppShell
-        title={title}
-        nav={nav}
-        profile={profile}
-        profileHref={profileHref}
-        hideProfile={hideProfile}
-        searchPlaceholder={searchPlaceholder}
-        notificationsHref={notificationsHref}
-        notificationItems={notificationItems}
-        notificationsUnread={notificationsUnread}
-        notificationsCopy={notificationsCopy}
-        signOutAction={signOutAction}
-        topbarExtra={topbarExtra}
-      >
-        {children}
-      </MentoraAppShell>
-    );
-  }
 
   const isActive = (href: string, matchPrefix = false) => {
     if (!pathname) return false;

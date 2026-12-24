@@ -7,6 +7,8 @@ import { prisma } from '@/lib/prisma';
 import { isMentorAvailable, computeMentorBadges } from '@/lib/mentora/badges';
 import { getPublicMentorMetrics } from '@/lib/mentora/services/discovery';
 import MentorDirectoryCard from '../../_components/MentorDirectoryCard';
+import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
+import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
 import styles from '../_components/dashboard-home.module.css';
 
 export default async function SavedMentorsPage() {
@@ -56,7 +58,7 @@ export default async function SavedMentorsPage() {
     };
   });
   return <div className={styles.page}>
-    <header className={styles.listHeader}><div><p className={styles.kicker}>MENTORA</p><h1>{t('savedTitle')}</h1><p>{t('savedSubtitle')}</p></div><Link href="/mentora/discover" className={styles.primary}>{t('exploreMentors')} <ArrowRight size={15} /></Link></header>
-    {mentors.length ? <div className={styles.mentorGrid}>{mentors.map((mentor) => <MentorDirectoryCard key={mentor.mentorProfileId} mentor={mentor} initialSaved />)}</div> : <section className={styles.savedEmpty}><span><Bookmark size={22} /></span><h2>{t('savedEmptyTitle')}</h2><p>{t('savedEmptyBody')}</p><Link href="/mentora/discover" className={styles.primary}>{t('exploreMentors')} <ArrowRight size={15} /></Link></section>}
+    <MentoraPageHeader title={t('savedTitle')} description={t('savedSubtitle')} actions={<Link href="/mentora/discover" className={styles.primary}>{t('exploreMentors')} <ArrowRight size={15} /></Link>} />
+    {mentors.length ? <div className={styles.mentorGrid}>{mentors.map((mentor) => <MentorDirectoryCard key={mentor.mentorProfileId} mentor={mentor} initialSaved />)}</div> : <MentoraEmptyState icon={<Bookmark size={22} />} title={t('savedEmptyTitle')} description={t('savedEmptyBody')} actions={[{ href: '/mentora/discover', label: t('exploreMentors') }]} />}
   </div>;
 }

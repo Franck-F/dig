@@ -116,13 +116,13 @@
 }
 
 .dz-app-shell[data-product="mentora"] .dz-app-shell-grid {
-  grid-template-columns: 188px minmax(0, 1fr) !important;
+  grid-template-columns: 248px minmax(0, 1fr) !important;
   background: var(--dz-mentora-canvas) !important;
 }
 
 .dz-app-shell[data-product="mentora"] .dz-app-sidebar {
   gap: 20px !important;
-  padding: 22px 14px !important;
+  padding: 22px 18px !important;
   background: #fff !important;
   border-right: 1px solid var(--dz-mentora-border) !important;
   box-shadow: none !important;
@@ -157,12 +157,12 @@
 }
 
 .dz-app-shell[data-product="mentora"] .dz-app-sidebar nav a {
-  min-height: 38px;
+  min-height: 40px;
   padding: 8px 10px !important;
   border-color: transparent !important;
   border-radius: 8px !important;
   color: var(--dz-mentora-muted) !important;
-  font-size: 12.5px !important;
+  font-size: 13px !important;
   transition: background-color .18s ease, color .18s ease;
 }
 
@@ -262,12 +262,50 @@
 }
 
 .dz-app-shell[data-product="mentora"] .dz-app-main {
-  padding: 24px 28px 40px !important;
+  padding: 30px 36px 48px !important;
   color: var(--dz-mentora-ink);
 }
 
 .dz-app-shell[data-product="mentora"] .dz-app-main > div {
   gap: 16px !important;
+}
+
+.dz-app-shell[data-product="mentora"] .dz-mentora-filter-pills {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 5px;
+  scrollbar-width: none;
+}
+.dz-app-shell[data-product="mentora"] .dz-mentora-filter-pills::-webkit-scrollbar { display: none; }
+.dz-app-shell[data-product="mentora"] .dz-mentora-filter-pills > a {
+  display: inline-flex;
+  min-height: 36px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 1px solid var(--dz-mentora-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--dz-mentora-muted);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dz-app-shell[data-product="mentora"] .dz-mentora-filter-pills > a[data-active="true"] {
+  border-color: var(--dz-mentora-action);
+  background: var(--dz-mentora-action);
+  color: #fff;
+}
+.dz-app-shell[data-product="mentora"] .dz-mentora-filter-pills > a > span {
+  font-size: 11px;
+  opacity: .8;
 }
 
 .dz-app-shell[data-product="mentora"] :is(h1, h2, h3, h4) {
@@ -544,8 +582,29 @@
 
   .dz-app-shell[data-product="mentora"] .dz-home-grid,
   .dz-app-shell[data-product="mentora"] .dz-messages-grid,
-  .dz-app-shell[data-product="mentora"] .dz-new-session-grid {
+  .dz-app-shell[data-product="mentora"] .dz-new-session-grid,
+  .dz-app-shell[data-product="mentora"] .dz-notif-grid {
     grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .dz-app-shell[data-product="mentora"] .dz-mentora-filter-pills {
+    gap: 4px;
+    padding: 5px;
+    border: 1px solid #e8e3f3;
+    border-radius: 999px;
+    background: #f0edfa;
+  }
+  .dz-app-shell[data-product="mentora"] .dz-mentora-filter-pills > a {
+    min-height: 34px;
+    padding: 0 13px;
+    border-color: transparent;
+    background: transparent;
+  }
+  .dz-app-shell[data-product="mentora"] .dz-mentora-filter-pills > a[data-active="true"] {
+    border-color: #e8e3f3;
+    background: #fff;
+    color: var(--dz-mentora-action);
+    box-shadow: 0 1px 3px rgba(34, 33, 63, .08);
   }
 
   .dz-onboarding-shell[data-product="mentora"] {

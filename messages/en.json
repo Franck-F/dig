@@ -2947,6 +2947,8 @@
     "mentorships": {
       "title": "My mentorships",
       "subtitle": "The history of your mentorship relationships.",
+      "emptyTitle": "Your mentoring journey starts here",
+      "emptyAction": "Explore mentors",
       "filter": {
         "all": "All",
         "empty": "No mentorships match this filter."
@@ -3028,6 +3030,7 @@
     "sessions": {
       "title": "My sessions",
       "subtitle": "All your upcoming and past mentorship sessions.",
+      "emptyTitle": "Your first session starts here",
       "tabs": {
         "upcoming": "Upcoming",
         "past": "Past",
@@ -3133,6 +3136,8 @@
     "messages": {
       "title": "Messages",
       "subtitle": "All your conversations grouped by mentorship.",
+      "emptyTitle": "Your conversations will start here",
+      "emptyAction": "Find a mentor",
       "empty": "You don't have any conversations yet. Start a mentorship to chat.",
       "threadEmpty": "No messages in this conversation.",
       "placeholder": "Write a message…",
@@ -3161,6 +3166,7 @@
     "notifications": {
       "title": "Notifications",
       "subtitle": "Everything that has happened on your Mentorat account.",
+      "emptyTitle": "You're all caught up",
       "empty": "No notifications yet.",
       "markAllRead": "Mark all as read",
       "markRead": "Mark as read",

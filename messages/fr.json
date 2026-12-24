@@ -1349,6 +1349,8 @@
     "mentorships": {
       "title": "Mes mentorats",
       "subtitle": "L'historique de vos relations de mentorat.",
+      "emptyTitle": "Votre parcours de mentorat commence ici",
+      "emptyAction": "Explorer les mentors",
       "filter": {
         "all": "Tous",
         "empty": "Aucun mentorat ne correspond à ce filtre."
@@ -1430,6 +1432,7 @@
     "sessions": {
       "title": "Mes sessions",
       "subtitle": "Toutes vos sessions de mentorat à venir et passées.",
+      "emptyTitle": "Votre première session commence ici",
       "tabs": {
         "upcoming": "À venir",
         "past": "Passées",
@@ -1535,6 +1538,8 @@
     "messages": {
       "title": "Messages",
       "subtitle": "Toutes vos conversations regroupées par mentorat.",
+      "emptyTitle": "Vos échanges commenceront ici",
+      "emptyAction": "Trouver un mentor",
       "empty": "Vous n'avez pas encore de conversation. Démarrez un mentorat pour échanger.",
       "threadEmpty": "Aucun message dans cette conversation.",
       "placeholder": "Écrire un message…",
@@ -1563,6 +1568,7 @@
     "notifications": {
       "title": "Notifications",
       "subtitle": "Tout ce qui s'est passé sur votre compte Mentorat.",
+      "emptyTitle": "Tout est à jour",
       "empty": "Aucune notification pour le moment.",
       "markAllRead": "Tout marquer comme lu",
       "markRead": "Marquer comme lu",

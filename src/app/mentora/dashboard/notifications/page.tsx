@@ -1,6 +1,9 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { Bell } from 'lucide-react';
+import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
+import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 
@@ -107,41 +110,25 @@ export default async function NotificationsPage({
         <AutoMarkRead notificationId={selected.id} alreadyRead={false} />
       )}
 
-      <div className="dz-card" style={{ padding: 24 }}>
-        <header
-          style={{
-            display: 'flex',
-            alignItems: 'flex-end',
-            gap: 12,
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-          }}
-        >
-          <div>
-            <h1 className="dz-h2" style={{ fontSize: 26, margin: 0 }}>
-              {t('title')}
-            </h1>
-            <p className="dz-body" style={{ marginTop: 6 }}>
-              {t('subtitle')}
-            </p>
-          </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <MentoraPageHeader
+        title={t('title')}
+        description={t('subtitle')}
+        actions={
+          <>
             <MarkAllReadButton unreadCount={unreadCount} label={t('markAllRead')} />
-            <Link
-              href="/community/notifications"
-              className="dz-btn dz-btn-ghost dz-btn-sm"
-              style={{ fontSize: 12 }}
-            >
+            <Link href="/community/notifications" className="dz-btn dz-btn-ghost dz-btn-sm" style={{ fontSize: 12 }}>
               {safe('crossLinkCommunity') || 'Notifications Communauté →'}
             </Link>
-          </div>
-        </header>
-      </div>
+          </>
+        }
+      />
 
       {items.length === 0 ? (
-        <div className="dz-card" style={{ padding: 48, textAlign: 'center' }}>
-          <p className="dz-body">{t('empty')}</p>
-        </div>
+        <MentoraEmptyState
+          icon={<Bell size={24} strokeWidth={1.8} />}
+          title={t('emptyTitle')}
+          description={t('empty')}
+        />
       ) : (
         <div
           className="dz-notif-grid"

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ResourceCategory } from '@prisma/client';
 import ResponsiveFilter from '@/components/ResponsiveFilter';
+import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
 
 import { auth } from '@/auth';
 import { getCurrentRoleProfile } from '@/lib/mentora/current-profile';
@@ -117,25 +118,7 @@ async function MenteeView({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div>
-        <span
-          style={{
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: '0.10em',
-            textTransform: 'uppercase',
-            color: '#7301FF',
-          }}
-        >
-          {t('kicker')}
-        </span>
-        <h1 className="dz-h2" style={{ fontSize: 26, margin: '6px 0 0' }}>
-          {t('menteeTitle')}
-        </h1>
-        <p className="dz-body" style={{ marginTop: 6 }}>
-          {t('menteeSubtitle')}
-        </p>
-      </div>
+      <MentoraPageHeader eyebrow={t('kicker')} title={t('menteeTitle')} description={t('menteeSubtitle')} />
 
       <ResponsiveFilter
         label={filterLabel}
@@ -380,25 +363,7 @@ async function MentorView({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div>
-        <span
-          style={{
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: '0.10em',
-            textTransform: 'uppercase',
-            color: '#7301FF',
-          }}
-        >
-          BIBLIOTHÈQUE MENTOR
-        </span>
-        <h1 className="dz-h2" style={{ fontSize: 26, margin: '6px 0 0' }}>
-          {t('mentorTitle')}
-        </h1>
-        <p className="dz-body" style={{ marginTop: 6 }}>
-          {t('mentorSubtitle')}
-        </p>
-      </div>
+      <MentoraPageHeader eyebrow="BIBLIOTHÈQUE MENTOR" title={t('mentorTitle')} description={t('mentorSubtitle')} />
 
       <div
         style={{

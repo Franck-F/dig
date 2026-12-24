@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { BookOpen, Compass } from 'lucide-react';
+import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
+import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
@@ -85,63 +88,37 @@ export default async function MentorshipsPage({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="dz-card" style={{ padding: 24 }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            gap: 12,
-            flexWrap: 'wrap',
-          }}
-        >
-          <div>
-            <h1 className="dz-h2" style={{ fontSize: 24, margin: 0 }}>
-              {t('title')}
-            </h1>
-            <p className="dz-body" style={{ marginTop: 6 }}>
-              {t('subtitle')}
-            </p>
-          </div>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {filters.map((f) => {
-              const active = f.key === activeFilter;
-              if (f.key !== 'ALL' && f.count === 0 && !active) return null;
-              return (
-                <Link
-                  key={f.key}
-                  href={f.key === 'ALL' ? '/mentora/dashboard/mentorships' : `/mentora/dashboard/mentorships?status=${f.key}`}
-                  aria-current={active ? 'page' : undefined}
-                  style={{
-                    minHeight: 34,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    padding: '6px 11px',
-                    borderRadius: 7,
-                    background: active ? '#eeefff' : '#fff',
-                    border: `1px solid ${active ? '#deddf3' : '#ececf2'}`,
-                    color: active ? 'var(--brand-violet-action)' : '#545b7a',
-                    fontSize: 12,
-                    fontWeight: active ? 650 : 500,
-                    textDecoration: 'none',
-                  }}
-                >
-                  {f.label} · {f.count}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      <MentoraPageHeader title={t('title')} description={t('subtitle')} />
+      <nav className="dz-mentora-filter-pills" aria-label={t('title')}>
+        {filters.map((f) => {
+          const active = f.key === activeFilter;
+          if (f.key !== 'ALL' && f.count === 0 && !active) return null;
+          return (
+            <Link
+              key={f.key}
+              href={f.key === 'ALL' ? '/mentora/dashboard/mentorships' : `/mentora/dashboard/mentorships?status=${f.key}`}
+              aria-current={active ? 'page' : undefined}
+              data-active={active ? 'true' : 'false'}
+            >
+              {f.label}<span>{f.count}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
       {mentorships.length === 0 ? (
-        <div className="dz-card" style={{ padding: 24 }}>
-          <p className="dz-body">{t('empty')}</p>
-        </div>
+        <MentoraEmptyState
+          icon={<BookOpen size={24} strokeWidth={1.8} />}
+          title={t('emptyTitle')}
+          description={t('empty')}
+          actions={[{ href: '/mentora/discover', label: t('emptyAction') }]}
+        />
       ) : visibleMentorships.length === 0 ? (
-        <div className="dz-card" style={{ padding: 24 }}>
-          <p className="dz-body" style={{ margin: 0 }}>{t('filter.empty')}</p>
-        </div>
+        <MentoraEmptyState
+          icon={<Compass size={24} strokeWidth={1.8} />}
+          title={t('filter.empty')}
+          actions={[{ href: '/mentora/dashboard/mentorships', label: t('filter.all'), secondary: true }]}
+        />
       ) : (
         <div
           style={{

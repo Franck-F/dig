@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { MessageCircle } from 'lucide-react';
+import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
+import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
@@ -149,30 +152,15 @@ export default async function MessagesInboxPage({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {/* Page header */}
-      <div>
-        <span
-          style={{
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: '0.10em',
-            textTransform: 'uppercase',
-            color: '#7301FF',
-          }}
-        >
-          MENTORA
-        </span>
-        <h1 className="dz-h2" style={{ fontSize: 26, margin: '6px 0 0' }}>
-          {t('title')}
-        </h1>
-      </div>
+      <MentoraPageHeader title={t('title')} description={t('subtitle')} />
 
       {enriched.length === 0 ? (
-        <div className="dz-card" style={{ padding: 24 }}>
-          <p className="dz-body" style={{ margin: 0 }}>
-            {t('empty')}
-          </p>
-        </div>
+        <MentoraEmptyState
+          icon={<MessageCircle size={24} strokeWidth={1.8} />}
+          title={t('emptyTitle')}
+          description={t('empty')}
+          actions={[{ href: '/mentora/discover', label: t('emptyAction'), secondary: false }]}
+        />
       ) : (
         <div
           className="dz-messages-grid"

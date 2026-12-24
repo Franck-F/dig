@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { CalendarDays } from 'lucide-react';
+import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
+import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { SessionStatus } from '@prisma/client';
@@ -127,14 +130,7 @@ export default async function SessionsListingPage({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="dz-card" style={{ padding: 24 }}>
-        <h1 className="dz-h2" style={{ fontSize: 24, margin: 0 }}>
-          {t('title')}
-        </h1>
-        <p className="dz-body" style={{ marginTop: 6 }}>
-          {t('subtitle')}
-        </p>
-      </div>
+      <MentoraPageHeader title={t('title')} description={t('subtitle')} />
 
       {/* Tabs row + new-session CTA */}
       <div
@@ -145,7 +141,7 @@ export default async function SessionsListingPage({
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <div className="dz-mentora-filter-pills">
           {(['upcoming', 'past', 'cancelled'] as const).map((key) => {
             const active = tab === key;
             const count = counts[key];
@@ -153,16 +149,7 @@ export default async function SessionsListingPage({
               <Link
                 key={key}
                 href={`/mentora/dashboard/sessions${key === 'upcoming' ? '' : `?tab=${key}`}`}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: 10,
-                  background: active ? 'rgba(115,1,255,0.10)' : 'transparent',
-                  color: active ? '#7301FF' : '#545b7a',
-                  fontSize: 13,
-                  fontWeight: 700,
-                  textDecoration: 'none',
-                  border: 'none',
-                }}
+                data-active={active ? 'true' : 'false'}
               >
                 {t('tabsCount', { label: t(`tabs.${key}`), count })}
               </Link>
@@ -172,31 +159,19 @@ export default async function SessionsListingPage({
         <span style={{ flex: 1 }} />
         <Link
           href="/mentora/dashboard/sessions/new"
-          style={{
-            padding: '10px 18px',
-            borderRadius: 11,
-            background: "var(--brand-violet-action)",
-            color: 'white',
-            fontSize: 13,
-            fontWeight: 700,
-            textDecoration: 'none',
-            boxShadow: '0 8px 18px rgba(115,1,255,0.30)',
-          }}
+          className="dz-btn-primary"
         >
           {t('newSessionCta')}
         </Link>
       </div>
 
       {sessions.length === 0 ? (
-        <div className="dz-card" style={{ padding: 24 }}>
-          <p className="dz-body" style={{ margin: 0 }}>
-            {tab === 'upcoming'
-              ? t('empty.upcoming')
-              : tab === 'cancelled'
-                ? t('empty.past')
-                : t('empty.past')}
-          </p>
-        </div>
+        <MentoraEmptyState
+          icon={<CalendarDays size={24} strokeWidth={1.8} />}
+          title={t('emptyTitle')}
+          description={tab === 'upcoming' ? t('empty.upcoming') : t('empty.past')}
+          actions={tab === 'upcoming' ? [{ href: '/mentora/dashboard/sessions/new', label: t('empty.newCta') }] : []}
+        />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {sessions.map((s, idx) => {

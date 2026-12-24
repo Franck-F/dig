@@ -1,8 +1,11 @@
 import Link from 'next/link';
+import { Inbox } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
+import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
+import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
 import { getCurrentRoleProfile } from '@/lib/mentora/current-profile';
 import StatusPill from '../_components/StatusPill';
 import { fmtDateTime } from '../_components/format';
@@ -76,26 +79,23 @@ export default async function RequestsPage({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="dz-card" style={{ padding: 24 }}>
-        <h1 className="dz-h2" style={{ fontSize: 24 }}>{t('title')}</h1>
-        <p className="dz-body" style={{ marginTop: 6 }}>{t('subtitle')}</p>
-      </div>
+      <MentoraPageHeader title={t('title')} description={t('subtitle')} />
 
       {hasReceived && hasSent && (
-        <div className="dz-seg" style={{ alignSelf: 'flex-start' }}>
+        <nav className="dz-mentora-filter-pills" aria-label={t('title')}>
           <Link
             href="/mentora/dashboard/requests?tab=received"
-            className={tab === 'received' ? '--on' : ''}
+            data-active={tab === 'received' ? 'true' : 'false'}
           >
             {t('tabs.received')}
           </Link>
           <Link
             href="/mentora/dashboard/requests?tab=sent"
-            className={tab === 'sent' ? '--on' : ''}
+            data-active={tab === 'sent' ? 'true' : 'false'}
           >
             {t('tabs.sent')}
           </Link>
-        </div>
+        </nav>
       )}
 
       {tab === 'received' && hasReceived ? (
@@ -103,19 +103,7 @@ export default async function RequestsPage({
       ) : tab === 'sent' && hasSent ? (
         <RequestList items={sent} side="sent" viewerFormat={viewerFormat} />
       ) : (
-        <div className="dz-card" style={{ padding: 24 }}>
-          <p className="dz-body">{tShared('empty')}</p>
-        </div>
-      )}
-
-      {/* Cross-link if user is mentor + only viewing one tab → show CTA below */}
-      {!hasReceived && !hasSent && (
-        <div className="dz-card" style={{ padding: 24 }}>
-          <p className="dz-body" style={{ marginBottom: 8 }}>{t('empty.sent')}</p>
-          <Link href="/mentora/discover" className="dz-btn dz-btn-primary dz-btn-sm">
-            {t('empty.discoverCta')}
-          </Link>
-        </div>
+        <MentoraEmptyState icon={<Inbox size={24} strokeWidth={1.8} />} title={tShared('empty')} />
       )}
     </div>
   );
@@ -152,16 +140,11 @@ async function RequestList({
 
   if (items.length === 0) {
     return (
-      <div className="dz-card" style={{ padding: 24 }}>
-        <p className="dz-body" style={{ marginBottom: 12 }}>
-          {side === 'received' ? t('empty.received') : t('empty.sent')}
-        </p>
-        {side === 'sent' && (
-          <Link href="/mentora/discover" className="dz-btn dz-btn-primary dz-btn-sm">
-            {t('empty.discoverCta')}
-          </Link>
-        )}
-      </div>
+      <MentoraEmptyState
+        icon={<Inbox size={24} strokeWidth={1.8} />}
+        title={side === 'received' ? t('empty.received') : t('empty.sent')}
+        actions={side === 'sent' ? [{ href: '/mentora/discover', label: t('empty.discoverCta') }] : []}
+      />
     );
   }
 
