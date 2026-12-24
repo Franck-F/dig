@@ -96,6 +96,10 @@
 }
 .switchPrompt a:hover { text-decoration: underline; }
 
+.signupDetails { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; align-items: end; }
+.signupConsent { display: flex; align-items: flex-start; gap: 8px; padding-bottom: 10px; color: #555d7c; font-size: 11px; line-height: 1.45; }
+.signupConsent input { margin-top: 2px; accent-color: #5142bb; flex: 0 0 auto; }
+
 @media (max-width: 760px) {
   .title { font-size: 25px; }
   .switchPrompt { margin-top: 16px; }
@@ -103,6 +107,8 @@
 
 @media (max-width: 420px) {
   .title { font-size: 23px; }
+  .signupDetails { grid-template-columns: 1fr; gap: 6px; }
+  .signupConsent { padding-bottom: 0; }
   .formCard :global(form div[style*="grid-template-columns: 1fr 1fr"]) {
     grid-template-columns: 1fr !important;
   }

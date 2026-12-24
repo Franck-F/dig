@@ -292,9 +292,11 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     return { status: 'error', error: 'ageRequired' };
   }
 
+  const fullName = String(formData.get('fullName') ?? '').trim().replace(/\s+/g, ' ');
+  const [parsedFirstName, ...parsedLastName] = fullName.split(' ');
   const parsed = signUpSchema.safeParse({
-    firstName: formData.get('firstName'),
-    lastName: formData.get('lastName'),
+    firstName: formData.get('firstName') ?? parsedFirstName,
+    lastName: formData.get('lastName') ?? parsedLastName.join(' '),
     email: formData.get('email'),
     password: formData.get('password'),
     role: formData.get('role'),

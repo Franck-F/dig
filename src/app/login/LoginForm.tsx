@@ -17,15 +17,6 @@ import {
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import styles from './LoginForm.module.css';
 
-// Each tuple: [translation key for label, UserRole enum value sent to server].
-// Partenaire was removed from public signup — partner accounts are
-// provisioned by an admin (different KYC + agreement flow).
-const ROLES = [
-  ['learner', 'STUDENT'],
-  ['mentor', 'MENTOR'],
-] as const;
-type RoleValue = (typeof ROLES)[number][1];
-
 const initialState: AuthState = { status: 'idle' };
 
 type OAuthEnabled = { google: boolean; discord: boolean; github: boolean };
@@ -682,13 +673,6 @@ export default function LoginForm({
   const nextPath =
     rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '';
   const [tab, setTab] = useState<'login' | 'signup'>(initialMode);
-  // Two independent products. The user must pick at least one. We
-  // intentionally start both OFF so signup is an explicit choice — the
-  // server validates and the submit button stays disabled until at
-  // least one is selected.
-  const [mentoraOn, setMentoratOn] = useState(false);
-  const [communityOn, setCommunityOn] = useState(false);
-  const [role, setRole] = useState<RoleValue>('STUDENT');
 
   const [loginState, loginAction, loginPending] = useActionState(signIn, initialState);
   const [signupState, signupAction, signupPending] = useActionState(signUp, initialState);
@@ -831,15 +815,12 @@ export default function LoginForm({
           </h2>
           <p className="dz-small" style={{ marginTop: 4 }}>{t('signupForm.subtitle')}</p>
           <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <div>
-                <label htmlFor="signup-firstname" className="dz-label">{t('signupForm.firstName')}</label>
-                <input id="signup-firstname" name="firstName" className="dz-input" required maxLength={80} autoComplete="given-name" />
-              </div>
-              <div>
-                <label htmlFor="signup-lastname" className="dz-label">{t('signupForm.lastName')}</label>
-                <input id="signup-lastname" name="lastName" className="dz-input" required maxLength={80} autoComplete="family-name" />
-              </div>
+            <input type="hidden" name="mentoraEnabled" value="1" />
+            <input type="hidden" name="communityEnabled" value="0" />
+            <input type="hidden" name="role" value="STUDENT" />
+            <div>
+              <label htmlFor="signup-fullname" className="dz-label">{t('signupForm.fullName')}</label>
+              <input id="signup-fullname" name="fullName" className="dz-input" required maxLength={161} autoComplete="name" />
             </div>
             <div>
               <label htmlFor="signup-email" className="dz-label">{t('signupForm.email')}</label>
@@ -857,68 +838,6 @@ export default function LoginForm({
                 showLabel={showPasswordLabel}
                 hideLabel={hidePasswordLabel}
               />
-            </div>
-            {/* Product access: Mentorat and Community are independent.
-                The user must pick at least one. The signUp action
-                validates and sets `mentoraEnabled` / `communityEnabled`
-                on the User row from these hidden inputs. */}
-            <div>
-              <span className="dz-label">{t('signupForm.access')}</span>
-              <input type="hidden" name="mentoraEnabled" value={mentoraOn ? '1' : '0'} />
-              <input type="hidden" name="communityEnabled" value={communityOn ? '1' : '0'} />
-              <input type="hidden" name="role" value={mentoraOn ? role : 'STUDENT'} />
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => setMentoratOn((v) => !v)}
-                  aria-pressed={mentoraOn}
-                  className={`dz-btn dz-btn-sm ${mentoraOn ? 'dz-btn-primary' : 'dz-btn-ghost'}`}
-                  style={{ justifyContent: 'flex-start', gap: 8 }}
-                >
-                  <span aria-hidden style={{ fontSize: 14 }}>{mentoraOn ? '✓' : '○'}</span>
-                  {t('signupForm.products.mentora')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCommunityOn((v) => !v)}
-                  aria-pressed={communityOn}
-                  className={`dz-btn dz-btn-sm ${communityOn ? 'dz-btn-primary' : 'dz-btn-ghost'}`}
-                  style={{ justifyContent: 'flex-start', gap: 8 }}
-                >
-                  <span aria-hidden style={{ fontSize: 14 }}>{communityOn ? '✓' : '○'}</span>
-                  {t('signupForm.products.community')}
-                </button>
-              </div>
-              {!mentoraOn && !communityOn && (
-                <p
-                  role="alert"
-                  style={{
-                    margin: '8px 0 0',
-                    fontSize: 12,
-                    color: '#d94e92',
-                    fontWeight: 600,
-                  }}
-                >
-                  {t('signupForm.products.atLeastOne')}
-                </p>
-              )}
-              {mentoraOn && (
-                <div style={{ marginTop: 12 }}>
-                  <span className="dz-label" style={{ fontSize: 12 }}>{t('signupForm.iAm')}</span>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 4 }}>
-                    {ROLES.map(([labelKey, value]) => (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => setRole(value)}
-                        className={`dz-btn dz-btn-sm ${value === role ? 'dz-btn-primary' : 'dz-btn-ghost'}`}
-                      >
-                        {t(`signupForm.roles.${labelKey}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
             {/* Honey-pot — invisible to humans, magnetic to naive bots that
                 fill every input by name. Server rejects on any non-empty
@@ -956,82 +875,28 @@ export default function LoginForm({
                 Saves vertical space without losing the dual-signal
                 (numeric year + self-declaration) that the server
                 cross-validates for RGPD Art. 8 compliance. */}
-            <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: 12, alignItems: 'flex-start' }}>
+            <div className={styles.signupDetails}>
               <div>
-                <label htmlFor="signup-birthyear" className="dz-label">
-                  {t('signupForm.birthYearLabel')}
-                </label>
-                <input
-                  id="signup-birthyear"
-                  name="birthYear"
-                  type="number"
-                  inputMode="numeric"
-                  className="dz-input"
-                  required
-                  min={1906}
-                  max={new Date().getFullYear() - 15}
-                  step={1}
-                  placeholder={t('signupForm.birthYearPlaceholder')}
-                  autoComplete="bday-year"
-                  style={{ width: '100%' }}
-                />
+                <label htmlFor="signup-birthyear" className="dz-label">{t('signupForm.birthYearLabel')}</label>
+                <input id="signup-birthyear" name="birthYear" type="number" inputMode="numeric" className="dz-input" required min={1906} max={new Date().getFullYear() - 15} step={1} placeholder={t('signupForm.birthYearPlaceholder')} autoComplete="bday-year" />
               </div>
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 8,
-                  cursor: 'pointer',
-                  fontSize: 12.5,
-                  color: '#3a2960',
-                  paddingTop: 24,
-                  lineHeight: 1.45,
-                }}
-              >
-                <input
-                  type="checkbox"
-                  name="ageOver15"
-                  value="1"
-                  required
-                  style={{ marginTop: 2, accentColor: '#7301FF', flexShrink: 0 }}
-                />
-                {/* `<contact>` tag in the i18n value renders as a real
-                    Link to /contact — keeps the legal text editable
-                    centrally without manual string concat in JSX. */}
-                <span>
-                  {t.rich('signupForm.ageDeclaration', {
-                    contact: (chunks) => (
-                      <Link
-                        href="/contact"
-                        style={{ color: '#7301FF', fontWeight: 600, textDecoration: 'underline' }}
-                      >
-                        {chunks}
-                      </Link>
-                    ),
-                  })}
-                </span>
+              <label className={styles.signupConsent}>
+                <input type="checkbox" name="ageOver15" value="1" required />
+                <span>{t('signupForm.termsCheckbox')}</span>
               </label>
             </div>
             <button
               type="submit"
-              // Disabled while pending OR until the user picked at least
-              // one product. The server validates too — this just keeps
-              // the affordance honest so users don't click and then read
-              // a server-side error.
-              disabled={signupPending || (!mentoraOn && !communityOn)}
+              disabled={signupPending}
               className="dz-btn dz-btn-primary dz-btn-lg"
               style={{
                 width: '100%',
                 marginTop: 4,
-                opacity: signupPending || (!mentoraOn && !communityOn) ? 0.55 : 1,
-                cursor: !mentoraOn && !communityOn ? 'not-allowed' : undefined,
+                opacity: signupPending ? 0.7 : 1,
               }}
             >
               {signupPending ? t('signupForm.submitting') : t('signupForm.submit')}
             </button>
-            <div className="dz-small" style={{ textAlign: 'center', fontSize: 11 }}>
-              {t('signupForm.terms')}
-            </div>
           </div>
           <div className="dz-divider" style={{ margin: '14px 0 10px' }}>
             <span className="dz-small">{t('loginForm.or')}</span>

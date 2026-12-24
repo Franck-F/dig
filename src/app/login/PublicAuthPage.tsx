@@ -11,8 +11,8 @@ export default async function PublicAuthPage({
   nextPath?: string;
 }) {
   const illustration = mode === 'login'
-    ? '/mentora/auth-login-illustration.png'
-    : '/mentora/auth-signup-illustration.png';
+    ? '/mentora/auth-login-illustration.svg'
+    : '/mentora/auth-signup-illustration.svg';
 
   return (
     <main id="main-content" className={styles.page}>
@@ -23,8 +23,8 @@ export default async function PublicAuthPage({
             className={styles.illustration}
             src={illustration}
             alt=""
-            width={1536}
-            height={1024}
+            width={mode === 'login' ? 793 : 800}
+            height={mode === 'login' ? 552 : 459}
             priority
             sizes="(max-width: 760px) 90vw, 48vw"
           />

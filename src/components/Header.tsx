@@ -22,6 +22,9 @@ const navLinks = [
 
 export default function Header() {
   const pathname = usePathname();
+  const routeWithoutPublicNavigation = pathname
+    .replace(/^\/(?:fr|en)(?=\/)/, '')
+    .replace(/\/$/, '');
   const { theme } = useTheme();
   const t = useTranslations('header');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -59,6 +62,13 @@ export default function Header() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- scroll listener → state sync
     setMenuOpen(false);
   }, [pathname]);
+
+  // Authentication is a focused flow with its own two-column layout.
+  // Keep the marketing navigation off these routes even if a shared
+  // public Frame happens to wrap them.
+  if (routeWithoutPublicNavigation === '/login' || routeWithoutPublicNavigation === '/signup') {
+    return null;
+  }
 
   return (
     <>
