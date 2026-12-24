@@ -12,7 +12,7 @@ export default async function MentorDirectoryCard({ mentor, initialSaved = false
   return <article className={styles.card}>
     <div className={styles.photoLink}>
       <Link href={`/mentora/${mentor.userId}`} className={styles.photoAnchor} aria-label={`Voir le profil de ${name}`}>
-        {mentor.photoUrl ? <Image className={styles.photo} src={mentor.photoUrl} alt="" width={420} height={260} /> : <span className={styles.placeholder} aria-hidden>{name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</span>}
+        {mentor.photoUrl ? <Image className={styles.photo} src={mentor.photoUrl} alt="" width={420} height={260} /> : <Image className={styles.photo} src="/mentora/mentoring-session.webp" alt="" width={420} height={260} />}
         <span className={styles.available}>{mentor.isAvailable ? t('available') : t('unavailable')}</span>
       </Link>
       {showSave && <SaveMentorButton mentorProfileId={mentor.mentorProfileId} initialSaved={initialSaved} labels={{ save: t('save'), remove: t('remove') }} />}

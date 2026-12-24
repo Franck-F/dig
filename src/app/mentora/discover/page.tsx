@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, Compass, UsersRound } from 'lucide-react';
+import { ArrowRight, Compass, Search, UsersRound } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
@@ -40,6 +40,12 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Pro
 
   return <div className={styles.page}>
     <script {...jsonLdScriptProps(breadcrumbJsonLd([{ name: 'Accueil', url: '/' }, { name: 'Mentora', url: '/mentora' }, { name: t('breadcrumb'), url: '/mentora/discover' }]))} />
+    <form className={styles.search} action="/mentora/discover" role="search">
+      <Search size={17} aria-hidden="true" />
+      <label className={styles.srOnly} htmlFor="mentor-search">Rechercher un mentor, une compétence ou un sujet</label>
+      <input id="mentor-search" type="search" name="q" defaultValue={filters.q ?? ''} placeholder="Rechercher un mentor, une compétence ou un sujet" />
+      <button type="submit">Rechercher</button>
+    </form>
     <header className={styles.header}>
       <div><p className={styles.kicker}><Compass size={14} /> {t('breadcrumb')}</p><h1>{t('title')} {t('titleHighlight')}</h1><p className={styles.subtitle}>{t('subtitle')}</p></div>
       <div className={styles.count}><UsersRound size={17} /><strong>{totalCount}</strong><span>{t('resultsCount', { count: totalCount })}</span></div>

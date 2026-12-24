@@ -1,11 +1,11 @@
 .sidebar { position: static; display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 12px; }
 .title { margin: 0; color: #202947; font-size: 18px; }
 .mobileHeader { display: none; }.mobileTitle { margin: 0; color: #202947; font-size: 16px; font-weight: 700; }
-.filtersBody { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 12px; }
-.filtersBody > div { min-width: 0; }.filtersBody > div:nth-child(5) { grid-column: span 2; }
+.filtersBody { display: grid; grid-template-columns: minmax(125px, 1.05fr) minmax(145px, 1.15fr) minmax(155px, auto) minmax(130px, .9fr) minmax(260px, 1.8fr) minmax(125px, .9fr) minmax(185px, 1.2fr); align-items: end; gap: 10px; }
+.filtersBody > div { min-width: 0; }
 .reactive { min-height: 42px; display: flex; align-items: center; gap: 8px; color: #434b63; font-size: 12px; cursor: pointer; }.reactive input { width: 16px; height: 16px; accent-color: var(--brand-violet-action); }
 .formatOptions { display: flex; flex-wrap: wrap; gap: 6px; }.formatOptions button { flex: 1 1 auto; }
-.actions { display: flex; gap: 8px; margin-top: 2px; align-self: end; }.apply,.reset { flex: 1; }
-@media (max-width: 1100px) { .filtersBody { grid-template-columns: repeat(3, minmax(0, 1fr)); }.filtersBody > div:nth-child(5) { grid-column: span 1; } }
+.actions { display: flex; gap: 6px; margin-top: 2px; align-self: end; }.apply,.reset { flex: 1; padding-inline: 8px !important; }
+@media (max-width: 1250px) { .filtersBody { grid-template-columns: repeat(3, minmax(0, 1fr)); }.filtersBody > div:nth-child(5) { grid-column: span 1; }.actions { grid-column: 2 / -1; } }
 @media (max-width: 760px) { .sidebar { gap: 0; padding: 14px; }.title { display: none; }.mobileHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; }.filtersBody { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 16px; }.sidebar[data-mobile-open='true'] .filtersBody { display: grid; }.mobileHeader button { flex: 0 0 auto; }.filtersBody > div:nth-child(5) { grid-column: 1 / -1; }.actions { grid-column: 1 / -1; } }
 @media (max-width: 450px) { .filtersBody { grid-template-columns: 1fr; }.filtersBody > div:nth-child(5) { grid-column: auto; }.reactive { min-height: 30px; } }
