@@ -476,6 +476,8 @@ export default function AppShell({
               type="button"
               onClick={toggleTheme}
               aria-label="Changer le thème"
+              aria-pressed={isDark}
+              title={isDark ? 'Passer au thème clair' : 'Passer au thème sombre'}
               style={{
                 width: 28,
                 height: 28,

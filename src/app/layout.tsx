@@ -125,11 +125,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script {...jsonLdScriptProps(websiteJsonLd())} />
       </head>
       <body className="font-signika antialiased" suppressHydrationWarning>
-        {/* Pre-hydration theme: avoid FOUC for users who previously opted
-            into the preferences cookie category. We only consult
-            localStorage if the consent record (digizelle-cookie-consent)
-            indicates `preferences === true`. Otherwise we leave the body
-            class untouched so React renders the default light theme.
+        {/* Pre-hydration theme: restore the explicit local appearance choice
+            before React paints, avoiding a flash of the default light theme.
             Placed at the start of <body> so document.body is defined. */}
         <script
           // Inline boot script — needs to run before React paints to
@@ -137,7 +134,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           // we control, no user input.
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var c=localStorage.getItem('digizelle-cookie-consent');if(!c)return;var p=JSON.parse(c);if(!p||p.preferences!==true)return;var t=localStorage.getItem('digizelle-theme');if(t==='dark')document.body.classList.add('dz-theme-dark');}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('digizelle-theme');if(t==='dark'){document.body.classList.add('dz-theme-dark');document.documentElement.dataset.theme='dark';}}catch(e){}})();`,
           }}
         />
         <NextIntlClientProvider locale={locale} messages={messages}>

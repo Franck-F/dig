@@ -1,7 +1,6 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { useCookieConsent } from './CookieConsentProvider';
 
 type Theme = 'light' | 'dark';
 
@@ -16,24 +15,20 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = 'digizelle-theme';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const { consent, isHydrated } = useCookieConsent();
   const [theme, setThemeState] = useState<Theme>('light');
   // Track whether we've already pulled an initial value, so that toggling
   // consent later doesn't clobber the user's current in-session theme.
   const [didInit, setDidInit] = useState(false);
 
-  // Initial read: only consult localStorage if preferences consent is granted,
-  // and only to restore an explicit user choice. With no saved choice the
-  // default at launch is always light (we deliberately ignore the system's
-  // prefers-color-scheme so the app opens in light mode by default).
+  // Restore an explicit theme choice. With no saved choice the default is
+  // light; the operating system preference is deliberately not inferred.
   // SSR has no DOM/localStorage; the post-mount effect is the only
   // place we can read them, hence setState-in-effect is intrinsic.
   useEffect(() => {
-    if (didInit || !isHydrated) return;
+    if (didInit) return;
     if (typeof window === 'undefined') return;
 
-    const allowStorage = consent?.preferences === true;
-    if (allowStorage) {
+    try {
       const saved = window.localStorage.getItem(STORAGE_KEY) as Theme | null;
       if (saved === 'dark' || saved === 'light') {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage theme → state sync
@@ -41,31 +36,27 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setDidInit(true);
         return;
       }
+    } catch {
+      // Storage can be unavailable in restricted browser contexts.
     }
     setDidInit(true);
-  }, [consent, isHydrated, didInit]);
+  }, [didInit]);
 
-  // Apply theme to body, and persist only when preferences consent allows it.
+  // The theme is an explicit, local appearance choice. Apply it to the whole
+  // document and keep it across navigation and reloads.
   useEffect(() => {
     if (typeof document === 'undefined') return;
     document.body.classList.toggle('dz-theme-dark', theme === 'dark');
+    document.documentElement.dataset.theme = theme;
 
-    if (!isHydrated) return;
-    if (consent?.preferences === true) {
+    if (didInit) {
       try {
         window.localStorage.setItem(STORAGE_KEY, theme);
       } catch {
         /* noop */
       }
-    } else {
-      // No consent: ensure no stale theme remains in storage.
-      try {
-        window.localStorage.removeItem(STORAGE_KEY);
-      } catch {
-        /* noop */
-      }
     }
-  }, [theme, consent, isHydrated]);
+  }, [theme, didInit]);
 
   const setTheme = useCallback((t: Theme) => setThemeState(t), []);
   const toggleTheme = useCallback(() => setThemeState((t) => (t === 'dark' ? 'light' : 'dark')), []);
