@@ -31,14 +31,6 @@ export default async function MentorOverview({ profile }: { profile: Extract<Cur
       <div className={styles.welcomeArt} aria-hidden="true"><div className={styles.artHalo} /><div className={styles.artDesk}><span /><UsersRound size={52} strokeWidth={1.3} /></div><div className={styles.artPlant}><i /><i /><i /><i /></div></div>
     </section>
 
-    <nav className={styles.homeTabs} aria-label={t('homeSections')}>
-      <Link href="/mentora/dashboard" aria-current="page">{t('overviewTab')}</Link>
-      <Link href="/mentora/dashboard/sessions">{t('sessionsTab')}</Link>
-      <Link href="/mentora/dashboard/messages">{t('messagesTab')}</Link>
-      <Link href="/mentora/dashboard/profile/edit">{t('manageProfile')}</Link>
-      <Link href="/mentora/dashboard/help">{t('helpTab')}</Link>
-    </nav>
-
     {isNew && <section className={styles.start} aria-labelledby="getting-started-title"><div className={styles.sectionHeading}><div><p className={styles.kicker}>MENTORA</p><h2 id="getting-started-title">{t('mentorGettingStarted')}</h2></div></div><div className={styles.steps}>
       <Link className={styles.step} href="/mentora/dashboard/profile/edit"><span className={styles.stepNumber}>01</span><span className={styles.stepIcon}><UsersRound size={20} /></span><span className={styles.stepText}><strong>{t('mentorStepProfile')}</strong><small>{t('mentorStepProfileBody')}</small></span><ArrowRight size={16} className={styles.stepArrow} /></Link>
       <Link className={styles.step} href="/mentora/dashboard/requests"><span className={styles.stepNumber}>02</span><span className={styles.stepIcon}><MessageCircle size={20} /></span><span className={styles.stepText}><strong>{t('mentorStepRequests')}</strong><small>{t('mentorStepRequestsBody')}</small></span><ArrowRight size={16} className={styles.stepArrow} /></Link>

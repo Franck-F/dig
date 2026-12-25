@@ -7,7 +7,7 @@ import { targetFor } from '@/components/notifications/targetFor';
 import { MENTORA_NOTIFICATION_TYPES } from '@/lib/mentora/notification-types';
 
 import AppShell, { type AppShellNavItem } from '@/components/app-shell/AppShell';
-import MentoraWorkspaceHeader from '@/components/app-shell/MentoraWorkspaceHeader';
+import MentoraSectionNav from '@/components/app-shell/MentoraSectionNav';
 import { auth, signOut } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { getCurrentRoleProfile } from '@/lib/mentora/current-profile';
@@ -212,15 +212,7 @@ export default async function MentoratDashboardLayout({ children }: { children: 
     >
       {kind === 'none' && (isAdmin ? <AdminNoProfileBanner /> : <NoProfileBanner />)}
       <div className="dz-mentora-workspace-content" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        {kind !== 'none' && (
-          <MentoraWorkspaceHeader
-            name={displayName}
-            role={subLabel}
-            photoUrl={roleProfile.mentorProfile?.photoUrl ?? roleProfile.menteeProfile?.photoUrl ?? null}
-            headline={roleProfile.mentorProfile?.headline ?? null}
-            profileHref="/mentora/dashboard/profile/edit"
-          />
-        )}
+        {kind !== 'none' && <MentoraSectionNav role={kind} />}
         {children}
       </div>
     </AppShell>

@@ -63,14 +63,6 @@ export default async function MenteeOverview({ profile }: { profile: Extract<Cur
       <div className={styles.welcomeArt} aria-hidden="true"><div className={styles.artHalo} /><div className={styles.artDesk}><span /><BookOpenCheck size={52} strokeWidth={1.3} /></div><div className={styles.artPlant}><i /><i /><i /><i /></div><Sparkles className={styles.artSparkle} size={22} /></div>
     </section>
 
-    <nav className={styles.homeTabs} aria-label={t('homeSections')}>
-      <Link href="/mentora/dashboard" aria-current="page">{t('overviewTab')}</Link>
-      <Link href="/mentora/dashboard/learning">{t('learningTab')}</Link>
-      <Link href="/mentora/dashboard/sessions">{t('sessionsTab')}</Link>
-      <Link href="/mentora/dashboard/messages">{t('messagesTab')}</Link>
-      <Link href="/mentora/dashboard/help">{t('helpTab')}</Link>
-    </nav>
-
     <div className={styles.dashboardColumns}>
       <div className={styles.dashboardMain}>
     {isNew ? <section className={styles.start} aria-labelledby="getting-started-title">

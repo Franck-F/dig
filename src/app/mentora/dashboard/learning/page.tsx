@@ -28,7 +28,6 @@ export default async function LearningPage() {
     const percent = goals.length ? Math.round((achieved / goals.length) * 100) : 0;
     return <main className={styles.page}>
       <header className={styles.heading}><p>{t('eyebrow')}</p><h1>{t('title')}</h1><span>{t('subtitle')}</span></header>
-      <nav className={styles.tabs} aria-label={t('navigation')}><Link href="/mentora/dashboard">{t('overview')}</Link><Link href="/mentora/dashboard/learning" aria-current="page">{t('title')}</Link><Link href="/mentora/dashboard/sessions">{t('sessions')}</Link><Link href="/mentora/dashboard/messages">{t('messages')}</Link><Link href="/mentora/dashboard/help">{t('helpTab')}</Link></nav>
       <section className={styles.summary}>
         <div className={styles.summaryTitle}><span><Target size={19} /></span><div><h2>{t('progressTitle')}</h2><p>{t('progressIntro')}</p></div></div>
         <div className={styles.stats}><div><strong>{achieved}<small>/{goals.length}</small></strong><span>{t('goalsDone')}</span></div><div><strong>{completedCount}</strong><span>{t('sessionsDone')}</span></div><div><strong>{percent}%</strong><span>{t('overall')}</span></div></div>

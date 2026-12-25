@@ -23,10 +23,16 @@ const RATINGS: Array<{ value: string; key: string }> = [
  * which triggers a server re-render of the parent RSC.
  */
 export default function DiscoverFilters() {
+  const params = useSearchParams();
+  const searchKey = params.toString();
+  return <FilterControls key={searchKey} searchKey={searchKey} />;
+}
+
+function FilterControls({ searchKey }: { searchKey: string }) {
   const t = useTranslations('mentora.discover.filters');
   const tCat = useTranslations('mentora.skillCategories');
   const router = useRouter();
-  const params = useSearchParams();
+  const params = new URLSearchParams(searchKey);
   const [pending, startTransition] = useTransition();
   const [mobileOpen, setMobileOpen] = useState(false);
 
