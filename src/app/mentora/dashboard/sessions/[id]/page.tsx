@@ -2,138 +2,135 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import {
+  ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, Clock3,
+  ExternalLink, FileText, MessageCircle, Video,
+} from 'lucide-react';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
-import StatusPill from '../../_components/StatusPill';
-import { fmtDateTime } from '../../_components/format';
 import { getViewerFormat } from '@/lib/mentora/viewer-format';
+import { fmtDate, fmtDateTime } from '../../_components/format';
+import StatusPill from '../../_components/StatusPill';
+import { trainingsFor, computeTrainingProgress } from '@/lib/mentora/trainings';
 import SessionActions from './SessionActions';
-import { CalendarDays, CheckCircle2, Clock3, MapPin, Video, ArrowRight } from 'lucide-react';
 import styles from './session.module.css';
-import AddToCalendar from './AddToCalendar';
 
-/**
- * Session detail page.
- *
- * Auth check: caller must be the mentor or the mentee on the parent
- * mentorship — anything else → notFound().
- *
- * The page renders summary info + (when applicable) the join button, then
- * defers all mutating UI (cancel, reschedule, complete, notes, review CTA)
- * to the `SessionActions` client island.
- */
-export default async function SessionDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const session = await auth();
-  if (!session?.user?.id) redirect('/login?next=/mentora/dashboard/sessions');
+function displayName(user: { name: string | null; firstName: string | null; lastName: string | null; email: string }) {
+  return user.name ?? ([user.firstName, user.lastName].filter(Boolean).join(' ').trim() || user.email);
+}
+function initials(name: string) { return name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase() || 'M'; }
 
-  const { id } = await params;
-  const userId = session.user.id;
-  const viewerFormat = await getViewerFormat(userId);
-  const t = await getTranslations('mentora.sessions.detail');
-  const tShared = await getTranslations('mentora.sessions');
-
+export default async function SessionDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const [{ id }, userSession] = await Promise.all([params, auth()]);
+  if (!userSession?.user?.id) redirect(`/login?next=/mentora/dashboard/sessions/${id}`);
+  const userId = userSession.user.id;
+  const [viewerFormat, t, tShared] = await Promise.all([
+    getViewerFormat(userId),
+    getTranslations('mentora.sessions.detail'),
+    getTranslations('mentora.sessions'),
+  ]);
   const s = await prisma.session.findUnique({
     where: { id },
-    include: {
-      mentorship: {
-        include: {
-          mentorProfile: { include: { user: true } },
-          menteeProfile: { include: { user: true } },
-          goals: { orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } },
-        },
-      },
-    },
+    include: { mentorship: { include: {
+      mentorProfile: { include: { user: true } },
+      menteeProfile: { include: { user: true } },
+      goals: { orderBy: { createdAt: 'asc' }, include: { skill: { select: { name: true } } } },
+    } } },
   });
   if (!s) notFound();
-
   const iAmMentor = s.mentorship.mentorProfile.userId === userId;
   const iAmMentee = s.mentorship.menteeProfile.userId === userId;
   if (!iAmMentor && !iAmMentee) notFound();
 
-  // Has the mentee already left a review for this session?
-  const myReview = iAmMentee
-    ? await prisma.review.findFirst({
-        where: { sessionId: s.id, authorUserId: userId },
-        select: { id: true },
-      })
-    : null;
-
-  const otherUser = iAmMentor ? s.mentorship.menteeProfile.user : s.mentorship.mentorProfile.user;
-  const otherName =
-    otherUser.name ??
-    ([otherUser.firstName, otherUser.lastName].filter(Boolean).join(' ').trim() ||
-      otherUser.email);
-  const statusKey = mapStatus(s.status);
-  const formatKey = mapFormat(s.format);
-  const isPast = new Date(s.scheduledAt).getTime() < Date.now();
-  const canMarkComplete = iAmMentor && s.status === 'SCHEDULED' && isPast;
-  const canReview = iAmMentee && s.status === 'COMPLETED' && !myReview;
   const mentor = s.mentorship.mentorProfile;
-  const otherProfilePhoto = iAmMentor ? s.mentorship.menteeProfile.photoUrl : mentor.photoUrl;
-  const nextSession = s.status === 'SCHEDULED' ? null : await prisma.session.findFirst({
-    where: { mentorshipId: s.mentorshipId, status: 'SCHEDULED', scheduledAt: { gte: new Date() }, id: { not: s.id } },
-    orderBy: { scheduledAt: 'asc' }, select: { id: true, scheduledAt: true, agenda: true },
-  });
-  const initials = otherName.split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase();
-  const formatLabel = tShared(`formatLabels.${formatKey}`);
-  const mentorName = mentor.user.name ?? ([mentor.user.firstName, mentor.user.lastName].filter(Boolean).join(' ').trim() || mentor.user.email);
+  const mentorName = displayName(mentor.user);
+  const otherProfile = iAmMentor ? s.mentorship.menteeProfile : mentor;
+  const otherName = displayName(otherProfile.user);
+  const statusKey = ({ SCHEDULED: 'scheduled', IN_PROGRESS: 'inProgress', COMPLETED: 'completed', CANCELLED: 'cancelled', NO_SHOW: 'noShow' } as const)[s.status];
+  const formatKey = ({ REMOTE_VIDEO: 'remoteVideo', IN_PERSON: 'inPerson', PHONE: 'phone' } as const)[s.format];
   const sessionTitle = s.agenda?.split('\n').map((line) => line.trim()).find(Boolean) ?? tShared('card.untitled');
+  const myReview = iAmMentee ? await prisma.review.findFirst({ where: { sessionId: s.id, authorUserId: userId }, select: { id: true, rating: true } }) : null;
+  const canComplete = iAmMentor && s.status === 'SCHEDULED' && s.scheduledAt.getTime() < Date.now();
+  const canReview = iAmMentee && s.status === 'COMPLETED' && !myReview;
+  const next = s.status === 'SCHEDULED' || s.status === 'IN_PROGRESS'
+    ? s
+    : await prisma.session.findFirst({
+        where: { mentorshipId: s.mentorshipId, id: { not: s.id }, status: { in: ['SCHEDULED', 'IN_PROGRESS'] }, scheduledAt: { gte: new Date() } },
+        orderBy: { scheduledAt: 'asc' },
+      });
+  const trainings = trainingsFor(iAmMentor ? 'mentor' : 'mentee');
+  const completedTrainings = await prisma.mentoraTrainingCompletion.findMany({ where: { userId }, select: { moduleSlug: true } });
+  const completedSlugs = new Set(completedTrainings.map((row) => row.moduleSlug));
+  const progress = computeTrainingProgress(trainings, completedSlugs);
+  const nextTraining = trainings.find((item) => !completedSlugs.has(item.slug)) ?? trainings[0];
+  const resources = await prisma.resource.findMany({
+    where: { audience: { in: ['MENTORA', 'BOTH'] }, archivedAt: null },
+    orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
+    take: 3,
+    select: { id: true, title: true, url: true, kind: true, category: true },
+  });
 
-  return (
-    <main className={styles.page}>
-      <Link href="/mentora/dashboard/sessions" className={styles.back}>← {t('backToSessions')}</Link>
-      {s.status === 'SCHEDULED' && <section className={styles.confirmation}>
-        <span><CheckCircle2 size={22} /></span><div><h1>Réservation confirmée</h1><p>Votre session avec {mentorName} est enregistrée. Aucun paiement n’est demandé.</p></div>
-        <div className={styles.confirmActions}><AddToCalendar title={sessionTitle} startIso={s.scheduledAt.toISOString()} durationMinutes={s.durationMinutes} location={s.meetingUrl ?? s.location ?? formatLabel} />{s.meetingUrl && <a className={styles.primary} href={s.meetingUrl} target="_blank" rel="noopener noreferrer"><Video size={15} />{t('joinCta')}</a>}</div>
-      </section>}
-      <header className={styles.hero}>
-        <div className={styles.person}>
-          <span className={styles.avatar}>{otherProfilePhoto ? <Image src={otherProfilePhoto} alt="" fill unoptimized sizes="56px" /> : initials || 'M'}</span>
-          <div><p>{t('sessionWith')}</p><h1>{otherName}</h1><span>{mentor.headline}</span></div>
-        </div>
-        <div className={styles.heroStatus}><StatusPill status={s.status} label={tShared(`statusLabels.${statusKey}`)} /><span>{sessionTitle}</span></div>
-        <div className={styles.heroActions}><Link href={`/mentora/dashboard/mentorships/${s.mentorshipId}?tab=sessions`} className={styles.secondary}>{t('mentorshipLink')} <ArrowRight size={14} /></Link></div>
-      </header>
-      <nav className={styles.tabs} aria-label={t('sectionsLabel')}><a href="#overview" aria-current="page">{t('overviewTab')}</a><a href="#notes">{t('notesTab')}</a><a href="#goals">{t('goalsTab')}</a><a href="#actions">{t('actionsTab')}</a></nav>
-      <section className={styles.meta} id="overview">
-        <div><CalendarDays size={17} /><span><small>{t('whenLabel')}</small><strong>{fmtDateTime(s.scheduledAt, viewerFormat)}</strong></span></div>
-        <div><Clock3 size={17} /><span><small>{t('durationLabel')}</small><strong>{tShared('card.duration', { minutes: s.durationMinutes })}</strong></span></div>
-        <div>{s.format === 'IN_PERSON' ? <MapPin size={17} /> : <Video size={17} />}<span><small>{t('formatLabel')}</small><strong>{formatLabel}{s.location ? ` · ${s.location}` : ''}</strong></span></div>
-      </section>
-      <div className={styles.columns}>
-        <div className={styles.mainColumn}>
-          <section className={styles.card}><header><div><p>{t('agendaEyebrow')}</p><h2>{t('agendaLabel')}</h2></div></header><p className={styles.agenda}>{s.agenda || t('agendaEmpty')}</p>{s.status === 'CANCELLED' ? <p className={styles.notice}>{t('cancelledHint')}</p> : null}{s.status === 'COMPLETED' ? <p className={styles.notice}>{t('completedHint')}</p> : null}</section>
-          <section className={styles.card} id="notes"><header><div><p>{t('notesEyebrow')}</p><h2>{t('notesTitle')}</h2></div></header><SessionActions sessionId={s.id} status={s.status} isMentor={iAmMentor} isMentee={iAmMentee} canComplete={canMarkComplete} canReview={canReview} sharedNotes={s.sharedNotes ?? ''} privateNotes={s.mentorNotesPrivate ?? ''} meetingUrl={s.meetingUrl} /></section>
-        </div>
-        <aside className={styles.sideColumn}>
-          <section className={styles.card} id="goals"><header><div><p>{t('progressEyebrow')}</p><h2>{t('goalsTab')}</h2></div></header>{s.mentorship.goals.length ? <ul className={styles.goals}>{s.mentorship.goals.map((goal) => <li key={goal.id}><span className={goal.isAchieved ? styles.goalDone : styles.goalIcon}>{goal.isAchieved ? <CheckCircle2 size={16} /> : <Clock3 size={16} />}</span><span><strong>{goal.description}</strong>{goal.skill ? <small>{goal.skill.name}</small> : null}</span></li>)}</ul> : <p className={styles.muted}>{t('goalsEmpty')}</p>}</section>
-          {nextSession ? <section className={styles.next}><p>{t('nextSessionEyebrow')}</p><h2>{nextSession.agenda?.split('\n')[0] || t('title')}</h2><span>{fmtDateTime(nextSession.scheduledAt, viewerFormat)}</span><Link href={`/mentora/dashboard/sessions/${nextSession.id}`}>{t('nextSessionCta')} →</Link></section> : null}
-        </aside>
+  const statusLabel = tShared(`statusLabels.${statusKey}`);
+  const formatLabel = tShared(`formatLabels.${formatKey}`);
+  const liveHref = `/mentora/dashboard/sessions/${s.id}/live`;
+  return <main className={styles.page}>
+    <Link href="/mentora/dashboard/sessions" className={styles.back}>← {t('backToSessions')}</Link>
+
+    <section className={styles.sessionBar} aria-label={t('title')}>
+      <div className={styles.sessionIdentity}>
+        <span className={styles.avatar}>{otherProfile.photoUrl ? <Image src={otherProfile.photoUrl} alt="" fill unoptimized sizes="44px" /> : initials(otherName)}</span>
+        <div className={styles.sessionName}><div className={styles.titleLine}><h1>{tShared('card.with', { name: otherName })}</h1><StatusPill status={s.status} label={statusLabel} /></div><p>{sessionTitle} · {tShared('card.duration', { minutes: s.durationMinutes })}</p></div>
       </div>
-      <div id="actions" className={styles.actionFooter}><Link href={`/mentora/dashboard/mentorships/${s.mentorshipId}?tab=sessions`}>← {t('mentorshipLink')}</Link></div>
-    </main>
-  );
+      <div className={styles.barMeta}><CalendarDays size={15} /><span>{fmtDate(s.scheduledAt, viewerFormat)}</span></div>
+      <div className={styles.barMeta}><Clock3 size={15} /><span>{fmtDateTime(s.scheduledAt, viewerFormat).split('·').pop()?.trim()} · {tShared('card.duration', { minutes: s.durationMinutes })}</span></div>
+      {next?.meetingUrl && <a className={styles.detailsLink} href={next.meetingUrl} target="_blank" rel="noopener noreferrer">{t('joinCta')} <ArrowUpRight size={14} /></a>}
+    </section>
+
+    <div className={styles.columns}>
+      <div className={styles.mainColumn}>
+        <section className={styles.panel} id="notes">
+          <header className={styles.panelHeader}><div className={styles.sectionTitle}><FileText size={16} /><h2>{t('notesTitle')}</h2></div><span className={styles.visibility}>{iAmMentor ? t('notesPrivate') : t('notesShared')}</span></header>
+          <SessionActions sessionId={s.id} status={s.status} isMentor={iAmMentor} isMentee={iAmMentee} canComplete={canComplete} canReview={canReview} sharedNotes={s.sharedNotes ?? ''} privateNotes={s.mentorNotesPrivate ?? ''} meetingUrl={s.meetingUrl} />
+        </section>
+
+        <section className={styles.panel}>
+          <header className={styles.panelHeader}><div className={styles.sectionTitle}><BookOpen size={16} /><h2>Ressources utiles</h2></div><Link href="/mentora/dashboard/resources">Toute la bibliothèque <ArrowUpRight size={14} /></Link></header>
+          {resources.length ? <ul className={styles.resourceList}>{resources.map((resource) => <li key={resource.id}><span className={styles.resourceIcon}><FileText size={15} /></span><span className={styles.resourceCopy}><strong>{resource.title}</strong><small>{resource.category.replaceAll('_', ' ')} · {resource.kind}</small></span><a href={resource.url} target="_blank" rel="noopener noreferrer" aria-label={`Ouvrir ${resource.title}`}><ExternalLink size={15} /></a></li>)}</ul> : <p className={styles.emptyInline}>Aucune ressource disponible pour le moment.</p>}
+        </section>
+
+        <section className={styles.panel}>
+          <header className={styles.panelHeader}><div className={styles.sectionTitle}><CheckCircle2 size={16} /><h2>Objectifs du mentorat</h2></div><Link href={`/mentora/dashboard/mentorships/${s.mentorshipId}?tab=goals`}>Voir le mentorat <ArrowUpRight size={14} /></Link></header>
+          {s.mentorship.goals.length ? <div className={styles.goalGrid}>{s.mentorship.goals.slice(0, 3).map((goal) => <article className={styles.goal} key={goal.id}><strong>{goal.description}</strong><span>{goal.isAchieved ? 'Atteint' : 'À poursuivre'}{goal.skill ? ` · ${goal.skill.name}` : ''}</span></article>)}</div> : <p className={styles.emptyInline}>{t('goalsEmpty')}</p>}
+        </section>
+        <p className={styles.footnote}><CheckCircle2 size={15} /> Vous pourrez retrouver vos notes dans l’historique de cette session.</p>
+      </div>
+
+      <aside className={styles.sideColumn}>
+        <section className={styles.sideCard}>
+          <header className={styles.panelHeader}><div className={styles.sectionTitle}><CalendarDays size={16} /><h2>Prochaine session</h2></div></header>
+          {next ? <>
+            <div className={styles.mentorMini}><span className={styles.avatar}>{mentor.photoUrl ? <Image src={mentor.photoUrl} alt="" fill unoptimized sizes="42px" /> : initials(mentorName)}</span><div><strong>{mentorName}</strong><small>{mentor.headline || formatLabel}</small></div><span className={styles.upcomingPill}>{next.id === s.id ? 'Session' : 'À venir'}</span></div>
+            <div className={styles.sideMeta}><CalendarDays size={14} /><span>{fmtDate(next.scheduledAt, viewerFormat)}</span></div><div className={styles.sideMeta}><Clock3 size={14} /><span>{fmtDateTime(next.scheduledAt, viewerFormat).split('·').pop()?.trim()} · {tShared('card.duration', { minutes: next.durationMinutes })}</span></div>
+            <div className={styles.sideMeta}><Video size={14} /><span>{next.format === 'IN_PERSON' ? next.location || tShared('formatLabels.inPerson') : next.format === 'PHONE' ? tShared('formatLabels.phone') : 'Visio'}</span></div>
+            {next.meetingUrl && <a className={styles.meetingLink} href={next.meetingUrl} target="_blank" rel="noopener noreferrer"><Video size={15} /><span><strong>Rejoindre la visio</strong><small>Ouvrir le lien de la session</small></span><ArrowUpRight size={14} /></a>}
+            <div className={styles.sideActions}>{next.meetingUrl && <Link className={styles.primaryAction} href={liveHref}><Video size={14} /> Rejoindre</Link>}<Link className={styles.secondaryAction} href={`/mentora/dashboard/sessions/${next.id}`}>Détails</Link></div>
+          </> : <p className={styles.emptyInline}>Aucune autre session planifiée.</p>}
+        </section>
+
+        <section className={styles.sideCard}>
+          <header className={styles.panelHeader}><div className={styles.sectionTitle}><StarIcon /><h2>Votre avis</h2></div></header>
+          {canReview ? <><p className={styles.sideCopy}>Votre retour aide les autres mentoré·es à trouver le bon mentor.</p><Link className={styles.primaryAction} href={`/mentora/dashboard/sessions/${s.id}/review`}><MessageCircle size={14} /> Partager mon avis</Link></> : myReview ? <p className={styles.sideCopy}>Votre note : <strong className={styles.reviewRating}>★ {myReview.rating}/5</strong></p> : <p className={styles.sideCopy}>{s.status === 'COMPLETED' ? 'Un avis sera possible après une session avec votre mentor.' : 'Vous pourrez partager votre avis une fois la session terminée.'}</p>}
+        </section>
+
+        <section className={styles.sideCard}>
+          <header className={styles.panelHeader}><div className={styles.sectionTitle}><BookOpen size={16} /><h2>Continuer votre parcours</h2></div></header>
+          <div className={styles.learningProgress}><div><strong>{progress.percent}%</strong><span>du parcours réalisé</span></div><div className={styles.progressTrack}><span style={{ width: `${progress.percent}%` }} /></div></div>
+          {nextTraining && <div className={styles.nextTraining}><span className={styles.resourceIcon}><BookOpen size={15} /></span><div><strong>{nextTraining.title}</strong><small>{progress.done}/{progress.total} modules terminés · {nextTraining.durationMin} min</small></div></div>}
+          <Link className={styles.secondaryAction} href="/mentora/dashboard/resources">Ouvrir mon parcours <ArrowUpRight size={14} /></Link>
+        </section>
+      </aside>
+    </div>
+  </main>;
 }
 
-function mapStatus(s: string) {
-  switch (s) {
-    case 'SCHEDULED': return 'scheduled';
-    case 'IN_PROGRESS': return 'inProgress';
-    case 'COMPLETED': return 'completed';
-    case 'CANCELLED': return 'cancelled';
-    case 'NO_SHOW': return 'noShow';
-    default: return 'scheduled';
-  }
-}
-function mapFormat(f: string) {
-  switch (f) {
-    case 'REMOTE_VIDEO': return 'remoteVideo';
-    case 'IN_PERSON': return 'inPerson';
-    case 'PHONE': return 'phone';
-    default: return 'remoteVideo';
-  }
-}
+function StarIcon() { return <span aria-hidden="true" className={styles.starIcon}>★</span>; }

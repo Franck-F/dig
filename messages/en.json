@@ -3438,9 +3438,26 @@
       "rateTitle": "Leave your review",
       "rateSubtitle": "Your feedback helps other mentees make a choice.",
       "rateLabel": "Rating",
+      "appreciated": "What did you like most? (optional)",
+      "categories": {
+        "expertise": "Knowledge & expertise",
+        "communication": "Communication",
+        "structure": "Session structure",
+        "guidance": "Guidance & support",
+        "other": "Other"
+      },
+      "ratingLabels": {
+        "poor": "Poor",
+        "fair": "Fair",
+        "good": "Good",
+        "veryGood": "Very good",
+        "excellent": "Excellent"
+      },
       "commentLabel": "Comment (optional)",
       "commentPlaceholder": "Describe your experience…",
       "isPublicLabel": "Make the review public on the mentor's profile",
+      "privateReview": "This review is private and visible only to you.",
+      "noComment": "You did not add a comment to this review.",
       "skip": "Skip and continue",
       "submit": "Publish my review",
       "submitting": "Publishing…",

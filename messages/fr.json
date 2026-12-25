@@ -1834,9 +1834,26 @@
       "rateTitle": "Laissez votre avis",
       "rateSubtitle": "Votre retour aide les autres mentoré·es à choisir.",
       "rateLabel": "Note",
+      "appreciated": "Qu’avez-vous le plus apprécié ? (optionnel)",
+      "categories": {
+        "expertise": "Savoir-faire & expertise",
+        "communication": "Communication",
+        "structure": "Structure de la session",
+        "guidance": "Conseils & accompagnement",
+        "other": "Autre"
+      },
+      "ratingLabels": {
+        "poor": "Insuffisant",
+        "fair": "Passable",
+        "good": "Bien",
+        "veryGood": "Très bien",
+        "excellent": "Excellent"
+      },
       "commentLabel": "Commentaire (optionnel)",
       "commentPlaceholder": "Décrivez votre expérience…",
       "isPublicLabel": "Rendre l'avis public sur le profil du mentor",
+      "privateReview": "Cet avis est privé et visible uniquement par vous.",
+      "noComment": "Vous n’avez pas ajouté de commentaire à cet avis.",
       "skip": "Passer et continuer",
       "submit": "Publier mon avis",
       "submitting": "Publication…",
