@@ -635,6 +635,12 @@
 body:has(.dz-app-shell[data-product="mentora"]) { overflow-x: hidden; }
 .dz-app-shell[data-product="mentora"] .dz-app-shell-grid {
   grid-template-columns: 248px minmax(0, 1fr) !important;
+  width: 100%;
+  min-width: 0;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-shell-grid > main {
+  grid-column: 2;
+  width: 100%;
   min-width: 0;
 }
 .dz-app-shell[data-product="mentora"] .dz-app-sidebar {
@@ -819,6 +825,9 @@ body:has(.dz-app-shell[data-product="mentora"]) { overflow-x: hidden; }
 }
 
 @media (max-width: 960px) {
+  .dz-app-shell[data-product="mentora"] .dz-app-shell-grid > main {
+    grid-column: 1;
+  }
   .dz-app-shell[data-product="mentora"] .dz-app-sidebar {
     width: min(300px, 86vw);
     padding: 22px 16px !important;

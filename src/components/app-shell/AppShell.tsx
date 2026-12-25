@@ -732,6 +732,7 @@ export default function AppShell({
         @media (min-width: 961px) {
           .dz-app-shell-grid {
             grid-template-columns: 260px minmax(0, 1fr) !important;
+            width: 100%;
           }
           .dz-app-sidebar {
             position: fixed !important;
@@ -743,8 +744,9 @@ export default function AppShell({
             z-index: 40;
             box-sizing: border-box;
           }
-          .dz-app-main {
+          .dz-app-shell-grid > main {
             grid-column: 2;
+            width: 100%;
             min-width: 0;
           }
         }
