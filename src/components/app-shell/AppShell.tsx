@@ -727,6 +727,28 @@ export default function AppShell({
       </div>
 
       <style jsx>{`
+        /* Keep the application navigation anchored while the main page scrolls.
+           The sidebar becomes an overlay drawer on tablet and phone below. */
+        @media (min-width: 961px) {
+          .dz-app-shell-grid {
+            grid-template-columns: 260px minmax(0, 1fr) !important;
+          }
+          .dz-app-sidebar {
+            position: fixed !important;
+            inset: 0 auto 0 0;
+            width: 260px;
+            height: 100vh;
+            height: 100dvh;
+            align-self: stretch;
+            z-index: 40;
+            box-sizing: border-box;
+          }
+          .dz-app-main {
+            grid-column: 2;
+            min-width: 0;
+          }
+        }
+
         @media (max-width: 960px) {
           .dz-app-shell-grid {
             grid-template-columns: 1fr !important;

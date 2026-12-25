@@ -375,7 +375,7 @@ export default async function SessionsListingPage({
                       textDecoration: 'none',
                     }}
                   >
-                    {t('card.rescheduleCta')}
+                    {t('card.openCta')}
                   </Link>
                   {canJoin ? (
                     <a
@@ -395,26 +395,7 @@ export default async function SessionsListingPage({
                     >
                       {t('card.joinCta')}
                     </a>
-                  ) : (
-                    <Link
-                      href={`/mentora/dashboard/sessions/${s.id}`}
-                      style={{
-                        padding: '8px 16px',
-                        borderRadius: 10,
-                        border: 'none',
-                        background:
-                          tab === 'upcoming'
-                            ? "var(--brand-violet-action)"
-                            : 'rgba(115,1,255,0.10)',
-                        color: tab === 'upcoming' ? 'white' : '#7301FF',
-                        fontSize: 12,
-                        fontWeight: 700,
-                        textDecoration: 'none',
-                      }}
-                    >
-                      {tab === 'upcoming' ? t('card.joinCta') : t('card.openCta')}
-                    </Link>
-                  )}
+                  ) : null}
                 </div>
               </article>
             );

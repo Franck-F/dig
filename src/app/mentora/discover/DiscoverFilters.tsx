@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { mentoraIcons } from '@/components/mentora/iconography';
-import { FilterChoice, FilterField } from '@/components/mentora/FilterField';
+import { FilterField } from '@/components/mentora/FilterField';
 import styles from './DiscoverFilters.module.css';
 
 const FORMATS = ['REMOTE', 'IN_PERSON', 'HYBRID'] as const;
@@ -114,19 +114,12 @@ function FilterControls({ searchKey }: { searchKey: string }) {
           </select>
         </FilterField>
 
-        <div className={styles.formatField} role="group" aria-label={t('format')}>
-          <span className={styles.label}><span className={styles.labelIcon}><FilterIcon size={14} aria-hidden="true" /></span>{t('format')}</span>
-          <div className={styles.formatOptions}>
-            <FilterChoice label={t('formatAny')} icon="filters" active={format === ''} onClick={() => setFormat('')} />
-            {FORMATS.map((f) => <FilterChoice
-              key={f}
-              label={t(f === 'REMOTE' ? 'formatRemote' : f === 'IN_PERSON' ? 'formatInPerson' : 'formatHybrid')}
-              icon={f === 'REMOTE' ? 'remote' : f === 'IN_PERSON' ? 'location' : 'hybrid'}
-              active={format === f}
-              onClick={() => setFormat(f)}
-            />)}
-          </div>
-        </div>
+        <FilterField id="filter-format" label={t('format')} icon="hybrid">
+          <select id="filter-format" className={`dz-input ${styles.input}`} value={format} onChange={(e) => setFormat(e.target.value as Format | '')}>
+            <option value="">{t('formatAny')}</option>
+            {FORMATS.map((f) => <option key={f} value={f}>{t(f === 'REMOTE' ? 'formatRemote' : f === 'IN_PERSON' ? 'formatInPerson' : 'formatHybrid')}</option>)}
+          </select>
+        </FilterField>
 
         <div className={styles.actions}>
           <button type="button" onClick={apply} className={`dz-btn dz-btn-primary ${styles.apply}`} disabled={pending}><FilterIcon size={15} aria-hidden="true" />{t('apply')}</button>
