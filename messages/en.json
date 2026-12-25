@@ -3668,10 +3668,10 @@
     "discover": {
       "metaTitle": "Find a mentor — Mentorat",
       "metaDescription": "Full directory of Mentorat mentors: filter by skill, language, format and rating.",
-      "breadcrumb": "Find a mentor",
-      "title": "Find",
-      "titleHighlight": "your mentor.",
-      "subtitle": "Filter by skills, languages and format. Profiles are ranked by compatibility.",
+      "breadcrumb": "Explore mentors",
+      "title": "Explore",
+      "titleHighlight": "mentors",
+      "subtitle": "Filter by skill, availability and format to find the right support.",
       "searchPlaceholder": "Search a mentor, a skill...",
       "filters": {
         "title": "Filters",

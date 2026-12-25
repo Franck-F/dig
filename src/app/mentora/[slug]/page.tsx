@@ -13,6 +13,7 @@ import { getMentorBySlug } from '@/lib/actions/mentora/discovery';
 import { fmtDate, fmtDateTimeWithWeekday } from '@/lib/mentora/format';
 import { breadcrumbJsonLd, jsonLdScriptProps, personJsonLd } from '@/lib/seo/jsonld';
 import RequestMentorshipModal from '../_components/RequestMentorshipModal';
+import SaveMentorButton from '../_components/SaveMentorButton';
 import styles from './profile.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -52,7 +53,7 @@ export default async function MentorProfilePage({
   const viewerId = session.user.id;
   const displayName = fullName(mentor.user);
   const isSelf = viewerId === mentor.userId;
-  const [mentee, activeMentorship, mentorshipIds, rules, exceptions, booked, upcomingCount] = await Promise.all([
+  const [mentee, activeMentorship, mentorshipIds, rules, exceptions, booked, upcomingCount, saved] = await Promise.all([
     isSelf ? null : prisma.menteeProfile.findUnique({ where: { userId: viewerId }, select: { id: true } }),
     isSelf ? null : prisma.mentorship.findFirst({ where: { mentorProfileId: mentor.id, menteeProfile: { userId: viewerId }, status: 'ACTIVE' }, select: { id: true } }),
     prisma.mentorship.findMany({ where: { mentorProfileId: mentor.id }, select: { id: true } }),
@@ -60,6 +61,7 @@ export default async function MentorProfilePage({
     prisma.availabilityException.findMany({ where: { mentorProfileId: mentor.id } }),
     prisma.session.findMany({ where: { mentorProfileId: mentor.id, status: 'SCHEDULED', scheduledAt: { gte: new Date() } }, select: { scheduledAt: true, durationMinutes: true } }),
     prisma.session.count({ where: { mentorProfileId: mentor.id, status: 'SCHEDULED', scheduledAt: { gte: new Date() } } }),
+    prisma.savedMentor.findUnique({ where: { userId_mentorProfileId: { userId: viewerId, mentorProfileId: mentor.id } }, select: { id: true } }).catch(() => null),
   ]);
   const mentorshipIdsList = mentorshipIds.map((row) => row.id);
   const [reviews, rating, pastSessions] = await Promise.all([
@@ -103,6 +105,7 @@ export default async function MentorProfilePage({
         {isSelf ? <Link className={styles.primary} href="/mentora/dashboard/profile/edit">{t('ctaEditProfile')}</Link> : <>
           {activeMentorship ? <Link className={styles.primary} href={`/mentora/dashboard/sessions/new?mentorshipId=${activeMentorship.id}`}><CalendarDays size={17} /> {t('ctaBookSession')}</Link> : mentor.isAcceptingMentees ? <RequestMentorshipModal mentorProfileId={mentor.id} mentorUserId={mentor.userId} mentorDisplayName={displayName} topicOptions={skills.map((skill) => ({ id: skill.skill.id, name: skill.skill.name }))} isAuthenticated hasMenteeProfile={Boolean(mentee)} /> : <span className={styles.closed}>{t('ctaRequestDisabled')}</span>}
           {activeMentorship && <Link className={styles.secondary} href={`/mentora/dashboard/messages?mentor=${mentor.userId}`}><MessageCircle size={16} /> {t('ctaMessage')}</Link>}
+          <SaveMentorButton variant="profile" mentorProfileId={mentor.id} initialSaved={Boolean(saved)} labels={{ save: tCard('save'), remove: tCard('remove') }} />
         </>}
       </div>
     </section>

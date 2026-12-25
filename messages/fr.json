@@ -2064,10 +2064,10 @@
     "discover": {
       "metaTitle": "Trouver un mentor — Mentorat",
       "metaDescription": "Annuaire complet des mentors Mentorat : filtrez par compétence, langue, format et note.",
-      "breadcrumb": "Trouver un mentor",
-      "title": "Trouver",
-      "titleHighlight": "votre mentor.",
-      "subtitle": "Filtrez par compétences, langues et format. Les profils sont classés par compatibilité.",
+      "breadcrumb": "Explorer les mentors",
+      "title": "Explorer",
+      "titleHighlight": "les mentors",
+      "subtitle": "Filtrez par compétence, disponibilité et format pour trouver le bon accompagnement.",
       "searchPlaceholder": "Rechercher un mentor, une compétence...",
       "filters": {
         "title": "Filtres",
