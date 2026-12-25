@@ -1497,6 +1497,31 @@
         "actionError": "Une erreur est survenue."
       }
     },
+    "bookings": {
+      "title": "Mes réservations",
+      "subtitle": "Retrouvez vos sessions réservées, leur statut et les prochaines étapes de votre parcours.",
+      "tabsLabel": "État des réservations",
+      "reserve": "Réserver une session",
+      "stats": { "completed": "Sessions terminées", "time": "Temps de mentorat", "goals": "Objectifs atteints", "mentorships": "Mentorats actifs" },
+      "hoursMinutes": "{hours} h {minutes} min",
+      "empty": {
+        "upcomingTitle": "Votre prochaine session commence ici",
+        "upcomingBody": "Choisissez un mentor et un créneau pour réserver votre première session, sans paiement.",
+        "completedTitle": "Votre historique se remplira ici",
+        "completedBody": "Après votre première session, retrouvez ici son résumé et partagez votre avis.",
+        "cancelledTitle": "Aucune réservation annulée",
+        "cancelledBody": "Les sessions annulées apparaîtront ici. Vous pourrez réserver un autre créneau quand vous le souhaitez.",
+        "findMentor": "Trouver un mentor"
+      },
+      "mentor": "Mentor", "mentee": "Mentoré·e", "join": "Rejoindre", "details": "Détails", "leaveReview": "Laisser un avis",
+      "notice": "Les réservations sont confirmées sans paiement. Vous pouvez gérer chaque session depuis ses détails.",
+      "continueTitle": "Continuez votre parcours",
+      "continueBody": "Préparez votre prochaine étape avec votre mentor ou explorez les ressources disponibles.",
+      "continueCta": "Voir mon parcours",
+      "cancelTitle": "À propos des annulations",
+      "cancelBody": "Les sessions annulées restent consultables ici. Pour reprendre votre parcours, réservez un nouveau créneau.",
+      "newBooking": "Nouvelle réservation"
+    },
     "sessions": {
       "title": "Mes sessions",
       "subtitle": "Toutes vos sessions de mentorat à venir et passées.",

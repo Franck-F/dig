@@ -3101,6 +3101,31 @@
         "actionError": "An error occurred."
       }
     },
+    "bookings": {
+      "title": "My bookings",
+      "subtitle": "Review your reserved sessions, their status, and the next steps in your journey.",
+      "tabsLabel": "Booking status",
+      "reserve": "Book a session",
+      "stats": { "completed": "Completed sessions", "time": "Mentoring time", "goals": "Goals achieved", "mentorships": "Active mentorships" },
+      "hoursMinutes": "{hours} hr {minutes} min",
+      "empty": {
+        "upcomingTitle": "Your next session starts here",
+        "upcomingBody": "Choose a mentor and a time slot to reserve your first session, with no payment.",
+        "completedTitle": "Your history will appear here",
+        "completedBody": "After your first session, find its summary here and share your feedback.",
+        "cancelledTitle": "No cancelled bookings",
+        "cancelledBody": "Cancelled sessions will appear here. You can book another time whenever you need.",
+        "findMentor": "Find a mentor"
+      },
+      "mentor": "Mentor", "mentee": "Mentee", "join": "Join", "details": "Details", "leaveReview": "Leave a review",
+      "notice": "Bookings are confirmed without payment. Manage each session from its details.",
+      "continueTitle": "Continue your journey",
+      "continueBody": "Prepare your next step with your mentor or explore the available resources.",
+      "continueCta": "View my journey",
+      "cancelTitle": "About cancellations",
+      "cancelBody": "Cancelled sessions remain available here. To continue, book a new time slot.",
+      "newBooking": "New booking"
+    },
     "sessions": {
       "title": "My sessions",
       "subtitle": "All your upcoming and past mentorship sessions.",
