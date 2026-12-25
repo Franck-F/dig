@@ -20,7 +20,9 @@ export type DiscoveryFilters = {
   languages?: string[];
   format?: PreferredFormat;
   minRating?: number;
+  minExperience?: number;
   category?: SkillCategory;
+  availableOnly?: boolean;
   reactiveOnly?: boolean;
   sortRecent: boolean;
   page: number;
@@ -35,6 +37,7 @@ export async function searchMentorProfiles(input: DiscoveryFilters) {
   };
   if (input.languages?.length) where.languages = { hasSome: input.languages };
   if (input.format) where.supportedFormats = { has: input.format };
+  if (input.minExperience) where.yearsExperience = { gte: input.minExperience };
   const and: Prisma.MentorProfileWhereInput[] = [];
   if (input.skillSlugs?.length) {
     and.push({ skills: { some: { skill: { slug: { in: input.skillSlugs } } } } });
@@ -45,7 +48,7 @@ export async function searchMentorProfiles(input: DiscoveryFilters) {
 
   let rankedIds: string[] | null = null;
   let totalForQuery: number | null = null;
-  if (input.tsq || input.sortRecent || input.minRating || input.format) {
+  if (input.tsq || input.sortRecent || input.minRating || input.format || input.availableOnly) {
     const langOverlap = input.languages?.length
       ? Prisma.sql`AND mp."languages" && ${input.languages}::text[]`
       : Prisma.empty;
@@ -77,6 +80,15 @@ export async function searchMentorProfiles(input: DiscoveryFilters) {
           HAVING AVG(r.rating)::float >= ${input.minRating}
         )`
       : Prisma.empty;
+    const experienceFilter = input.minExperience
+      ? Prisma.sql`AND mp."yearsExperience" >= ${input.minExperience}`
+      : Prisma.empty;
+    const availabilityFilter = input.availableOnly
+      ? Prisma.sql`AND mp."maxConcurrentMentees" > (
+          SELECT COUNT(*) FROM "Mentorship" active_ms
+          WHERE active_ms."mentorProfileId" = mp.id AND active_ms.status = 'ACTIVE'
+        )`
+      : Prisma.empty;
     const rankExpr = input.tsq
       ? Prisma.sql`ts_rank(mp."searchTsv", to_tsquery('french', ${input.tsq}))`
       : Prisma.sql`0`;
@@ -93,12 +105,12 @@ export async function searchMentorProfiles(input: DiscoveryFilters) {
       prisma.$queryRaw<Array<{ total: bigint }>>`
         SELECT COUNT(*)::bigint AS total FROM "MentorProfile" mp
         WHERE mp.status = 'ACTIVE' AND mp."isAcceptingMentees" = true AND mp."deletedAt" IS NULL
-          ${tsFilter} ${langOverlap} ${skillJoin} ${categoryJoin} ${reactiveFilter} ${formatFilter} ${ratingFilter}`,
+          ${tsFilter} ${langOverlap} ${skillJoin} ${categoryJoin} ${reactiveFilter} ${formatFilter} ${ratingFilter} ${experienceFilter} ${availabilityFilter}`,
       prisma.$queryRaw<Array<{ id: string; rank: number }>>`
         SELECT mp.id, ${rankExpr} AS rank FROM "MentorProfile" mp
         JOIN "User" u ON u.id = mp."userId"
         WHERE mp.status = 'ACTIVE' AND mp."isAcceptingMentees" = true AND mp."deletedAt" IS NULL
-          ${tsFilter} ${langOverlap} ${skillJoin} ${categoryJoin} ${reactiveFilter} ${formatFilter} ${ratingFilter}
+          ${tsFilter} ${langOverlap} ${skillJoin} ${categoryJoin} ${reactiveFilter} ${formatFilter} ${ratingFilter} ${experienceFilter} ${availabilityFilter}
         ${orderBy} LIMIT ${input.pageSize} OFFSET ${offset}`,
     ]);
     totalForQuery = Number(countRow[0]?.total ?? 0);

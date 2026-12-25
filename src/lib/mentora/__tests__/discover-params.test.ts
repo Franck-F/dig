@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { buildDiscoverHref, parseDiscoverParams } from '../discover-params.ts';
 
 test('empty params fall back to defaults', () => {
-  assert.deepEqual(parseDiscoverParams({}), { reactiveOnly: false, sort: 'relevance', page: 1 });
+  assert.deepEqual(parseDiscoverParams({}), {
+    reactiveOnly: false,
+    availableOnly: false,
+    sort: 'relevance',
+    page: 1,
+  });
 });
 
 test('unknown sort falls back to relevance', () => {
@@ -25,6 +30,13 @@ test('page is a positive integer', () => {
 test('reactive flag only accepts 1', () => {
   assert.equal(parseDiscoverParams({ reactive: '1' }).reactiveOnly, true);
   assert.equal(parseDiscoverParams({ reactive: 'maybe' }).reactiveOnly, false);
+});
+
+test('availability flag only accepts 1 and experience is limited to supported values', () => {
+  assert.equal(parseDiscoverParams({ available: '1' }).availableOnly, true);
+  assert.equal(parseDiscoverParams({ available: 'true' }).availableOnly, false);
+  assert.equal(parseDiscoverParams({ experience: '5' }).minExperience, 5);
+  assert.equal(parseDiscoverParams({ experience: '6' }).minExperience, undefined);
 });
 
 test('query is trimmed and capped at 200 characters', () => {
@@ -52,10 +64,12 @@ test('href with defaults is the bare directory URL', () => {
 });
 
 test('href override keeps the active filters', () => {
-  const href = buildDiscoverHref(parseDiscoverParams({ category: 'CAREER', reactive: '1' }), { page: 2 });
+  const href = buildDiscoverHref(parseDiscoverParams({ category: 'CAREER', reactive: '1', available: '1', experience: '5' }), { page: 2 });
   const url = new URL(href, 'https://x.test');
   assert.equal(url.pathname, '/mentora/discover');
   assert.equal(url.searchParams.get('page'), '2');
   assert.equal(url.searchParams.get('category'), 'CAREER');
   assert.equal(url.searchParams.get('reactive'), '1');
+  assert.equal(url.searchParams.get('available'), '1');
+  assert.equal(url.searchParams.get('experience'), '5');
 });

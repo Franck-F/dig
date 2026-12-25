@@ -41,7 +41,8 @@ function FilterControls({ searchKey }: { searchKey: string }) {
       ? (params.get('category') as Category)
       : '',
   );
-  const [reactiveOnly, setReactiveOnly] = useState(params.get('reactive') === '1');
+  const [availableOnly, setAvailableOnly] = useState(params.get('available') === '1');
+  const [minExperience, setMinExperience] = useState(params.get('experience') ?? '');
   const [sort, setSort] = useState(params.get('sort') === 'recent' ? 'recent' : 'relevance');
   const [language, setLanguage] = useState(params.get('language') ?? '');
   const initialFormat = params.get('format');
@@ -55,7 +56,8 @@ function FilterControls({ searchKey }: { searchKey: string }) {
     const q = params.get('q');
     if (q) next.set('q', q);
     if (category) next.set('category', category);
-    if (reactiveOnly) next.set('reactive', '1');
+    if (availableOnly) next.set('available', '1');
+    if (minExperience) next.set('experience', minExperience);
     if (sort === 'recent') next.set('sort', 'recent');
     if (language.trim()) next.set('language', language.trim().toLowerCase());
     if (format) next.set('format', format);
@@ -68,7 +70,8 @@ function FilterControls({ searchKey }: { searchKey: string }) {
 
   const reset = () => {
     setCategory('');
-    setReactiveOnly(false);
+    setAvailableOnly(false);
+    setMinExperience('');
     setSort('relevance');
     setLanguage('');
     setFormat('');
@@ -130,18 +133,24 @@ function FilterControls({ searchKey }: { searchKey: string }) {
         </select>
       </div>
 
-      <label
-        htmlFor="filter-reactive"
-        className={styles.reactive}
-      >
-        <input
-          id="filter-reactive"
-          type="checkbox"
-          checked={reactiveOnly}
-          onChange={(e) => setReactiveOnly(e.target.checked)}
-        />
-        {t('reactive')}
-      </label>
+      <div>
+        <label htmlFor="filter-availability" className="dz-label">{t('availability')}</label>
+        <select id="filter-availability" className="dz-input" value={availableOnly ? 'available' : ''} onChange={(e) => setAvailableOnly(e.target.value === 'available')}>
+          <option value="">{t('availabilityAny')}</option>
+          <option value="available">{t('availabilityOnly')}</option>
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="filter-experience" className="dz-label">{t('experience')}</label>
+        <select id="filter-experience" className="dz-input" value={minExperience} onChange={(e) => setMinExperience(e.target.value)}>
+          <option value="">{t('experienceAny')}</option>
+          <option value="3">{t('experience3')}</option>
+          <option value="5">{t('experience5')}</option>
+          <option value="8">{t('experience8')}</option>
+          <option value="10">{t('experience10')}</option>
+        </select>
+      </div>
 
       <div>
         <label htmlFor="filter-language" className="dz-label">{t('language')}</label>
