@@ -1,4 +1,4 @@
-.page { --ink:#202947; --muted:#66708b; --purple:var(--brand-violet-action); display:grid; gap:20px; max-width:1420px; margin:0 auto; color:var(--ink); }
+.page { --ink:#202947; --muted:#66708b; --purple:var(--brand-violet-action); display:grid; width:100%; min-width:0; max-width:none; box-sizing:border-box; gap:20px; margin:0; color:var(--ink); }
 .profileBanner { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:18px 24px; overflow:hidden; border:1px solid #e6e3ef; border-radius:12px; background:#fff; }
 .identity { display:flex; align-items:center; gap:16px; min-width:0; padding:22px 24px 12px; }
 .avatar,.avatarFallback { width:76px; height:76px; flex:none; border-radius:50%; object-fit:cover; background:#eeeafd; }
@@ -13,13 +13,13 @@
 .topTabs::-webkit-scrollbar { display:none; }
 .topTabs a { display:inline-flex; align-items:center; min-height:43px; padding:0 13px; border-bottom:2px solid transparent; color:#646b81; font-size:12px; font-weight:650; text-decoration:none; white-space:nowrap; }
 .topTabs a[aria-current=page] { border-color:var(--purple); color:var(--purple); }
-.body { display:grid; grid-template-columns:225px minmax(0,1fr); align-items:start; gap:20px; }
+.body { display:grid; width:100%; min-width:0; grid-template-columns:225px minmax(0,1fr); align-items:start; gap:20px; }
 .sectionNav { position:sticky; top:18px; display:grid; gap:4px; padding:8px; border:1px solid #e7e4ee; border-radius:10px; background:#fff; }
 .sectionNav a { display:flex; align-items:center; gap:10px; min-height:41px; padding:0 10px; border-radius:6px; color:#59627d; font-size:11px; font-weight:650; text-decoration:none; }
 .sectionNav a span { flex:1; }
 .sectionNav a[aria-current=page] { color:#514098; background:#f0edfb; }
 .sectionNav a:hover { background:#f7f5fc; }
-.content { display:grid; min-width:0; gap:14px; }
+.content { display:grid; width:100%; min-width:0; gap:14px; }
 .contentHeading { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:2px 2px 4px; }
 .contentHeading p { margin:0 0 4px; color:#6651a4; font-size:9px; font-weight:800; letter-spacing:.13em; }
 .contentHeading h2 { margin:0; font-size:20px; }
