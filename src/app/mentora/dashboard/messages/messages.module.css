@@ -1,0 +1,50 @@
+.page {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 20px;
+  color: #24233d;
+}
+
+.page :global(.dz-messages-grid) {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(270px, 0.78fr) minmax(0, 1.7fr) !important;
+  gap: 16px !important;
+}
+
+.page :global(.dz-messages-grid > .dz-card) {
+  min-width: 0;
+  border-color: #e6e5f0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: none;
+}
+
+.page :global(.dz-messages-grid > aside) {
+  max-height: min(680px, calc(100dvh - 190px));
+}
+
+.page :global(.dz-messages-grid > aside > div:last-child) {
+  min-height: 0;
+}
+
+.page :global(.dz-messages-grid a:hover) {
+  background-color: #f5f3fc !important;
+}
+
+.page :global(input[type='search']:focus-visible) {
+  border-color: var(--brand-violet-action) !important;
+  outline: 2px solid rgb(96 64 168 / 16%) !important;
+  outline-offset: 1px;
+}
+
+@media (max-width: 900px) {
+  .page :global(.dz-messages-grid) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .page :global(.dz-messages-grid > aside) {
+    max-height: 360px;
+  }
+}

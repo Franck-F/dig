@@ -1,0 +1,196 @@
+.page {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 20px;
+  color: #24233d;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.75fr) minmax(280px, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding: 22px 26px;
+  border: 1px solid #e6e5f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.average {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+}
+
+.averageNumber {
+  color: #24233d;
+  font-size: 40px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.stars,
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #bc7c22;
+}
+
+.muted {
+  color: #70738a;
+  font-size: 13px;
+}
+
+.distribution {
+  display: grid;
+  gap: 8px;
+}
+
+.ratingRow {
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 10px;
+  color: #575a72;
+  font-size: 12px;
+}
+
+.ratingRow > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #bc7c22;
+}
+
+.track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #efedf5;
+}
+
+.track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-violet-action);
+}
+
+.count {
+  color: #77798c;
+  text-align: right;
+}
+
+.reviewList {
+  display: grid;
+  gap: 12px;
+}
+
+.reviewCard {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid #e6e5f0;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.reviewTop,
+.person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.person {
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--brand-violet-action);
+  background: #efedfb;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.person > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.person strong {
+  overflow: hidden;
+  color: #24233d;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person small {
+  color: #77798c;
+  font-size: 12px;
+}
+
+.rating {
+  flex: none;
+  color: #a76b18;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reviewCard p {
+  margin: 15px 0 0 54px;
+  color: #55596f;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.reviewCard .noComment {
+  color: #85879a;
+  font-style: italic;
+}
+
+.moreLink {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--brand-violet-action);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.moreLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 680px) {
+  .summary {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 18px;
+  }
+
+  .reviewCard {
+    padding: 15px;
+  }
+
+  .reviewCard p {
+    margin-left: 0;
+    font-size: 13px;
+  }
+}

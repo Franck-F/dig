@@ -10,6 +10,7 @@ import { prisma } from '@/lib/prisma';
 import { fmtDate, type FormatOptions } from '@/lib/mentora/format';
 import { getViewerFormat } from '@/lib/mentora/viewer-format';
 import MessagePane from './MessagePane';
+import styles from './messages.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -157,7 +158,7 @@ export default async function MessagesInboxPage({
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className={styles.page}>
       <MentoraPageHeader title={t('title')} description={t('subtitle')} />
 
       {enriched.length === 0 ? (
@@ -204,7 +205,7 @@ export default async function MessagesInboxPage({
                   style={{
                     padding: '3px 8px',
                     borderRadius: 999,
-                    background: '#F46FB1',
+                background: 'var(--brand-violet-action)',
                     color: 'white',
                     fontSize: 11,
                     fontWeight: 700,
@@ -346,7 +347,7 @@ export default async function MessagesInboxPage({
                           width: 8,
                           height: 8,
                           borderRadius: '50%',
-                          background: '#F46FB1',
+                          background: 'var(--brand-violet-action)',
                           alignSelf: 'center',
                           flexShrink: 0,
                         }}
@@ -408,7 +409,7 @@ export default async function MessagesInboxPage({
                     <div
                       style={{
                         fontSize: 11,
-                        color: '#23c55e',
+                      color: 'var(--brand-violet-action)',
                         fontWeight: 600,
                         marginTop: 2,
                         display: 'inline-flex',
@@ -422,10 +423,10 @@ export default async function MessagesInboxPage({
                           width: 6,
                           height: 6,
                           borderRadius: '50%',
-                          background: '#23c55e',
+                          background: 'var(--brand-violet-action)',
                         }}
                       />
-                      {t('headerOnline')}
+                      {t('activeRelationship')}
                     </div>
                   </div>
                   <Link

@@ -9,7 +9,7 @@ import { getPublicMentorMetrics } from '@/lib/mentora/services/discovery';
 import MentorDirectoryCard from '../../_components/MentorDirectoryCard';
 import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
 import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
-import styles from '../_components/dashboard-home.module.css';
+import styles from './saved.module.css';
 
 export default async function SavedMentorsPage() {
   const session = await auth();
