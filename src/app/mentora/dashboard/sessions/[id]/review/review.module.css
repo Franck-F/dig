@@ -1,0 +1,32 @@
+.page { display:grid; gap:18px; width:min(1120px,100%); margin:0 auto; color:#202947; }
+.back { width:fit-content; color:#6040a8; font-size:12px; font-weight:750; text-decoration:none; }
+.heading { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:2px 0; }
+.heading p,.summaryEyebrow { margin:0 0 6px; color:#6040a8; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.heading h1 { margin:0; font-size:clamp(25px,3vw,34px); letter-spacing:-.03em; }
+.heading>div:first-child>span { display:block; margin-top:7px; color:#68718b; font-size:13px; }
+.headingIcon,.icon { display:grid; width:48px; height:48px; flex:none; place-items:center; border-radius:13px; background:#f0edfc; color:#6040a8; }
+.layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(270px,.8fr); align-items:start; gap:16px; }
+.formCard,.summary { min-width:0; padding:22px; border:1px solid #e6e5f0; border-radius:13px; background:#fff; }
+.formHeader { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+.formHeader h2 { margin:0; font-size:18px; }.formHeader p { margin:5px 0 0; color:#68718b; font-size:12px; }
+.fields { display:grid; gap:19px; }
+.rating { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:16px; margin:0; padding:0; border:0; }
+.rating legend,.comment { color:#30364e; font-size:12px; font-weight:750; }
+.rating>div { display:flex; align-items:center; gap:9px; }
+.rating button { border:0; background:transparent; color:#bd700e; font-size:25px; cursor:pointer; }
+.rating>span { color:#68718b; font-size:12px; }
+.comment { display:grid; gap:8px; }.comment textarea { width:100%; min-height:130px; resize:vertical; padding:12px 13px; border:1px solid #dfe0ea; border-radius:8px; color:#202947; font:inherit; font-size:13px; line-height:1.55; }
+.comment textarea:focus { outline:2px solid #8a72c2; outline-offset:1px; }
+.public { display:flex; align-items:center; gap:9px; color:#515a75; font-size:12px; }.public input { width:16px; height:16px; accent-color:#6040a8; }
+.actions { display:flex; justify-content:flex-end; gap:9px; padding-top:5px; }
+.actions button { min-height:40px; padding:0 16px; border-radius:7px; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
+.skip { border:1px solid #dcdce7; background:#fff; color:#4e5670; }.submit { border:1px solid #353097; background:#353097; color:#fff; }.actions button:disabled { opacity:.55; cursor:wait; }
+.error { margin:0; color:#a52f46; font-size:12px; }
+.summary { display:grid; gap:16px; }.summaryEyebrow { margin:0; }
+.mentor { display:flex; align-items:center; gap:11px; }.avatar { position:relative; display:grid; width:48px; height:48px; flex:none; overflow:hidden; place-items:center; border-radius:50%; background:#efedfb; color:#6040a8; font-weight:800; }.avatar img { object-fit:cover; }
+.mentor>div { display:grid; gap:4px; min-width:0; }.mentor strong { font-size:13px; }.mentor>div>span { color:#68718b; font-size:11px; }
+.meta { display:flex; align-items:center; gap:9px; padding-top:12px; border-top:1px solid #eeedf3; color:#6040a8; }.meta span { color:#424a65; font-size:11px; }
+.completed { display:flex; align-items:flex-start; gap:9px; padding:12px; border-radius:8px; background:#e9f5ef; color:#23724f; }.completed>span { display:grid; width:20px; height:20px; flex:none; place-items:center; border-radius:50%; background:#d2ebdd; font-size:12px; }.completed>div { display:grid; gap:3px; }.completed strong { font-size:11px; }.completed small { color:#4b6c5a; font-size:10px; line-height:1.4; }
+.privacy { display:flex; align-items:center; gap:8px; margin:0; padding:11px 13px; border-radius:8px; background:#f0edfc; color:#565078; font-size:11px; }.privacy span { display:grid; width:17px; height:17px; place-items:center; border:1px solid #8d7ac2; border-radius:50%; font-size:10px; font-weight:800; }
+@media(max-width:720px) { .layout { grid-template-columns:1fr; }.headingIcon { display:none; }.formCard,.summary { padding:17px; } }
+@media(max-width:460px) { .rating { grid-template-columns:1fr; gap:8px; }.rating>div { gap:5px; }.actions { flex-direction:column-reverse; }.actions button { width:100%; } }

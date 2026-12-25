@@ -10,7 +10,7 @@ import { canBookInMentorship, hasSessionConflict } from '@/lib/mentora/booking';
 import { mentorCanAct } from '@/lib/mentora/mentor-moderation';
 
 export class SessionServiceError extends Error {
-  readonly code: 'notFound' | 'forbidden' | 'invalidStatus' | 'invalidWindow' | 'slotTaken' | 'sessionConflict' | 'mentorSuspended';
+  readonly code: 'notFound' | 'forbidden' | 'invalidStatus' | 'invalidWindow' | 'slotTaken' | 'sessionConflict' | 'mentorSuspended' | 'invalidFormat';
 
   constructor(code: SessionServiceError['code']) {
     super(code);
@@ -158,6 +158,116 @@ export async function scheduleSession(input: {
       };
     });
     return { id: outcome.id };
+  } catch (error) {
+    const conflict = overlapError(error);
+    if (conflict) throw conflict;
+    throw error;
+  }
+}
+
+/** Book a first session directly from an active mentor profile. No payment is
+ * involved: the selected slot is confirmed immediately and starts an ad-hoc
+ * mentorship when this pair does not already have an active relationship. */
+export async function scheduleSessionWithMentor(input: {
+  actorUserId: string;
+  mentorProfileId: string;
+  scheduledAt: Date;
+  durationMinutes: number;
+  format: SessionFormat;
+  location: string | null;
+  agenda: string | null;
+}): Promise<{ id: string; mentorshipId: string }> {
+  const now = new Date();
+  if (!Number.isFinite(input.scheduledAt.getTime())) fail('invalidWindow');
+  if (input.scheduledAt.getTime() < now.getTime() + 60 * 60 * 1000) fail('invalidWindow');
+  if (input.scheduledAt.getTime() > now.getTime() + 56 * 86400_000) fail('invalidWindow');
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const [mentee, mentor] = await Promise.all([
+        tx.menteeProfile.findUnique({ where: { userId: input.actorUserId }, select: { id: true, userId: true } }),
+        tx.mentorProfile.findUnique({ where: { id: input.mentorProfileId }, select: { id: true, userId: true, timezone: true, status: true, isAcceptingMentees: true, maxConcurrentMentees: true, supportedFormats: true } }),
+      ]);
+      if (!mentee || !mentor || mentor.status !== 'ACTIVE' || !mentor.isAcceptingMentees) fail('notFound');
+      if (mentor.userId === input.actorUserId) fail('forbidden');
+      const requiredFormat = input.format === 'IN_PERSON' ? 'IN_PERSON' : 'REMOTE';
+      if (!mentor.supportedFormats.includes(requiredFormat) && !mentor.supportedFormats.includes('HYBRID')) fail('invalidFormat');
+
+      // Serialise booking/capacity checks for this mentor and mentee. The
+      // exclusion constraints remain the final guard against overlapping slots.
+      await tx.$queryRaw`SELECT id FROM "MentorProfile" WHERE id = ${mentor.id} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM "MenteeProfile" WHERE id = ${mentee.id} FOR UPDATE`;
+
+      let mentorship = await tx.mentorship.findUnique({
+        where: { mentorProfileId_menteeProfileId: { mentorProfileId: mentor.id, menteeProfileId: mentee.id } },
+        select: { id: true, status: true },
+      });
+      if (mentorship && mentorship.status !== 'ACTIVE') fail('invalidStatus');
+      if (!mentorship) {
+        const activeCount = await tx.mentorship.count({ where: { mentorProfileId: mentor.id, status: 'ACTIVE' } });
+        if (activeCount >= mentor.maxConcurrentMentees) fail('invalidStatus');
+        mentorship = await tx.mentorship.create({
+          data: {
+            mentorProfileId: mentor.id,
+            menteeProfileId: mentee.id,
+            agreedFrequency: 'AD_HOC',
+            agreedFormat: input.format === 'IN_PERSON' ? 'IN_PERSON' : 'REMOTE',
+          },
+          select: { id: true, status: true },
+        });
+      }
+
+      const rules = await tx.availabilityRule.findMany({ where: { mentorProfileId: mentor.id } });
+      const exceptions = await tx.availabilityException.findMany({ where: { mentorProfileId: mentor.id } });
+      const [mentorBooked, menteeBooked] = await Promise.all([
+        tx.session.findMany({ where: { mentorProfileId: mentor.id, status: 'SCHEDULED' }, select: { scheduledAt: true, durationMinutes: true } }),
+        tx.session.findMany({ where: { menteeProfileId: mentee.id, status: 'SCHEDULED' }, select: { scheduledAt: true, durationMinutes: true } }),
+      ]);
+      const slots = getAvailableSlots({
+        mentorTimezone: mentor.timezone,
+        rules,
+        exceptions,
+        bookedSessions: mentorBooked,
+        fromUtc: new Date(input.scheduledAt.getTime() - 60_000),
+        toUtc: new Date(input.scheduledAt.getTime() + (input.durationMinutes + 1) * 60_000),
+        durationMinutes: input.durationMinutes,
+        slotStepMinutes: 15,
+        minNoticeHours: 1,
+      });
+      if (!slots.some((slot) => slot.startUtc.getTime() === input.scheduledAt.getTime())) fail('slotTaken');
+      if (hasSessionConflict({ start: input.scheduledAt, durationMinutes: input.durationMinutes }, menteeBooked)) fail('sessionConflict');
+
+      const endsAt = new Date(input.scheduledAt.getTime() + input.durationMinutes * 60_000);
+      const created = await tx.session.create({
+        data: {
+          mentorshipId: mentorship.id,
+          mentorProfileId: mentor.id,
+          menteeProfileId: mentee.id,
+          scheduledAt: input.scheduledAt,
+          endsAt,
+          durationMinutes: input.durationMinutes,
+          format: input.format,
+          location: input.location,
+          agenda: input.agenda,
+          status: 'SCHEDULED',
+        },
+        select: { id: true },
+      });
+      if (input.format === 'REMOTE_VIDEO') {
+        const meetingUrl = buildVisioRoomUrl(created.id);
+        if (meetingUrl) await tx.session.update({ where: { id: created.id }, data: { meetingUrl } });
+      }
+      await emitMentoraEvent({
+        type: 'session.scheduled',
+        recipientUserId: mentor.userId,
+        sessionId: created.id,
+        mentorshipId: mentorship.id,
+        scheduledAt: input.scheduledAt.toISOString(),
+        durationMinutes: input.durationMinutes,
+        counterpartUserId: input.actorUserId,
+      }, tx);
+      return { id: created.id, mentorshipId: mentorship.id };
+    });
   } catch (error) {
     const conflict = overlapError(error);
     if (conflict) throw conflict;

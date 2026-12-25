@@ -53,6 +53,62 @@ test('B10 : pas de réservation avec un mentor suspendu', async () => {
   assert.equal(errorOf(await book(mentorship.id, slotInDays(3))), 'mentora.errors.mentorSuspended');
 });
 
+test('réserver depuis une fiche mentor crée le premier mentorat et confirme la séance sans paiement', async () => {
+  const mentor = await createMentor();
+  const mentee = await createMentee();
+  actAs(mentee.user.id);
+  const scheduledAt = slotInDays(4);
+  const result = await sessions.reserveMentorSession({
+    mentorProfileId: mentor.profile.id,
+    scheduledAtIso: scheduledAt.toISOString(),
+    durationMinutes: 45,
+    format: 'REMOTE_VIDEO',
+    agenda: 'Préparer mon portfolio',
+  });
+
+  assert.equal(result.status, 'success');
+  if (result.status !== 'success' || !result.data) return;
+  const booking = await prisma.session.findUniqueOrThrow({ where: { id: result.data.id } });
+  assert.equal(booking.status, 'SCHEDULED');
+  assert.equal(booking.mentorProfileId, mentor.profile.id);
+  assert.equal(booking.menteeProfileId, mentee.profile.id);
+  assert.equal(booking.scheduledAt.toISOString(), scheduledAt.toISOString());
+  assert.equal(booking.durationMinutes, 45);
+  assert.equal(booking.meetingUrl?.startsWith('https://'), true);
+  assert.equal(await prisma.mentorship.count({ where: { mentorProfileId: mentor.profile.id, menteeProfileId: mentee.profile.id, status: 'ACTIVE' } }), 1);
+  assert.equal(await prisma.notification.count({ where: { userId: mentor.user.id, type: 'SESSION_SCHEDULED' } }), 1);
+});
+
+test('une réservation directe invalide ne laisse pas de mentorat vide', async () => {
+  const mentor = await createMentor();
+  const mentee = await createMentee();
+  actAs(mentee.user.id);
+  const result = await sessions.reserveMentorSession({
+    mentorProfileId: mentor.profile.id,
+    scheduledAtIso: slotInDays(4, 3).toISOString(),
+    durationMinutes: 45,
+    format: 'REMOTE_VIDEO',
+  });
+  assert.equal(errorOf(result), 'mentora.errors.slotTaken');
+  assert.equal(await prisma.mentorship.count({ where: { mentorProfileId: mentor.profile.id, menteeProfileId: mentee.profile.id } }), 0);
+  assert.equal(await prisma.session.count(), 0);
+});
+
+test('la réservation directe refuse un format que le mentor ne propose pas', async () => {
+  const mentor = await createMentor();
+  const mentee = await createMentee();
+  actAs(mentee.user.id);
+  const result = await sessions.reserveMentorSession({
+    mentorProfileId: mentor.profile.id,
+    scheduledAtIso: slotInDays(4).toISOString(),
+    durationMinutes: 45,
+    format: 'IN_PERSON',
+  });
+  assert.equal(errorOf(result), 'mentora.errors.invalidFormat');
+  assert.equal(await prisma.session.count(), 0);
+  assert.equal(await prisma.mentorship.count(), 0);
+});
+
 test('M14 : un lien de visio javascript: est refusé', async () => {
   const { mentor, mentorship } = await pair();
   actAs(mentor.user.id);

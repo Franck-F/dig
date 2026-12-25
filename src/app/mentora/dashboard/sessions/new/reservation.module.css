@@ -1,0 +1,32 @@
+.page { display: grid; gap: 18px; width: min(1120px, 100%); margin: 0 auto; color: #202947; }
+.back { width: fit-content; color: #6040a8; font-size: 13px; font-weight: 700; text-decoration: none; }
+.heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 2px 0 4px; }
+.heading p { margin: 0 0 6px; color: #6040a8; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.heading h1 { margin: 0; color: #202947; font-size: clamp(26px, 3vw, 36px); letter-spacing: -.03em; }
+.heading span { display: block; max-width: 650px; margin-top: 7px; color: #68718b; font-size: 14px; line-height: 1.5; }
+.secure { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 10px 13px; border-radius: 8px; background: #eaf5f0; color: #287c64; font-size: 12px; font-weight: 700; }
+.layout { display: grid; grid-template-columns: minmax(250px, 330px) minmax(0, 1fr); align-items: start; gap: 16px; }
+.mentorCard,.booking { min-width: 0; padding: 20px; border: 1px solid #e6e5f0; border-radius: 12px; background: #fff; }
+.mentorCard { display: grid; gap: 18px; }
+.mentorIdentity { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.avatar { position: relative; display: grid; place-items: center; width: 76px; height: 76px; flex: 0 0 76px; overflow: hidden; border-radius: 9px; background: #efedfb; color: #6040a8; font-size: 20px; font-weight: 800; }
+.avatar img { object-fit: cover; }
+.mentorIdentity h2 { margin: 4px 0 2px; color: #202947; font-size: 17px; }
+.mentorIdentity p { margin: 0; color: #68718b; font-size: 12px; line-height: 1.4; }
+.verified { display: inline-flex; align-items: center; gap: 4px; color: #287c64; font-size: 10px; font-weight: 750; }
+.facts { display: grid; gap: 0; margin: 0; }
+.facts > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid #eeedf3; }
+.facts dt { display: inline-flex; align-items: center; gap: 7px; color: #68718b; font-size: 11px; }
+.facts dt svg { flex: none; color: #6040a8; }
+.facts dd { margin: 0; color: #30364e; font-size: 11px; font-weight: 650; text-align: right; }
+.bookingNote { display: flex; align-items: flex-start; gap: 9px; padding: 12px; border-radius: 8px; background: #f0eefb; color: #514487; font-size: 11px; line-height: 1.5; }
+.bookingNote svg { flex: none; margin-top: 1px; }
+.bookingHeading { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 18px; }
+.bookingHeading > span { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: #6040a8; color: #fff; font-size: 12px; font-weight: 800; }
+.bookingHeading h2 { margin: 1px 0 3px; color: #202947; font-size: 17px; }
+.bookingHeading p { margin: 0; color: #68718b; font-size: 12px; line-height: 1.5; }
+@media (max-width: 760px) {
+  .heading { align-items: flex-start; flex-direction: column; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .mentorCard,.booking { padding: 16px; }
+}

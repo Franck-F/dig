@@ -26,6 +26,7 @@ export const MENTORA_ERROR_CODES = [
   'imageMagicMismatch',
   'sessionConflict',
   'mentorSuspended',
+  'invalidFormat',
   'selfRequest',
   'alreadyMentored',
   'requestExpired',

@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { fmtDateTimeWithWeekday, type FormatOptions } from '@/lib/mentora/format';
 import { useActionErrorMessage } from '@/lib/mentora/use-action-error';
-import { scheduleSession } from '@/lib/actions/mentora/sessions';
+import { reserveMentorSession, scheduleSession } from '@/lib/actions/mentora/sessions';
+import styles from './SlotPicker.module.css';
 
 type Slot = { startsAt: string; endsAt: string };
 
@@ -22,16 +23,20 @@ type Slot = { startsAt: string; endsAt: string };
  */
 export default function SlotPicker({
   mentorshipId,
+  mentorProfileId,
   durationMinutes,
   slots,
   iAmMentor,
   viewerFormat,
+  allowedFormats,
 }: {
-  mentorshipId: string;
+  mentorshipId?: string;
+  mentorProfileId?: string;
   durationMinutes: number;
   slots: Slot[];
   iAmMentor: boolean;
   viewerFormat: FormatOptions;
+  allowedFormats?: Array<'REMOTE_VIDEO' | 'IN_PERSON' | 'PHONE'>;
 }) {
   const t = useTranslations('mentora.sessions.new');
   const tError = useActionErrorMessage();
@@ -41,16 +46,17 @@ export default function SlotPicker({
   const [picked, setPicked] = useState<Slot | null>(null);
   const [manualDateTime, setManualDateTime] = useState<string>('');
   const [agenda, setAgenda] = useState('');
-  const [format, setFormat] = useState<'REMOTE_VIDEO' | 'IN_PERSON' | 'PHONE'>('REMOTE_VIDEO');
+  const formatChoices = allowedFormats?.length ? allowedFormats : ['REMOTE_VIDEO', 'IN_PERSON', 'PHONE'] as const;
+  const [format, setFormat] = useState<'REMOTE_VIDEO' | 'IN_PERSON' | 'PHONE'>(formatChoices[0]);
   const [meetingUrl, setMeetingUrl] = useState('');
   const [location, setLocation] = useState('');
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [reservationId, setReservationId] = useState<string | null>(null);
 
   function changeDuration(d: number) {
-    router.push(
-      `/mentora/dashboard/sessions/new?mentorshipId=${mentorshipId}&duration=${d}`,
-    );
+    const target = mentorProfileId ? `mentorProfileId=${mentorProfileId}` : `mentorshipId=${mentorshipId}`;
+    router.push(`/mentora/dashboard/sessions/new?${target}&duration=${d}`);
   }
 
   function handleSubmit() {
@@ -58,16 +64,27 @@ export default function SlotPicker({
     setError(null);
     startTransition(async () => {
       try {
-        await scheduleSession({
-          mentorshipId,
-          scheduledAtIso: picked.startsAt,
-          durationMinutes,
-          format,
-          location: format === 'IN_PERSON' ? location || undefined : undefined,
-          meetingUrl: format === 'REMOTE_VIDEO' ? meetingUrl || undefined : undefined,
-          agenda: agenda || undefined,
-        });
-        router.push('/mentora/dashboard/sessions?tab=upcoming');
+        const result = mentorProfileId
+          ? await reserveMentorSession({
+              mentorProfileId,
+              scheduledAtIso: picked.startsAt,
+              durationMinutes,
+              format,
+              location: format === 'IN_PERSON' ? location || undefined : undefined,
+              agenda: agenda || undefined,
+            })
+          : await scheduleSession({
+              mentorshipId: mentorshipId!,
+              scheduledAtIso: picked.startsAt,
+              durationMinutes,
+              format,
+              location: format === 'IN_PERSON' ? location || undefined : undefined,
+              meetingUrl: format === 'REMOTE_VIDEO' ? meetingUrl || undefined : undefined,
+              agenda: agenda || undefined,
+            });
+        if (result.status !== 'success') throw new Error(result.error);
+        if (mentorProfileId && result.data?.id) setReservationId(result.data.id);
+        else router.push('/mentora/dashboard/sessions?tab=upcoming');
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Erreur');
       }
@@ -218,13 +235,11 @@ export default function SlotPicker({
               value={format}
               onChange={(e) => setFormat(e.target.value as typeof format)}
             >
-              <option value="REMOTE_VIDEO">{tFormat('remoteVideo')}</option>
-              <option value="IN_PERSON">{tFormat('inPerson')}</option>
-              <option value="PHONE">{tFormat('phone')}</option>
+              {formatChoices.map((choice) => <option key={choice} value={choice}>{tFormat(choice === 'REMOTE_VIDEO' ? 'remoteVideo' : choice === 'IN_PERSON' ? 'inPerson' : 'phone')}</option>)}
             </select>
           </div>
 
-          {format === 'REMOTE_VIDEO' && (
+          {format === 'REMOTE_VIDEO' && !mentorProfileId && (
             <div>
               <label className="dz-label" htmlFor="session-meet">{t('meetingUrlLabel')}</label>
               <input
@@ -267,7 +282,7 @@ export default function SlotPicker({
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={pending}
+            disabled={pending || Boolean(reservationId)}
             className="dz-btn dz-btn-primary"
           >
             {pending ? t('submitting') : t('submit')}
@@ -285,6 +300,16 @@ export default function SlotPicker({
               }}
             >
               {tError(error)}
+            </div>
+          )}
+          {reservationId && (
+            <div role="status" className={styles.confirmation}>
+              <strong>{t('reservationConfirmed')}</strong>
+              <span>{t('reservationConfirmedBody')}</span>
+              {picked && <small>{fmtDateTimeWithWeekday(picked.startsAt, viewerFormat)} · {durationMinutes} min · {tFormat(format === 'REMOTE_VIDEO' ? 'remoteVideo' : format === 'IN_PERSON' ? 'inPerson' : 'phone')}</small>}
+              <Link href={`/mentora/dashboard/sessions/${reservationId}`} className="dz-btn dz-btn-primary">
+                {t('reservationDetails')} →
+              </Link>
             </div>
           )}
         </div>

@@ -9,6 +9,7 @@ import {
   completeSession as complete,
   markSessionNoShow as markNoShow,
   scheduleSession as schedule,
+  scheduleSessionWithMentor as scheduleWithMentor,
   SessionServiceError,
   updateSessionNotes,
 } from '@/lib/mentora/services/sessions';
@@ -55,6 +56,37 @@ export async function scheduleSession(
       agenda: parsed.data.agenda ?? null,
     });
     revalidateSession(result.id, parsed.data.mentorshipId);
+    return successResult(result);
+  } catch (error) {
+    return serviceError(error) ?? handleError(error);
+  }
+}
+
+const directBookingSchema = scheduleSchema.omit({ mentorshipId: true, meetingUrl: true }).extend({
+  mentorProfileId: z.string().min(1),
+});
+
+export async function reserveMentorSession(
+  input: z.input<typeof directBookingSchema>,
+): Promise<ActionResult<{ id: string; mentorshipId: string }>> {
+  try {
+    const parsed = directBookingSchema.safeParse(input);
+    if (!parsed.success) return errorResult('invalidInput');
+    const scheduledAt = new Date(parsed.data.scheduledAtIso);
+    if (Number.isNaN(scheduledAt.getTime())) return errorResult('invalidInput');
+    const ctx = await requireUser();
+    const result = await scheduleWithMentor({
+      actorUserId: ctx.userId,
+      mentorProfileId: parsed.data.mentorProfileId,
+      scheduledAt,
+      durationMinutes: parsed.data.durationMinutes,
+      format: parsed.data.format ?? 'REMOTE_VIDEO',
+      location: parsed.data.location ?? null,
+      agenda: parsed.data.agenda ?? null,
+    });
+    revalidateSession(result.id, result.mentorshipId);
+    revalidatePath('/mentora');
+    revalidatePath('/mentora/discover');
     return successResult(result);
   } catch (error) {
     return serviceError(error) ?? handleError(error);

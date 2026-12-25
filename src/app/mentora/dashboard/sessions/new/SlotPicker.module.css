@@ -1,0 +1,5 @@
+.confirmation { display: grid; gap: 7px; padding: 16px; border: 1px solid #cde7da; border-radius: 9px; background: #edf7f1; color: #225d48; }
+.confirmation strong { font-size: 15px; }
+.confirmation > span { color: #4a6b5c; font-size: 12px; line-height: 1.5; }
+.confirmation small { color: #3e5b4f; font-size: 11px; font-weight: 650; }
+.confirmation a { width: fit-content; margin-top: 5px; }

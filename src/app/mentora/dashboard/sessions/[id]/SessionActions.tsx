@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useActionErrorMessage } from '@/lib/mentora/use-action-error';
 import {
   cancelSession,
@@ -10,7 +11,6 @@ import {
   addSessionNotes,
 } from '@/lib/actions/mentora/sessions';
 import * as sessionActions from '@/lib/actions/mentora/sessions';
-import { postSessionReview } from '@/lib/actions/mentora/reviews';
 
 // `rescheduleSession` is on the spec's exported list (section 6.4) but may not
 // be present in early lib snapshots; reach into the namespace and cast to
@@ -58,7 +58,6 @@ export default function SessionActions({
 }) {
   const t = useTranslations('mentora.sessions.detail');
   const tError = useActionErrorMessage();
-  const tReviews = useTranslations('mentora.reviews');
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -72,10 +71,6 @@ export default function SessionActions({
   const [cancelReason, setCancelReason] = useState('');
   const [showReschedule, setShowReschedule] = useState(false);
   const [newDate, setNewDate] = useState('');
-  const [showReview, setShowReview] = useState(false);
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState('');
-  const [isPublic, setIsPublic] = useState(true);
 
   function safeCall(fn: () => Promise<unknown>, after?: () => void) {
     setError(null);
@@ -132,14 +127,9 @@ export default function SessionActions({
           </button>
         )}
         {canReview && (
-          <button
-            type="button"
-            onClick={() => setShowReview(true)}
-            disabled={pending}
-            className="dz-btn dz-btn-primary dz-btn-sm"
-          >
+          <Link href={`/mentora/dashboard/sessions/${sessionId}/review`} className="dz-btn dz-btn-primary dz-btn-sm">
             {t('reviewCta')}
-          </button>
+          </Link>
         )}
       </div>
 
@@ -287,90 +277,6 @@ export default function SessionActions({
               disabled={pending || !newDate}
             >
               {t('rescheduleDialog.submit')}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Review dialog (mentee only) */}
-      {showReview && isMentee && (
-        <div className="dz-card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <strong>{tReviews('rateTitle')}</strong>
-          <p className="dz-small">{tReviews('rateSubtitle')}</p>
-          <div>
-            <span className="dz-label">{tReviews('rateLabel')}</span>
-            <div style={{ display: 'flex', gap: 4 }} role="radiogroup" aria-label={tReviews('starsAria', { count: rating })}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setRating(n)}
-                  aria-checked={rating === n ? 'true' : 'false'}
-                  role="radio"
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontSize: 22,
-                    color: n <= rating ? '#F4B400' : '#ccc',
-                    padding: 2,
-                  }}
-                >
-                  ★
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <label className="dz-label" htmlFor={`review-${sessionId}`}>{tReviews('commentLabel')}</label>
-            <textarea
-              id={`review-${sessionId}`}
-              className="dz-input"
-              rows={4}
-              maxLength={2000}
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder={tReviews('commentPlaceholder')}
-            />
-          </div>
-          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}>
-            <input
-              type="checkbox"
-              checked={isPublic}
-              onChange={(e) => setIsPublic(e.target.checked)}
-            />
-            {tReviews('isPublicLabel')}
-          </label>
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-            <button
-              type="button"
-              onClick={() => setShowReview(false)}
-              className="dz-btn dz-btn-ghost dz-btn-sm"
-              disabled={pending}
-            >
-              Annuler
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                safeCall(
-                  () =>
-                    postSessionReview({
-                      sessionId,
-                      rating,
-                      comment: comment || undefined,
-                      isPublic,
-                    }),
-                  () => {
-                    setShowReview(false);
-                    setComment('');
-                  },
-                )
-              }
-              className="dz-btn dz-btn-primary dz-btn-sm"
-              disabled={pending}
-            >
-              {pending ? tReviews('submitting') : tReviews('submit')}
             </button>
           </div>
         </div>
