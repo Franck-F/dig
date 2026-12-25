@@ -3110,13 +3110,15 @@
         "title": "Learning summary",
         "upcoming": "Upcoming sessions",
         "completed": "Completed sessions",
+        "learningTime": "Mentoring time",
+        "goalsDone": "Goals achieved",
         "mentorships": "Active mentorships",
         "continue": "Continue learning",
         "findMentor": "Find a mentor"
       },
       "tabs": {
         "upcoming": "Upcoming",
-        "past": "Past",
+        "past": "Completed",
         "cancelled": "Cancelled"
       },
       "tabsCount": "{label} · {count}",
@@ -3139,11 +3141,17 @@
         "joinCta": "Join",
         "rescheduleCta": "Reschedule",
         "openCta": "Details →",
+        "detailsCta": "View details",
+        "viewReview": "View review",
+        "meetingLinkAvailable": "Video meeting link available",
         "untitled": "Mentorship session"
       },
+      "reservationPolicy": "You can change or cancel a booking from its details. No payment step is required.",
       "empty": {
         "upcoming": "No upcoming sessions.",
         "past": "No past sessions yet.",
+        "cancelledTitle": "No cancelled sessions",
+        "cancelled": "Your cancelled sessions will appear here. You can book another time slot whenever you need.",
         "newCta": "Schedule a session →"
       },
       "new": {

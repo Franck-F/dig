@@ -8,6 +8,7 @@ import {
   cancelSession as cancel,
   completeSession as complete,
   markSessionNoShow as markNoShow,
+  rescheduleSession as reschedule,
   scheduleSession as schedule,
   scheduleSessionWithMentor as scheduleWithMentor,
   SessionServiceError,
@@ -101,6 +102,22 @@ export async function cancelSession(input: z.input<typeof cancelSchema>): Promis
     if (!parsed.success) return errorResult('invalidInput');
     const ctx = await requireUser();
     const result = await cancel({ actorUserId: ctx.userId, ...parsed.data });
+    revalidateSession(parsed.data.sessionId, result.mentorshipId);
+    return successResult();
+  } catch (error) {
+    return serviceError(error) ?? handleError(error);
+  }
+}
+
+const rescheduleSchema = z.object({ sessionId: z.string().min(1), newScheduledAtIso: z.string().min(10) });
+export async function rescheduleSession(input: z.input<typeof rescheduleSchema>): Promise<ActionResult> {
+  try {
+    const parsed = rescheduleSchema.safeParse(input);
+    if (!parsed.success) return errorResult('invalidInput');
+    const scheduledAt = new Date(parsed.data.newScheduledAtIso);
+    if (Number.isNaN(scheduledAt.getTime())) return errorResult('invalidInput');
+    const ctx = await requireUser();
+    const result = await reschedule({ actorUserId: ctx.userId, sessionId: parsed.data.sessionId, scheduledAt });
     revalidateSession(parsed.data.sessionId, result.mentorshipId);
     return successResult();
   } catch (error) {

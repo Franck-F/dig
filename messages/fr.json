@@ -1506,13 +1506,15 @@
         "title": "Suivi de progression",
         "upcoming": "Sessions à venir",
         "completed": "Sessions terminées",
+        "learningTime": "Temps de mentorat",
+        "goalsDone": "Objectifs atteints",
         "mentorships": "Mentorats actifs",
         "continue": "Continuer mon apprentissage",
         "findMentor": "Trouver un mentor"
       },
       "tabs": {
         "upcoming": "À venir",
-        "past": "Passées",
+        "past": "Terminées",
         "cancelled": "Annulées"
       },
       "tabsCount": "{label} · {count}",
@@ -1535,11 +1537,17 @@
         "joinCta": "Rejoindre",
         "rescheduleCta": "Reporter",
         "openCta": "Détails →",
+        "detailsCta": "Voir les détails",
+        "viewReview": "Voir l’avis",
+        "meetingLinkAvailable": "Lien de visioconférence disponible",
         "untitled": "Session de mentorat"
       },
+      "reservationPolicy": "Vous pouvez modifier ou annuler une réservation depuis ses détails. Aucune étape de paiement n’est nécessaire.",
       "empty": {
         "upcoming": "Aucune session à venir.",
         "past": "Aucune session passée pour le moment.",
+        "cancelledTitle": "Aucune session annulée",
+        "cancelled": "Vos sessions annulées apparaîtront ici. Vous pouvez réserver un nouveau créneau à tout moment.",
         "newCta": "Planifier une session →"
       },
       "new": {

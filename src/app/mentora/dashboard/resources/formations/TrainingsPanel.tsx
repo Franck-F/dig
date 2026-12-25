@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { prisma } from '@/lib/prisma';
 import { computeTrainingProgress, trainingsFor } from '@/lib/mentora/trainings';
+import styles from './trainings-panel.module.css';
 
 /**
  * Onboarding trainings with overall progress (Entourage-style
@@ -31,6 +32,27 @@ export default async function TrainingsPanel({
       ? [...modules.filter((m) => !completed.has(m.slug)), ...modules.filter((m) => completed.has(m.slug))].slice(0, 3)
       : modules;
 
+  if (variant === 'full') {
+    return <section className={styles.roadmap}>
+      <header className={styles.roadmapHeader}>
+        <div><p>VOTRE PARCOURS</p><h2>{t('title')}</h2><span>{t('subtitle')}</span></div>
+        <div className={styles.progressCard}><strong>{progress.percent}%</strong><div><b>{t('progressLabel')}</b><span>{t('percentDone', { percent: progress.percent })}</span><div className={styles.track}><i style={{ width: `${progress.percent}%` }} /></div></div></div>
+      </header>
+      <ol className={styles.roadmapList}>
+        {modules.map((module, index) => {
+          const isDone = completed.has(module.slug);
+          return <li key={module.slug} className={isDone ? styles.done : ''}>
+            <span className={styles.roadmapIndex}>{isDone ? '✓' : String(index + 1).padStart(2, '0')}</span>
+            <div className={styles.roadmapCopy}><strong>{module.title}</strong><p>{module.summary}</p><small>{t('duration', { minutes: module.durationMin })}</small></div>
+            <span className={styles.roadmapStatus}>{isDone ? t('done') : t('start')}</span>
+            <Link href={`/mentora/dashboard/resources/formations/${module.slug}`} aria-label={`${isDone ? t('review') : t('start')} : ${module.title}`}>→</Link>
+          </li>;
+        })}
+      </ol>
+      {progress.done === progress.total && progress.total > 0 && <p className={styles.allDone}>{t('allDone')}</p>}
+    </section>;
+  }
+
   return (
     <section className="dz-card" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
@@ -38,9 +60,6 @@ export default async function TrainingsPanel({
           <h2 className="dz-h3" style={{ fontSize: variant === 'compact' ? 18 : 22, margin: 0 }}>
             {t('title')}
           </h2>
-          {variant === 'full' && (
-            <p className="dz-small" style={{ marginTop: 6 }}>{t('subtitle')}</p>
-          )}
         </div>
         {variant === 'compact' && (
           <Link href="/mentora/dashboard/resources" className="dz-small" style={{ color: '#7301FF', fontWeight: 700 }}>
@@ -111,7 +130,6 @@ export default async function TrainingsPanel({
               </span>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ fontWeight: 700, fontSize: 14 }}>{m.title}</div>
-                {variant === 'full' && <div className="dz-small" style={{ marginTop: 2 }}>{m.summary}</div>}
                 <div className="dz-small" style={{ marginTop: 2, fontSize: 12 }}>
                   {t('duration', { minutes: m.durationMin })}
                   {isDone ? ` · ${t('done')}` : ''}

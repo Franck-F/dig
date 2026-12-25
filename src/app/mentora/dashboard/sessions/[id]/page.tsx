@@ -8,8 +8,9 @@ import StatusPill from '../../_components/StatusPill';
 import { fmtDateTime } from '../../_components/format';
 import { getViewerFormat } from '@/lib/mentora/viewer-format';
 import SessionActions from './SessionActions';
-import { CalendarDays, CheckCircle2, Clock3, MapPin, Video } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Clock3, MapPin, Video, ArrowRight } from 'lucide-react';
 import styles from './session.module.css';
+import AddToCalendar from './AddToCalendar';
 
 /**
  * Session detail page.
@@ -79,20 +80,23 @@ export default async function SessionDetailPage({
   });
   const initials = otherName.split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase();
   const formatLabel = tShared(`formatLabels.${formatKey}`);
+  const mentorName = mentor.user.name ?? ([mentor.user.firstName, mentor.user.lastName].filter(Boolean).join(' ').trim() || mentor.user.email);
+  const sessionTitle = s.agenda?.split('\n').map((line) => line.trim()).find(Boolean) ?? tShared('card.untitled');
 
   return (
     <main className={styles.page}>
       <Link href="/mentora/dashboard/sessions" className={styles.back}>← {t('backToSessions')}</Link>
+      {s.status === 'SCHEDULED' && <section className={styles.confirmation}>
+        <span><CheckCircle2 size={22} /></span><div><h1>Réservation confirmée</h1><p>Votre session avec {mentorName} est enregistrée. Aucun paiement n’est demandé.</p></div>
+        <div className={styles.confirmActions}><AddToCalendar title={sessionTitle} startIso={s.scheduledAt.toISOString()} durationMinutes={s.durationMinutes} location={s.meetingUrl ?? s.location ?? formatLabel} />{s.meetingUrl && <a className={styles.primary} href={s.meetingUrl} target="_blank" rel="noopener noreferrer"><Video size={15} />{t('joinCta')}</a>}</div>
+      </section>}
       <header className={styles.hero}>
         <div className={styles.person}>
           <span className={styles.avatar}>{otherProfilePhoto ? <Image src={otherProfilePhoto} alt="" fill unoptimized sizes="56px" /> : initials || 'M'}</span>
           <div><p>{t('sessionWith')}</p><h1>{otherName}</h1><span>{mentor.headline}</span></div>
         </div>
-        <div className={styles.heroStatus}><StatusPill status={s.status} label={tShared(`statusLabels.${statusKey}`)} /><span>{t('title')}</span></div>
-        <div className={styles.heroActions}>
-          {s.meetingUrl && s.status === 'SCHEDULED' ? <a href={s.meetingUrl} target="_blank" rel="noopener noreferrer" className={styles.primary}><Video size={16} />{t('joinCta')}</a> : null}
-          <Link href={`/mentora/dashboard/mentorships/${s.mentorshipId}?tab=sessions`} className={styles.secondary}>{t('mentorshipLink')}</Link>
-        </div>
+        <div className={styles.heroStatus}><StatusPill status={s.status} label={tShared(`statusLabels.${statusKey}`)} /><span>{sessionTitle}</span></div>
+        <div className={styles.heroActions}><Link href={`/mentora/dashboard/mentorships/${s.mentorshipId}?tab=sessions`} className={styles.secondary}>{t('mentorshipLink')} <ArrowRight size={14} /></Link></div>
       </header>
       <nav className={styles.tabs} aria-label={t('sectionsLabel')}><a href="#overview" aria-current="page">{t('overviewTab')}</a><a href="#notes">{t('notesTab')}</a><a href="#goals">{t('goalsTab')}</a><a href="#actions">{t('actionsTab')}</a></nav>
       <section className={styles.meta} id="overview">

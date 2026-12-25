@@ -1,4 +1,8 @@
 .page { display:flex; flex-direction:column; gap:16px; color:#202947; }
+.confirmation { display:flex; align-items:center; gap:14px; padding:17px 19px; border-radius:12px; background:#e9f5ef; color:#176b4b; }
+.confirmation>span { display:grid; width:42px; height:42px; flex:none; place-items:center; border-radius:50%; background:#fff; }
+.confirmation>div:nth-child(2) { flex:1; min-width:0; }.confirmation h1 { margin:0; color:#174f3b; font-size:17px; }.confirmation p { margin:4px 0 0; color:#48715f; font-size:12px; line-height:1.45; }
+.confirmActions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }.confirmActions button { display:inline-flex; align-items:center; gap:6px; min-height:38px; padding:0 12px; border:1px solid #cfe4d9; border-radius:8px; background:#fff; color:#286c51; font:inherit; font-size:11px; font-weight:700; cursor:pointer; }.confirmActions a { min-height:38px; }
 .back,.actionFooter>a { color:#6040a8; font-size:12px; font-weight:700; text-decoration:none; }
 .hero { display:flex; align-items:center; gap:18px; padding:22px; border:1px solid #e8e5ee; border-radius:16px; background:#fff; }
 .person { display:flex; align-items:center; gap:14px; flex:1; min-width:220px; }
@@ -42,4 +46,4 @@
 .actionFooter { padding:2px 3px; }
 .mainColumn>.card :global(.dz-card) { border:0; padding:0; box-shadow:none; }
 @media(max-width:850px) { .hero { flex-wrap:wrap; }.heroStatus { margin-left:auto; }.columns { grid-template-columns:1fr; } }
-@media(max-width:560px) { .hero { align-items:flex-start; padding:16px; }.heroStatus { width:100%; margin-left:70px; }.heroActions { width:100%; flex-wrap:wrap; }.heroActions>a { flex:1; }.meta { grid-template-columns:1fr; }.card { padding:16px; }.person h1 { font-size:18px; } }
+@media(max-width:560px) { .confirmation { align-items:flex-start; flex-wrap:wrap; padding:14px; }.confirmActions { width:100%; }.confirmActions>* { flex:1; }.hero { align-items:flex-start; padding:16px; }.heroStatus { width:100%; margin-left:70px; }.heroActions { width:100%; flex-wrap:wrap; }.heroActions>a { flex:1; }.meta { grid-template-columns:1fr; }.card { padding:16px; }.person h1 { font-size:18px; } }

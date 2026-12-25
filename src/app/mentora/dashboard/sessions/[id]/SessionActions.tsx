@@ -9,19 +9,8 @@ import {
   cancelSession,
   completeSession,
   addSessionNotes,
+  rescheduleSession,
 } from '@/lib/actions/mentora/sessions';
-import * as sessionActions from '@/lib/actions/mentora/sessions';
-
-// `rescheduleSession` is on the spec's exported list (section 6.4) but may not
-// be present in early lib snapshots; reach into the namespace and cast to
-// dodge a hard import-time failure during integration.
-const rescheduleSession = (
-  sessionActions as unknown as {
-    rescheduleSession?: (input: { sessionId: string; newScheduledAtIso: string }) => Promise<unknown>;
-  }
-).rescheduleSession ?? (async () => {
-  throw new Error('rescheduleSession unavailable');
-});
 
 /**
  * SessionActions — bundles every mutating UI for a session detail page.

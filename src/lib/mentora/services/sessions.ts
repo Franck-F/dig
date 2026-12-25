@@ -165,6 +165,51 @@ export async function scheduleSession(input: {
   }
 }
 
+/** Move an existing scheduled session into an available slot atomically. */
+export async function rescheduleSession(input: { actorUserId: string; sessionId: string; scheduledAt: Date }): Promise<{ mentorshipId: string }> {
+  const now = new Date();
+  if (!Number.isFinite(input.scheduledAt.getTime()) || input.scheduledAt.getTime() < now.getTime() + 60 * 60_000 || input.scheduledAt.getTime() > now.getTime() + 56 * 86400_000) fail('invalidWindow');
+  try {
+    return await prisma.$transaction(async (tx) => {
+      await lockSession(tx, input.sessionId);
+      const session = await tx.session.findUnique({
+        where: { id: input.sessionId },
+        include: {
+          mentorship: {
+            include: {
+              mentorProfile: { select: { id: true, userId: true, timezone: true, status: true } },
+              menteeProfile: { select: { id: true, userId: true } },
+            },
+          },
+        },
+      });
+      if (!session) fail('notFound');
+      const actor = actorFor(input.actorUserId, session.mentorship);
+      if (actor === 'outsider') fail('forbidden');
+      if (session.status !== 'SCHEDULED' || session.scheduledAt <= now || !canBookInMentorship(session.mentorship.status)) fail('invalidStatus');
+      if (!mentorCanAct(session.mentorship.mentorProfile.status)) fail('mentorSuspended');
+
+      await tx.$queryRaw`SELECT id FROM "MentorProfile" WHERE id = ${session.mentorProfileId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM "MenteeProfile" WHERE id = ${session.menteeProfileId} FOR UPDATE`;
+      const [rules, exceptions, mentorBooked, menteeBooked] = await Promise.all([
+        tx.availabilityRule.findMany({ where: { mentorProfileId: session.mentorProfileId } }),
+        tx.availabilityException.findMany({ where: { mentorProfileId: session.mentorProfileId } }),
+        tx.session.findMany({ where: { mentorProfileId: session.mentorProfileId, status: 'SCHEDULED', id: { not: session.id } }, select: { scheduledAt: true, durationMinutes: true } }),
+        tx.session.findMany({ where: { menteeProfileId: session.menteeProfileId, status: 'SCHEDULED', id: { not: session.id } }, select: { scheduledAt: true, durationMinutes: true } }),
+      ]);
+      const slots = getAvailableSlots({ mentorTimezone: session.mentorship.mentorProfile.timezone, rules, exceptions, bookedSessions: mentorBooked, fromUtc: new Date(input.scheduledAt.getTime() - 60_000), toUtc: new Date(input.scheduledAt.getTime() + (session.durationMinutes + 1) * 60_000), durationMinutes: session.durationMinutes, slotStepMinutes: 15, minNoticeHours: 1 });
+      if (!slots.some((slot) => slot.startUtc.getTime() === input.scheduledAt.getTime())) fail('slotTaken');
+      if (hasSessionConflict({ start: input.scheduledAt, durationMinutes: session.durationMinutes }, menteeBooked)) fail('sessionConflict');
+      await tx.session.update({ where: { id: session.id }, data: { scheduledAt: input.scheduledAt, endsAt: new Date(input.scheduledAt.getTime() + session.durationMinutes * 60_000) } });
+      return { mentorshipId: session.mentorshipId };
+    });
+  } catch (error) {
+    const conflict = overlapError(error);
+    if (conflict) throw conflict;
+    throw error;
+  }
+}
+
 /** Book a first session directly from an active mentor profile. No payment is
  * involved: the selected slot is confirmed immediately and starts an ad-hoc
  * mentorship when this pair does not already have an active relationship. */
