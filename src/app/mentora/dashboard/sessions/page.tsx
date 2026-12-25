@@ -10,6 +10,7 @@ import { prisma } from '@/lib/prisma';
 import { fmtParts } from '@/lib/mentora/format';
 import { getViewerFormat } from '@/lib/mentora/viewer-format';
 import styles from './sessions.module.css';
+import ProfileWorkspaceHeader from '../_components/ProfileWorkspaceHeader';
 
 type Tab = 'upcoming' | 'past' | 'cancelled';
 const STATUS_KEY: Record<SessionStatus, 'scheduled' | 'inProgress' | 'completed' | 'cancelled' | 'noShow'> = {
@@ -59,6 +60,7 @@ export default async function SessionsListingPage({ searchParams }: { searchPara
   const tKey = tab === 'past' ? 'completed' : tab;
 
   return <main className={styles.page}>
+    <ProfileWorkspaceHeader active="sessions" />
     <MentoraPageHeader title={t('title')} description={t('subtitle')} />
     <div className={styles.tabsRow}>
       <nav className={styles.tabs} aria-label={t('title')}>

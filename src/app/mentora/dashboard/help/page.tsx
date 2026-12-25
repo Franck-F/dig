@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, CalendarDays, CircleHelp, LifeBuoy, LockKeyhole, 
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import styles from './help.module.css';
+import ProfileWorkspaceHeader from '../_components/ProfileWorkspaceHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,7 @@ export default async function MentoraHelpPage() {
     { href: '/mentora/dashboard/settings', icon: LockKeyhole, title: t('support.topics.securityTitle'), body: t('support.topics.securityBody') },
   ];
   return <main className={styles.page}>
+    <ProfileWorkspaceHeader active="help" />
     <header className={styles.heading}><p>{t('support.eyebrow')}</p><h1>{t('support.title')}</h1><span>{t('support.subtitle')}</span></header>
     <section className={styles.welcome}><span><LifeBuoy size={22} /></span><div><h2>{t('support.welcomeTitle')}</h2><p>{t('support.welcomeBody')}</p></div><Link href="/contact">{t('support.contactCta')} <ArrowRight size={15} /></Link></section>
     <section className={styles.topics} aria-label={t('support.topicsTitle')}>{topics.map(({ href, icon: Icon, title, body }) => <Link className={styles.topic} href={href} key={href}><span><Icon size={19} /></span><div><strong>{title}</strong><p>{body}</p></div><ArrowRight size={16} /></Link>)}</section>
