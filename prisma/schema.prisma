@@ -454,6 +454,7 @@ model MentorProfile {
   searchTsv Unsupported("tsvector")?
 
   skills           MentorSkill[]
+  education        MentorEducation[]
   rules            AvailabilityRule[]
   exceptions       AvailabilityException[]
   mentorships      Mentorship[]
@@ -538,6 +539,22 @@ model MentorSkill {
 
   @@unique([mentorProfileId, skillId])
   @@index([skillId])
+}
+
+model MentorEducation {
+  id              String        @id @default(cuid())
+  mentorProfileId String
+  mentorProfile   MentorProfile @relation(fields: [mentorProfileId], references: [id], onDelete: Cascade)
+  institution     String
+  degree          String
+  fieldOfStudy    String
+  startYear       Int
+  endYear         Int?
+  isCurrent       Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([mentorProfileId, startYear])
 }
 
 model MenteeGoalSkill {
