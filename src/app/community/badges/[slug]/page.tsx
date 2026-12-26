@@ -104,15 +104,6 @@ export default async function BadgePage({ params }: { params: Promise<Params> })
         }}
       >
         <div
-          aria-hidden
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: `radial-gradient(80% 60% at 50% 0%, ${badge.color}33, transparent 70%)`,
-            pointerEvents: 'none',
-          }}
-        />
-        <div
           style={{
             position: 'relative',
             display: 'flex',
@@ -133,8 +124,8 @@ export default async function BadgePage({ params }: { params: Promise<Params> })
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: 64,
-              background: `linear-gradient(160deg, ${badge.color}, ${badge.color}99)`,
-              boxShadow: `0 22px 60px -18px ${badge.color}99, 0 1px 0 rgba(255,255,255,0.6) inset`,
+              background: badge.color,
+              boxShadow: 'none',
             }}
           >
             {badge.iconEmoji}
@@ -177,7 +168,7 @@ export default async function BadgePage({ params }: { params: Promise<Params> })
                 width: 44,
                 height: 44,
                 borderRadius: 12,
-                background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+                background: '#6042a7',
                 color: 'white',
                 display: 'flex',
                 alignItems: 'center',
@@ -253,7 +244,7 @@ export default async function BadgePage({ params }: { params: Promise<Params> })
                         width: 40,
                         height: 40,
                         borderRadius: '50%',
-                        background: `linear-gradient(135deg, ${badge.color}, #A34BF5)`,
+                        background: badge.color,
                         color: 'white',
                         display: 'flex',
                         alignItems: 'center',

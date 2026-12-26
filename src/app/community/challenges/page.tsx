@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
+import { ArrowRight, CalendarDays, CheckCircle2, Clock3, Trophy } from 'lucide-react';
 
 import { auth } from '@/auth';
 import { breadcrumbJsonLd, jsonLdScriptProps } from '@/lib/seo/jsonld';
@@ -89,26 +91,33 @@ export default async function ChallengesIndexPage() {
         )}
       />
 
-      <section className="dz-section" style={{ paddingTop: 48 }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <h1 className="dz-h1">
-            {t('title')} <span className="dz-grad-text">{t('titleHighlight')}</span>
-          </h1>
-          <p className="dz-body" style={{ fontSize: 17, marginTop: 14, maxWidth: 720 }}>
-            {t('intro')}
-          </p>
-        </div>
-      </section>
+      <section className="dz-section dz-community-page" style={{ paddingTop: 22 }}>
+        <header className="dz-community-page-heading">
+          <div>
+            <p className="dz-community-eyebrow"><Trophy size={15} aria-hidden /> Communauté · Participer</p>
+            <h1 className="dz-h1">Défis de la communauté</h1>
+            <p className="dz-body">{t('intro')}</p>
+          </div>
+          <Link href="/community/channels" className="dz-btn dz-btn-ghost dz-btn-sm">Trouver une équipe <ArrowRight size={15} aria-hidden /></Link>
+        </header>
 
-      <section className="dz-section" style={{ paddingTop: 24, paddingBottom: 80 }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto', display: 'grid', gap: 40 }}>
-          <ChallengeGroup title={t('tabs.active')} items={activeFinal} emptyLabel={t('empty')} />
-          {upcoming.length > 0 ? (
-            <ChallengeGroup title={t('tabs.upcoming')} items={upcoming} emptyLabel={null} />
-          ) : null}
-          {past.length > 0 ? (
-            <ChallengeGroup title={t('tabs.past')} items={past} emptyLabel={null} />
-          ) : null}
+        <div className="dz-community-stat-row" aria-label="Résumé des défis">
+          <div><Clock3 size={17} aria-hidden /><strong>{activeFinal.length}</strong><span>En cours</span></div>
+          <div><CalendarDays size={17} aria-hidden /><strong>{upcoming.length}</strong><span>À venir</span></div>
+          <div><CheckCircle2 size={17} aria-hidden /><strong>{past.length}</strong><span>Terminés</span></div>
+        </div>
+
+        <div className="dz-community-challenge-sections">
+          <ChallengeGroup title={t('tabs.active')} items={activeFinal} emptyLabel={all.length === 0 ? null : t('empty')} />
+          {upcoming.length > 0 && <ChallengeGroup title={t('tabs.upcoming')} items={upcoming} emptyLabel={null} />}
+          {past.length > 0 && <ChallengeGroup title={t('tabs.past')} items={past} emptyLabel={null} />}
+          {all.length === 0 && (
+            <aside className="dz-community-empty-help">
+              <div className="dz-community-empty-icon"><Trophy size={22} aria-hidden /></div>
+              <div><h2>Les prochains défis se préparent</h2><p>En attendant, rejoignez un salon pour trouver des idées, partager vos projets et former une équipe.</p></div>
+              <Link href="/community/channels" className="dz-btn dz-btn-primary dz-btn-sm">Découvrir les salons <ArrowRight size={15} aria-hidden /></Link>
+            </aside>
+          )}
         </div>
       </section>
     </>
@@ -134,13 +143,7 @@ async function ChallengeGroup({
           <p className="dz-small" style={{ fontSize: 14 }}>{emptyLabel}</p>
         ) : null
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gap: 16,
-            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-          }}
-        >
+        <div className="dz-community-challenge-grid">
           {items.map((c) => (
             <ChallengeCard key={c.id} challenge={c} />
           ))}

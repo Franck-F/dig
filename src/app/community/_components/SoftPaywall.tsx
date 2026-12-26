@@ -48,8 +48,7 @@ export default async function SoftPaywall({
         className="dz-card"
         style={{
           padding: 20,
-          background:
-            'linear-gradient(135deg, rgba(115,1,255,0.06), rgba(244,111,177,0.04))',
+          background: '#f0edfa',
         }}
       >
         <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 6 }}>{title}</div>

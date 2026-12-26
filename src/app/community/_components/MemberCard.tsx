@@ -114,7 +114,7 @@ export default async function MemberCard({ member }: { member: MemberCardData })
             height: 56,
             margin: '0 auto 4px',
             borderRadius: '50%',
-            background: `linear-gradient(135deg, ${accent}, ${accent}99)`,
+            background: accent,
             color: 'white',
             display: 'flex',
             alignItems: 'center',

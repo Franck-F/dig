@@ -141,7 +141,7 @@ function ChatMessageRow({ message, compact }: { message: ChatMessage; compact: b
                 width: 38,
                 height: 38,
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+                background: '#6042a7',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',

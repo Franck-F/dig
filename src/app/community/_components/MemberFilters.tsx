@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { ChevronDown, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 
 type Props = {
   channels: { slug: string; name: string }[];
@@ -47,77 +48,34 @@ export default function MemberFilters({ channels }: Props) {
     router.push(pathname);
   }
 
+  const active = Boolean(search.trim() || channel);
+
   return (
-    <form
-      onSubmit={apply}
-      className="dz-card"
-      style={{
-        padding: 14,
-        display: 'flex',
-        gap: 10,
-        alignItems: 'flex-end',
-        flexWrap: 'wrap',
-      }}
-    >
-      <label
-        className="dz-small"
-        style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: '2 1 240px', minWidth: 200 }}
-      >
-        {t('search')}
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t('searchPlaceholder')}
-          style={{
-            padding: '10px 12px',
-            borderRadius: 10,
-            border: '1px solid rgba(36,50,95,0.18)',
-            background: 'transparent',
-            color: 'inherit',
-            fontSize: 14,
-            fontFamily: 'inherit',
-          }}
-        />
-      </label>
-
-      {channels.length > 0 && (
-        <label
-          className="dz-small"
-          style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: '1 1 180px', minWidth: 160 }}
-        >
-          {t('channels')}
-          <select
-            value={channel}
-            onChange={(e) => setChannel(e.target.value)}
-            style={{
-              padding: '10px 12px',
-              borderRadius: 10,
-              border: '1px solid rgba(36,50,95,0.18)',
-              background: 'transparent',
-              color: 'inherit',
-              fontSize: 14,
-              fontFamily: 'inherit',
-            }}
-          >
-            <option value="">{t('anyChannel')}</option>
-            {channels.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+    <details className="dz-community-member-filters" open={active}>
+      <summary>
+        <span><SlidersHorizontal size={15} aria-hidden /> {t('search')}</span>
+        {active && <span className="dz-community-filter-active">Filtres actifs</span>}
+        <ChevronDown size={16} aria-hidden />
+      </summary>
+      <form onSubmit={apply}>
+        <label>
+          <span>Nom ou mot-clé</span>
+          <span className="dz-community-search-input"><Search size={16} aria-hidden /><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('searchPlaceholder')} /></span>
         </label>
-      )}
-
-      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexShrink: 0 }}>
-        <button type="submit" className="dz-btn dz-btn-primary dz-btn-sm">
-          {t('applyCta')}
-        </button>
-        <button type="button" onClick={reset} className="dz-btn dz-btn-ghost dz-btn-sm">
-          {t('reset')}
-        </button>
-      </div>
-    </form>
+        {channels.length > 0 && (
+          <label>
+            <span>{t('channels')}</span>
+            <select value={channel} onChange={(e) => setChannel(e.target.value)}>
+              <option value="">{t('anyChannel')}</option>
+              {channels.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+            </select>
+          </label>
+        )}
+        <div className="dz-community-filter-actions">
+          <button type="submit" className="dz-btn dz-btn-primary dz-btn-sm">{t('applyCta')}</button>
+          <button type="button" onClick={reset} className="dz-btn dz-btn-ghost dz-btn-sm"><RotateCcw size={14} aria-hidden /> {t('reset')}</button>
+        </div>
+      </form>
+    </details>
   );
 }

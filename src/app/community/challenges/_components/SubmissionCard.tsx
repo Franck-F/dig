@@ -76,7 +76,7 @@ export default async function SubmissionCard({
               borderRadius: '50%',
               background: submission.author.avatarUrl
                 ? `url(${submission.author.avatarUrl}) center/cover`
-                : 'linear-gradient(135deg,#7301FF,#A34BF5)',
+                : '#6042a7',
               color: 'white',
               display: 'flex',
               alignItems: 'center',

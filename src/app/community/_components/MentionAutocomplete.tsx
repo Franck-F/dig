@@ -242,7 +242,7 @@ const MentionAutocomplete = forwardRef<HTMLTextAreaElement, Props>(
                         width: 28,
                         height: 28,
                         borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+                        background: '#6042a7',
                         color: 'white',
                         display: 'flex',
                         alignItems: 'center',

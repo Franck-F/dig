@@ -75,8 +75,7 @@ export default async function ChallengeCard({ challenge }: { challenge: Challeng
           style={{
             height: 120,
             borderRadius: 12,
-            background: 'linear-gradient(135deg,#7301FF,#A34BF5,#F46FB1)',
-            opacity: 0.85,
+            background: '#eeebf7',
           }}
         />
       )}

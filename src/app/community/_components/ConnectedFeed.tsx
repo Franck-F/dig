@@ -278,9 +278,8 @@ export default async function ConnectedFeed({
             </div>
           </Link>
         ) : null}
-        {channels.slice(0, 6).map((c, i) => {
+        {channels.slice(0, 6).map((c) => {
           const c1 = c.coverColor ?? '#7301FF';
-          const c2 = i % 2 === 0 ? '#F46FB1' : '#A34BF5';
           const initials = (c.name ?? 'C').slice(0, 2).toUpperCase();
           const fresh = indicatorByChannelId.get(c.id) ?? 0;
           return (
@@ -301,7 +300,7 @@ export default async function ConnectedFeed({
                   width: 80,
                   height: 80,
                   borderRadius: '50%',
-                  background: `linear-gradient(135deg, ${c1}, ${c2})`,
+                  background: c1,
                   padding: 3,
                   margin: '0 auto',
                   position: 'relative',
@@ -399,7 +398,7 @@ export default async function ConnectedFeed({
                       width: 30,
                       height: 30,
                       borderRadius: 9,
-                      background: `linear-gradient(135deg, ${c.coverColor ?? '#7301FF'}, ${c.coverColor ?? '#A34BF5'}cc)`,
+                      background: c.coverColor ?? '#6042a7',
                       color: 'white',
                       display: 'flex',
                       alignItems: 'center',
@@ -509,20 +508,6 @@ export default async function ConnectedFeed({
               className="dz-card"
               style={{ padding: 18, position: 'relative', overflow: 'hidden' }}
             >
-              <div
-                aria-hidden
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  right: 0,
-                  width: 200,
-                  height: 200,
-                  borderRadius: '50%',
-                  background:
-                    'radial-gradient(circle, rgba(115,1,255,0.10), transparent 70%)',
-                  transform: 'translate(40%, -40%)',
-                }}
-              />
               <div style={{ display: 'flex', gap: 12, position: 'relative' }}>
                 <Avatar
                   size={42}
@@ -613,8 +598,7 @@ export default async function ConnectedFeed({
               className="dz-card"
               style={{
                 padding: 18,
-                background:
-                  'linear-gradient(135deg, rgba(115,1,255,0.08), rgba(244,111,177,0.06))',
+                background: '#f0edfa',
               }}
             >
               <p style={{ margin: 0, fontSize: 13 }}>
@@ -656,9 +640,8 @@ export default async function ConnectedFeed({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div
             style={{
-              background:
-                'linear-gradient(160deg, #F46FB1 0%, #A34BF5 60%, #7301FF 110%)',
-              borderRadius: 18,
+              background: '#6042a7',
+              borderRadius: 12,
               padding: 20,
               color: 'white',
               position: 'relative',
@@ -699,10 +682,7 @@ export default async function ConnectedFeed({
             <p style={{ margin: 0, fontSize: 12, opacity: 0.85 }}>
               Discussions thématiques, retours et événements en direct.
             </p>
-            {/* dz-btn class added so the global dark-theme override
-                that flips inline `background: white` to dark navy
-                skips this pill — it sits on a coloured gradient
-                banner that stays bright in both themes. */}
+            {/* dz-btn keeps the action styling consistent with the app. */}
             <Link
               href="/community/channels"
               className="dz-btn"

@@ -237,7 +237,7 @@ export default async function PublicLanding({
               className="dz-card"
               style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 14, position: 'relative', overflow: 'hidden' }}
             >
-              <span aria-hidden style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, ${vp.accent}, ${vp.accent}66)` }} />
+              <span aria-hidden style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: vp.accent }} />
               <span aria-hidden style={{ width: 10, height: 10, borderRadius: '50%', background: vp.accent, boxShadow: `0 0 0 4px ${vp.accent}22` }} />
               <h3 className="dz-h3" style={{ fontSize: 20, margin: 0 }}>{vp.title}</h3>
               <p className="dz-body" style={{ fontSize: 15, margin: 0 }}>{vp.desc}</p>

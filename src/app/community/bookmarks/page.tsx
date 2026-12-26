@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
+import { ArrowRight, BookmarkCheck, BookOpenText } from 'lucide-react';
 
 import { breadcrumbJsonLd, jsonLdScriptProps } from '@/lib/seo/jsonld';
 import { prisma } from '@/lib/prisma';
@@ -73,22 +75,23 @@ export default async function BookmarksPage() {
         )}
       />
 
-      <section className="dz-section" style={{ paddingTop: 40 }}>
-        <h1 className="dz-h1">
-          {t('title')} <span className="dz-grad-text">{t('titleHighlight')}</span>
-        </h1>
-        <p className="dz-body" style={{ fontSize: 17, marginTop: 14, maxWidth: 640 }}>
-          {t('intro')}
-        </p>
-      </section>
-
-      <section className="dz-section" style={{ paddingTop: 0 }}>
+      <section className="dz-section dz-community-page" style={{ paddingTop: 22 }}>
+        <header className="dz-community-page-heading">
+          <div>
+            <p className="dz-community-eyebrow"><BookmarkCheck size={15} aria-hidden /> Communauté · Votre sélection</p>
+            <h1 className="dz-h1">Publications enregistrées</h1>
+            <p className="dz-body">{t('intro')}</p>
+          </div>
+          <div className="dz-community-count"><BookOpenText size={17} aria-hidden /><strong>{cards.length}</strong><span>{cards.length === 1 ? 'publication' : 'publications'}</span></div>
+        </header>
         {cards.length === 0 ? (
-          <div className="dz-card" style={{ padding: 40, textAlign: 'center' }}>
-            <p className="dz-body">{t('empty')}</p>
+          <div className="dz-card dz-community-empty-help">
+            <div className="dz-community-empty-icon"><BookmarkCheck size={22} aria-hidden /></div>
+            <div><h2>Votre sélection commence ici</h2><p>{t('empty')}</p><p>Enregistrez une publication avec l’icône de signet pour la retrouver facilement.</p></div>
+            <Link href="/community" className="dz-btn dz-btn-primary dz-btn-sm">Parcourir le fil <ArrowRight size={15} aria-hidden /></Link>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="dz-community-bookmark-list">
             {cards.map((p) => (
               <PostCard key={p.id} post={p} />
             ))}

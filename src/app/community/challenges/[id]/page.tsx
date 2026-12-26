@@ -154,8 +154,9 @@ export default async function ChallengeDetailPage({
               display: 'grid',
               gap: 14,
               backgroundImage: challenge.coverImageUrl
-                ? `linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.95)), url(${challenge.coverImageUrl})`
+                ? `url(${challenge.coverImageUrl})`
                 : undefined,
+              backgroundColor: '#f0edfa',
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}

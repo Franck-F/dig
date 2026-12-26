@@ -115,7 +115,7 @@ export default async function CommunityResourcesPage() {
                   width: 38,
                   height: 38,
                   borderRadius: 11,
-                  background: `linear-gradient(135deg, ${c.accent}, ${c.accent}cc)`,
+                  background: c.accent,
                   color: 'white',
                   display: 'inline-flex',
                   alignItems: 'center',

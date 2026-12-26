@@ -253,14 +253,13 @@ export default async function CommunityEventsPage() {
             {liveEvent && liveEvent.meetingUrl && (
               <div
                 style={{
-                  background:
-                    'linear-gradient(160deg, #F46FB1 0%, #A34BF5 60%, #7301FF 110%)',
-                  borderRadius: 18,
+                  background: '#6042a7',
+                  borderRadius: 12,
                   padding: 22,
                   color: 'white',
                   position: 'relative',
                   overflow: 'hidden',
-                  boxShadow: '0 12px 32px rgba(115,1,255,0.28)',
+                  boxShadow: 'none',
                 }}
               >
                 <div

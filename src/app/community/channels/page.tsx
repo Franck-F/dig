@@ -92,12 +92,7 @@ export default async function ChannelsDirectoryPage() {
             // → name within each group.
             const joined = channels.filter((c) => myMap.has(c.id));
             const discover = channels.filter((c) => !myMap.has(c.id));
-            // Pick a secondary accent for each cover gradient — derived
-            // from the channel's primary coverColor by softening it,
-            // so every card has a real two-stop gradient instead of a
-            // flat band.
-            const gradientFor = (color: string) =>
-              `linear-gradient(135deg, ${color} 0%, ${color}99 60%, ${color}55 110%)`;
+            const coverColorFor = (color: string) => color;
 
             return (
               <>
@@ -164,13 +159,13 @@ export default async function ChannelsDirectoryPage() {
                               background: 'white',
                             }}
                           >
-                            {/* Cover gradient with type chip + overlapping
+                            {/* Solid cover band with type chip + overlapping
                                 square # icon — matches the handoff. */}
                             <div
                               aria-hidden
                               style={{
                                 height: 90,
-                                background: gradientFor(c.coverColor ?? '#7301FF'),
+                                background: coverColorFor(c.coverColor ?? '#6042a7'),
                                 position: 'relative',
                               }}
                             >
@@ -323,7 +318,7 @@ export default async function ChannelsDirectoryPage() {
                                 height: 52,
                                 margin: '0 auto',
                                 borderRadius: 14,
-                                background: gradientFor(accent),
+                                background: accent,
                                 color: 'white',
                                 display: 'flex',
                                 alignItems: 'center',

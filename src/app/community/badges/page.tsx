@@ -116,7 +116,7 @@ export default async function BadgesIndexPage() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: 38,
-                  background: `linear-gradient(160deg, ${b.color}, ${b.color}99)`,
+                  background: b.color,
                   boxShadow: `0 14px 36px -12px ${b.color}99, 0 1px 0 rgba(255,255,255,0.6) inset`,
                 }}
               >

@@ -166,7 +166,7 @@ export default function SettingsForm({ initial }: Props) {
         {/* Header card */}
         <div
           style={{
-            background: 'linear-gradient(135deg, #7301FF 0%, #A34BF5 60%, #F46FB1 120%)',
+            background: '#6042a7',
             color: '#fff',
             borderRadius: 22,
             padding: 24,
@@ -174,19 +174,6 @@ export default function SettingsForm({ initial }: Props) {
             overflow: 'hidden',
           }}
         >
-          <div
-            aria-hidden
-            style={{
-              position: 'absolute',
-              right: -40,
-              top: -40,
-              width: 200,
-              height: 200,
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(255,255,255,0.20), transparent 60%)',
-              pointerEvents: 'none',
-            }}
-          />
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
             <div
               aria-hidden
@@ -369,7 +356,7 @@ export default function SettingsForm({ initial }: Props) {
                   borderRadius: '50%',
                   background: avatarUrl
                     ? `#fff url("${avatarUrl}") center/cover no-repeat`
-                    : `linear-gradient(135deg, ${bannerColor}, #A34BF5)`,
+                    : bannerColor,
                   color: 'white',
                   display: 'flex',
                   alignItems: 'center',
@@ -533,7 +520,7 @@ export default function SettingsForm({ initial }: Props) {
           <div
             style={{
               height: 90,
-              background: `linear-gradient(135deg, ${bannerColor}, ${bannerColor}AA)`,
+              background: bannerColor,
             }}
           />
           {/* Avatar overlap */}
@@ -556,7 +543,7 @@ export default function SettingsForm({ initial }: Props) {
                   borderRadius: '50%',
                   background: avatarUrl
                     ? `#fff url("${avatarUrl}") center/cover no-repeat`
-                    : `linear-gradient(135deg, ${bannerColor}, #A34BF5)`,
+                    : bannerColor,
                   color: 'white',
                   display: 'flex',
                   alignItems: 'center',

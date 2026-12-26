@@ -1,16 +1,16 @@
 /**
- * Member avatar — image if available, else gradient initials.
+ * Member avatar — image if available, else initials on a solid brand color.
  * Pure UI; size is in px. Used across PostCard, MemberCard and MemberProfile.
  */
 
-const palettes: Array<[string, string]> = [
-  ['#7301FF', '#A34BF5'],
-  ['#A34BF5', '#F46FB1'],
-  ['#F46FB1', '#7301FF'],
-  ['#24325F', '#A34BF5'],
+const palettes = [
+  '#6042a7',
+  '#7b55c4',
+  '#b34d86',
+  '#24325f',
 ];
 
-function avatarColors(seed: string): [string, string] {
+function avatarColor(seed: string): string {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   return palettes[h % palettes.length];
@@ -42,7 +42,7 @@ export default function Avatar({
 }: Props) {
   const displayName = name ?? 'Membre';
   const seedKey = seed ?? displayName;
-  const [a, b] = avatarColors(seedKey);
+  const color = avatarColor(seedKey);
 
   if (src) {
      
@@ -65,7 +65,7 @@ export default function Avatar({
         width: size,
         height: size,
         borderRadius: '50%',
-        background: `linear-gradient(135deg, ${a}, ${b})`,
+        background: color,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

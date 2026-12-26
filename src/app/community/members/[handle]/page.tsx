@@ -188,7 +188,7 @@ export default async function MemberProfilePage({
           style={{
             position: 'relative',
             height: 140,
-            background: `linear-gradient(135deg, ${member.bannerColor}, ${member.bannerColor}AA)`,
+            background: member.bannerColor,
             borderRadius: 24,
             marginTop: 32,
             overflow: 'hidden',

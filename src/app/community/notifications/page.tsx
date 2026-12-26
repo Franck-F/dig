@@ -10,6 +10,7 @@ import { getCommunityViewer } from '../_components/viewer';
 import AutoMarkRead from '@/components/notifications/AutoMarkRead';
 import MarkAllReadButton from '@/components/notifications/MarkAllReadButton';
 import { targetFor } from '@/components/notifications/targetFor';
+import { ArrowRight, BellOff } from 'lucide-react';
 
 /**
  * Community notifications inbox — Gmail-style master / detail layout.
@@ -179,8 +180,16 @@ export default async function CommunityNotificationsPage({
         </header>
 
         {items.length === 0 ? (
-          <div className="dz-card" style={{ padding: 48, textAlign: 'center' }}>
-            <p className="dz-body">{t('empty')}</p>
+          <div className="dz-card dz-community-notification-empty">
+            <div className="dz-community-empty-icon"><BellOff size={22} aria-hidden /></div>
+            <div>
+              <h2>Aucune notification pour le moment</h2>
+              <p>{t('empty')}</p>
+              <p>Les réponses, mentions et réactions apparaîtront ici.</p>
+            </div>
+            <Link href="/community" className="dz-btn dz-btn-primary dz-btn-sm">
+              Revenir au fil <ArrowRight size={15} aria-hidden />
+            </Link>
           </div>
         ) : (
           <div
@@ -199,7 +208,7 @@ export default async function CommunityNotificationsPage({
               style={{
                 background: 'white',
                 border: '1px solid rgba(115,1,255,0.10)',
-                borderRadius: 18,
+                borderRadius: 12,
                 overflow: 'hidden',
                 maxHeight: 'calc(100vh - 180px)',
                 overflowY: 'auto',
@@ -302,7 +311,7 @@ export default async function CommunityNotificationsPage({
               style={{
                 background: 'white',
                 border: '1px solid rgba(115,1,255,0.10)',
-                borderRadius: 18,
+                borderRadius: 12,
                 padding: '28px 32px',
                 minHeight: 320,
               }}
