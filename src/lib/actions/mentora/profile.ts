@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { prisma } from '@/lib/prisma';
 import { MenteeLevel, PreferredFormat, ResponseTime, SkillLevel, DiscoveredVia } from '@prisma/client';
 import {
   type ActionResult,
@@ -337,6 +338,47 @@ export async function updateMenteeProfile(
     revalidatePath('/mentora/dashboard');
     revalidatePath('/mentora/dashboard/profile/edit');
     return successResult(row);
+  } catch (err) {
+    return handleProfileError(err);
+  }
+}
+
+const updatePersonalInfoSchema = z.object({
+  firstName: z.string().trim().min(1).max(100),
+  lastName: z.string().trim().min(1).max(100),
+  location: z.string().trim().max(200).nullable(),
+  timezone: z.string().trim().min(1).max(100),
+});
+
+/** Update the account identity and the location/timezone shown in Mentora. */
+export async function updateMentoraPersonalInfo(
+  input: z.input<typeof updatePersonalInfoSchema>,
+): Promise<ActionResult> {
+  try {
+    const ctx = await requireUser();
+    const parsed = updatePersonalInfoSchema.safeParse(input);
+    if (!parsed.success) return errorResult('invalidInput');
+    try { new Intl.DateTimeFormat('fr-FR', { timeZone: parsed.data.timezone }); }
+    catch { return errorResult('invalidInput'); }
+
+    const displayName = `${parsed.data.firstName} ${parsed.data.lastName}`.trim();
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: ctx.userId },
+        data: { firstName: parsed.data.firstName, lastName: parsed.data.lastName, name: displayName },
+      });
+      await tx.menteeProfile.updateMany({
+        where: { userId: ctx.userId },
+        data: { location: parsed.data.location || null, timezone: parsed.data.timezone },
+      });
+      await tx.mentorProfile.updateMany({
+        where: { userId: ctx.userId },
+        data: { location: parsed.data.location || null, timezone: parsed.data.timezone },
+      });
+    });
+    revalidatePath('/mentora/dashboard/settings');
+    revalidatePath('/mentora/dashboard');
+    return successResult();
   } catch (err) {
     return handleProfileError(err);
   }

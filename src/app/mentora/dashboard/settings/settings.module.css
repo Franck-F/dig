@@ -96,3 +96,15 @@
 .skillChoices button:disabled { opacity:.65; cursor:wait; }
 .skillEditorCount { display:flex; align-items:center; gap:6px; margin:0; color:var(--muted); font-size:10px; }
 .skillEditorError { margin:0; color:#a03548; font-size:11px; }
+.personalForm { display:grid; gap:14px; }
+.personalFields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.personalFields label { display:grid; align-content:start; gap:5px; color:#59627d; font-size:11px; font-weight:700; }
+.personalFields input { width:100%; min-width:0; min-height:38px; box-sizing:border-box; padding:0 10px; border:1px solid #e1deea; border-radius:6px; color:var(--ink); background:#fff; font:inherit; font-size:12px; font-weight:500; }
+.personalFields input:focus { outline:2px solid #ddd6f2; outline-offset:1px; }
+.personalFields input[readonly] { color:#737991; background:#f8f7fb; }
+.personalFields small { color:var(--muted); font-size:10px; font-weight:500; }
+.personalWide { grid-column:1/-1; }
+.personalSave { display:inline-flex; align-items:center; justify-self:start; gap:7px; min-height:36px; padding:0 12px; border:1px solid var(--purple); border-radius:6px; color:#fff; background:var(--purple); font:inherit; font-size:11px; font-weight:700; cursor:pointer; }
+.personalSave:disabled { opacity:.65; cursor:wait; }
+.personalSuccess { display:flex; align-items:center; gap:6px; margin:0; color:#16836b; font-size:11px; }
+@media(max-width:560px) { .personalFields { grid-template-columns:1fr; }.personalWide { grid-column:auto; } }
