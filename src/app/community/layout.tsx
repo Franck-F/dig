@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { NotificationType } from '@prisma/client';
+import { ShieldCheck } from 'lucide-react';
 
 import AppShell, { type AppShellNavItem } from '@/components/app-shell/AppShell';
 import Frame from '@/components/Frame';
@@ -177,22 +179,19 @@ export default async function CommunityLayout({ children }: { children: ReactNod
       nav={nav}
       topbarExtra={
         isAdmin ? (
-          <a
+          <Link
             href="/community/admin/moderation"
+            className="dz-btn dz-btn-primary dz-btn-sm"
             style={{
-              padding: '8px 14px',
-              borderRadius: 10,
-              background: "var(--brand-violet-action)",
-              color: 'white',
-              fontSize: 13,
-              fontWeight: 700,
-              textDecoration: 'none',
               whiteSpace: 'nowrap',
-              boxShadow: '0 8px 18px rgba(115,1,255,0.30)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
             }}
           >
-            ✦ Admin
-          </a>
+            <ShieldCheck size={16} aria-hidden />
+            Admin
+          </Link>
         ) : null
       }
       // Filtered to the universes the user opted into. A community-only

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Bookmark, BookOpen, CalendarDays, Compass, Home, LogOut, Menu, MessageCircle, Moon, Search, Settings, Star, Sun, UsersRound } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Bell, Bookmark, BookOpen, CalendarDays, ChartNoAxesCombined, Compass, FileText, Hash, Home, LogOut, Menu, MessageCircle, MessagesSquare, Moon, Search, Settings, Shield, Star, Sun, Trophy, UsersRound } from 'lucide-react';
 
 import { useTheme } from '@/components/ThemeProvider';
 import NotificationsBell, { type NotificationPreview } from './NotificationsBell';
@@ -91,6 +91,8 @@ export default function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const isMentoraShell = nav.some((item) => item.href.startsWith('/mentora/'));
+  const isCommunityShell = nav.some((item) => item.href.startsWith('/community'));
+  const isProductShell = isMentoraShell || isCommunityShell;
   const [mobileOpen, setMobileOpen] = useState(false);
   const isDark = theme === 'dark';
 
@@ -138,10 +140,30 @@ export default function AppShell({
     return <Icon size={size} strokeWidth={1.8} aria-hidden />;
   };
 
+  const communityIcon = (href: string, size = 17) => {
+    let Icon = Home;
+    if (href.includes('/admin/analytics')) Icon = ChartNoAxesCombined;
+    else if (href.includes('/admin/audit-log')) Icon = FileText;
+    else if (href.includes('/admin/flags') || href.includes('/admin/rgpd') || href.includes('/admin/moderation')) Icon = Shield;
+    else if (href.includes('/admin/users') || href.includes('/members')) Icon = UsersRound;
+    else if (href.includes('/admin/channels')) Icon = MessagesSquare;
+    else if (href.includes('/admin/badges')) Icon = BadgeCheck;
+    else if (href.includes('/admin/challenges') || href.includes('/challenges')) Icon = Trophy;
+    else if (href.includes('/admin/animation')) Icon = Star;
+    else if (href.includes('/admin') || href.includes('/settings')) Icon = Settings;
+    else if (href.includes('/channels') || href.includes('/c/')) Icon = Hash;
+    else if (href.includes('/bookmarks')) Icon = Bookmark;
+    else if (href.includes('/notifications')) Icon = Bell;
+    return <Icon size={size} strokeWidth={1.8} aria-hidden />;
+  };
+
+  const shellIcon = (href: string, size = 17) =>
+    isMentoraShell ? mentoraIcon(href, size) : communityIcon(href, size);
+
   return (
     <div
       className="dz-app-shell"
-      data-product={isMentoraShell ? 'mentora' : undefined}
+      data-product={isMentoraShell ? 'mentora' : isCommunityShell ? 'community' : undefined}
       data-theme={isDark ? 'dark' : 'light'}
       style={{
         minHeight: '100vh',
@@ -202,11 +224,11 @@ export default function AppShell({
           }}
         >
           <Link
-            href={isMentoraShell ? '/mentora' : '/'}
-            aria-label={isMentoraShell ? 'Mentora' : 'Digizelle'}
+            href={isMentoraShell ? '/mentora' : isCommunityShell ? '/community' : '/'}
+            aria-label={isProductShell ? 'Mentora' : 'Digizelle'}
             style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 10px' }}
           >
-            {isMentoraShell ? (
+            {isProductShell ? (
               <span className="dz-mentora-brand" aria-hidden="true">
                 <span className="dz-mentora-brand-mark">
                   <Image
@@ -279,7 +301,7 @@ export default function AppShell({
                       gap: 6,
                     }}
                   >
-                    <span aria-hidden>{isMentoraShell ? mentoraIcon(s.href, 15) : s.icon}</span>
+                    <span aria-hidden>{shellIcon(s.href, 15)}</span>
                     {s.label}
                   </Link>
                 );
@@ -321,12 +343,12 @@ export default function AppShell({
                     background: on
                       ? isDark
                         ? 'rgba(115,1,255,0.25)'
-                        : isMentoraShell ? '#EDEDFC' : "var(--brand-violet-action)"
+                        : isProductShell ? '#EDEDFC' : "var(--brand-violet-action)"
                       : 'transparent',
                     color: on
                       ? isDark
                         ? 'white'
-                        : isMentoraShell ? 'var(--brand-violet-action)' : '#7301FF'
+                        : isProductShell ? 'var(--brand-violet-action)' : '#7301FF'
                       : isDark
                         ? 'rgba(255,255,255,0.7)'
                         : '#545b7a',
@@ -342,18 +364,18 @@ export default function AppShell({
                       height: 22,
                       borderRadius: 7,
                       background: on
-                        ? isMentoraShell ? 'var(--brand-violet-action)' : '#7301FF'
+                        ? isProductShell ? 'var(--brand-violet-action)' : '#7301FF'
                         : isDark
                           ? 'rgba(255,255,255,0.08)'
                           : 'rgba(115,1,255,0.08)',
-                      color: on ? 'white' : isDark ? 'rgba(255,255,255,0.7)' : isMentoraShell ? 'var(--brand-violet-action)' : '#7301FF',
+                      color: on ? 'white' : isDark ? 'rgba(255,255,255,0.7)' : isProductShell ? 'var(--brand-violet-action)' : '#7301FF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontSize: 11,
                     }}
                   >
-                    {isMentoraShell ? mentoraIcon(item.href, 16) : item.icon}
+                    {shellIcon(item.href, 16)}
                   </span>
                   <span style={{ flex: 1 }}>{item.label}</span>
                   {typeof item.badge === 'number' && item.badge > 0 && (
@@ -408,7 +430,7 @@ export default function AppShell({
                       width: 36,
                       height: 36,
                       borderRadius: 10,
-                      background: isMentoraShell ? 'var(--brand-violet-action)' : `linear-gradient(135deg, ${profile.color}, #A34BF5)`,
+                      background: isProductShell ? 'var(--brand-violet-action)' : profile.color,
                       color: 'white',
                       display: 'flex',
                       alignItems: 'center',
@@ -490,7 +512,7 @@ export default function AppShell({
                 flexShrink: 0,
               }}
             >
-              {isMentoraShell ? (isDark ? <Sun size={15} /> : <Moon size={15} />) : (isDark ? '☀' : '☾')}
+              {isDark ? <Sun size={15} /> : <Moon size={15} />}
             </button>
           </div>
         </aside>
@@ -536,7 +558,7 @@ export default function AppShell({
                   fontSize: 16,
                 }}
               >
-                {isMentoraShell ? <Menu size={19} /> : '☰'}
+                <Menu size={19} />
               </button>
               {/* Back button — uses router.back() so the user can step out of
                   any sub-route without losing the AppShell. Hidden when
@@ -563,7 +585,7 @@ export default function AppShell({
                 }}
                 title="Retour"
               >
-                {isMentoraShell ? <ArrowLeft size={17} /> : '←'}
+                <ArrowLeft size={17} />
               </button>
               <div style={{ minWidth: 0, flex: 1 }}>
                 {subtitle && (
@@ -651,7 +673,7 @@ export default function AppShell({
                       pointerEvents: 'none',
                     }}
                   >
-                    {isMentoraShell ? <Search size={16} /> : '⌕'}
+                    <Search size={16} />
                   </span>
                 </form>
               )}
@@ -691,7 +713,7 @@ export default function AppShell({
                 }}
                 className="dz-app-back"
               >
-                {isMentoraShell ? <><ArrowLeft size={15} /> Site</> : '← Site'}
+                <><ArrowLeft size={15} /> Site</>
               </Link>
               {signOutAction && (
                 <form action={signOutAction}>
@@ -717,7 +739,7 @@ export default function AppShell({
                       gap: 6,
                     }}
                   >
-                    <span aria-hidden className="dz-app-signout-icon">{isMentoraShell ? <LogOut size={15} /> : '⏻'}</span>
+                    <span aria-hidden className="dz-app-signout-icon"><LogOut size={15} /></span>
                     <span className="dz-app-signout-text">Se déconnecter</span>
                   </button>
                 </form>
