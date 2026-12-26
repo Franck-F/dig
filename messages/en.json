@@ -3122,7 +3122,7 @@
         "findMentor": "Find a mentor"
       },
       "mentor": "Mentor", "mentee": "Mentee", "join": "Join", "details": "Details", "leaveReview": "Leave a review",
-      "notice": "Bookings are confirmed without payment. Manage each session from its details.",
+      "notice": "Manage each session from its details.",
       "continueTitle": "Continue your journey",
       "continueBody": "Prepare your next step with your mentor or explore the available resources.",
       "continueCta": "View my journey",

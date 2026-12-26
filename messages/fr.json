@@ -1518,7 +1518,7 @@
         "findMentor": "Trouver un mentor"
       },
       "mentor": "Mentor", "mentee": "Mentoré·e", "join": "Rejoindre", "details": "Détails", "leaveReview": "Laisser un avis",
-      "notice": "Les réservations sont confirmées sans paiement. Vous pouvez gérer chaque session depuis ses détails.",
+      "notice": "Vous pouvez gérer chaque session depuis ses détails.",
       "continueTitle": "Continuez votre parcours",
       "continueBody": "Préparez votre prochaine étape avec votre mentor ou explorez les ressources disponibles.",
       "continueCta": "Voir mon parcours",
