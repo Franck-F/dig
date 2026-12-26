@@ -30,8 +30,10 @@ import TwoFactorCard from '@/app/community/settings/_components/TwoFactorCard';
  */
 export default async function AccountSettingsContent({
   settingsPath = '/account/settings',
+  scope = 'account',
 }: {
   settingsPath?: string;
+  scope?: 'account' | 'community';
 }) {
   const session = await auth();
   if (!session?.user?.id) redirect(`/login?next=${encodeURIComponent(settingsPath)}`);
@@ -131,7 +133,7 @@ export default async function AccountSettingsContent({
               ← Mon profil communauté
             </Link>
           )}
-          {access.mentora && (
+          {scope === 'account' && access.mentora && (
             <Link
               href={
                 me.mentorProfile
@@ -184,7 +186,7 @@ export default async function AccountSettingsContent({
       {/* Mentorat profile entry — link to the right edit page based on the
           existing profile (mentor vs mentee). When neither profile exists
           we send the user back to the Mentorat onboarding. */}
-      {access.mentora && (
+      {scope === 'account' && access.mentora && (
         <div className="dz-card" style={{ padding: 22 }}>
           <h3 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 700, color: '#1a1f3a' }}>
             Profil Mentorat

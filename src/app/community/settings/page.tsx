@@ -1,11 +1,10 @@
-import { permanentRedirect } from 'next/navigation';
+import AccountSettingsContent from '@/app/account/settings/AccountSettingsContent';
 
-/**
- * Settings moved to /account/settings — Mentorat and Community are
- * independent products and the old URL implied a Community-only scope
- * that no longer reflects reality. Permanent redirect so any bookmarks,
- * email links, or share-card URLs route to the new home.
- */
-export default function CommunitySettingsRedirect() {
-  permanentRedirect('/account/settings');
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Paramètres communauté · Digizelle' };
+
+/** Community settings stay inside the Community app shell and only show
+ * Community profile plus account-wide security and privacy controls. */
+export default function CommunitySettingsPage() {
+  return <AccountSettingsContent settingsPath="/community/settings" scope="community" />;
 }

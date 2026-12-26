@@ -130,8 +130,8 @@ export default async function CommunityLayout({ children }: { children: ReactNod
       badge: unreadCount,
     },
     {
-      // Settings live at the product-agnostic /account/settings now.
-      href: '/account/settings',
+      // Keep settings in the Community shell and scoped to Community.
+      href: '/community/settings',
       label: tShell('nav.community.settings'),
       icon: '⚙',
       matchPrefix: true,
@@ -216,7 +216,7 @@ export default async function CommunityLayout({ children }: { children: ReactNod
       }}
       profileHref={
         user?.communityMember?.handle
-          ? '/account/settings'
+          ? '/community/settings'
           : '/community/onboarding'
       }
       searchPlaceholder={tShell('topbar.searchCommunity')}

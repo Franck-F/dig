@@ -240,7 +240,7 @@ export default async function MemberProfilePage({
             </div>
             {isOwner && (
               <Link
-                href="/account/settings"
+                href="/community/settings"
                 className="dz-btn dz-btn-primary dz-btn-sm"
                 style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}
               >
