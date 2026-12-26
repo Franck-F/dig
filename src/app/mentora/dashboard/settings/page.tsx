@@ -10,6 +10,7 @@ import TwoFactorCard from '@/app/community/settings/_components/TwoFactorCard';
 import DataPortabilityPanel from '@/app/community/settings/_components/DataPortabilityPanel';
 import DangerZone from '@/app/community/settings/_components/DangerZone';
 import EducationManager from './EducationManager';
+import MenteeSkillsEditor from './MenteeSkillsEditor';
 import styles from './settings.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -52,6 +53,7 @@ export default async function MentoraSettingsPage({ searchParams }: { searchPara
   const sectionLinks = mentor ? [...commonSectionLinks.slice(0, 2), educationSectionLink, ...commonSectionLinks.slice(2)] : commonSectionLinks;
   const section: Section = sectionLinks.some((item) => item.id === rawSection) ? rawSection as Section : 'overview';
   const education = mentor ? await prisma.mentorEducation.findMany({ where: { mentorProfileId: mentor.id }, orderBy: [{ isCurrent: 'desc' }, { startYear: 'desc' }] }) : [];
+  const skillCatalog = !mentor && mentee ? await prisma.skill.findMany({ orderBy: { name: 'asc' }, select: { id: true, slug: true, name: true } }) : [];
   const displayName = [profile.user.firstName, profile.user.lastName].filter(Boolean).join(' ') || profile.user.name || profile.user.email;
   const photo = mentor?.photoUrl || mentee?.photoUrl || profile.user.image;
   const headline = mentor?.headline || (mentee ? 'Mentoré·e Mentora' : 'Votre espace Mentora');
@@ -89,8 +91,7 @@ export default async function MentoraSettingsPage({ searchParams }: { searchPara
 
         {(section === 'overview' || section === 'skills') && <section className={styles.panel}>
           <div className={styles.panelHeading}><span><Wrench size={17} /></span><div><h3>Compétences</h3><p>{mentor ? 'Les compétences affichées sur votre profil mentor.' : 'Vos sujets de mentorat et objectifs de progression.'}</p></div></div>
-          <div className={styles.chips}>{mentor?.skills.length ? mentor.skills.map((row) => <span key={row.id}>{row.skill.name}<small>{row.level === 'EXPERT' ? 'Expert' : row.level === 'ADVANCED' ? 'Avancé' : row.level === 'BEGINNER' ? 'Débutant' : 'Intermédiaire'}</small></span>) : mentee?.goalSkills.length ? mentee.goalSkills.map((row) => <span key={row.id}>{row.skill.name}<small>Objectif</small></span>) : <p className={styles.emptyText}>Aucune compétence renseignée pour le moment.</p>}</div>
-          <Link className={styles.panelLink} href="/mentora/dashboard/profile/edit">Gérer mes compétences <ArrowRight size={14} /></Link>
+          {mentor ? <><div className={styles.chips}>{mentor.skills.length ? mentor.skills.map((row) => <span key={row.id}>{row.skill.name}<small>{row.level === 'EXPERT' ? 'Expert' : row.level === 'ADVANCED' ? 'Avancé' : row.level === 'BEGINNER' ? 'Débutant' : 'Intermédiaire'}</small></span>) : <p className={styles.emptyText}>Aucune compétence renseignée pour le moment.</p>}</div><Link className={styles.panelLink} href="/mentora/dashboard/profile/edit">Gérer mes compétences <ArrowRight size={14} /></Link></> : mentee ? <MenteeSkillsEditor skills={skillCatalog} selected={mentee.goalSkills.map((row) => ({ skillId: row.skillId, slug: row.skill.slug, name: row.skill.name }))} /> : <p className={styles.emptyText}>Aucune compétence renseignée pour le moment.</p>}
         </section>}
 
         {mentor && (section === 'overview' || section === 'education') && <section className={styles.panel}>

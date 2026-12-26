@@ -262,6 +262,7 @@ export async function addMentorSkill(
       isFeatured: parsed.data.isFeatured ?? false,
     });
     revalidatePath('/mentora/dashboard/profile/edit');
+    revalidatePath('/mentora/dashboard/settings');
     return successResult(row);
   } catch (err) {
     return handleProfileError(err);
@@ -280,6 +281,7 @@ export async function removeMentorSkill(
 
     await removeSkill(mentorProfile.id, parsed.data.skillId);
     revalidatePath('/mentora/dashboard/profile/edit');
+    revalidatePath('/mentora/dashboard/settings');
     return successResult();
   } catch (err) {
     return handleProfileError(err);
@@ -359,6 +361,7 @@ export async function addMenteeGoalSkill(
       priority: parsed.data.priority,
     });
     revalidatePath('/mentora/dashboard/profile/edit');
+    revalidatePath('/mentora/dashboard/settings');
     return successResult(row);
   } catch (err) {
     return handleProfileError(err);
@@ -377,6 +380,7 @@ export async function removeMenteeGoalSkill(
 
     await removeGoalSkill(ctx.userId, parsed.data.skillId);
     revalidatePath('/mentora/dashboard/profile/edit');
+    revalidatePath('/mentora/dashboard/settings');
     return successResult();
   } catch (err) {
     return handleProfileError(err);
