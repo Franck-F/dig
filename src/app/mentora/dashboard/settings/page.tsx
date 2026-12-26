@@ -4,19 +4,24 @@ import { redirect } from 'next/navigation';
 import { ArrowRight, BookOpen, ChevronRight, GraduationCap, MapPin, Pencil, ShieldCheck, UserRound, Wrench } from 'lucide-react';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
+import { getDpoEmail } from '@/lib/contact';
 import { getCurrentRoleProfile } from '@/lib/mentora/current-profile';
+import TwoFactorCard from '@/app/community/settings/_components/TwoFactorCard';
+import DataPortabilityPanel from '@/app/community/settings/_components/DataPortabilityPanel';
+import DangerZone from '@/app/community/settings/_components/DangerZone';
 import EducationManager from './EducationManager';
 import styles from './settings.module.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Paramètres · Mentora' };
 
-type Section = 'overview' | 'personal' | 'skills' | 'education' | 'saved';
+type Section = 'overview' | 'personal' | 'skills' | 'education' | 'saved' | 'security';
 const sectionLinks: { id: Section; label: string; icon: typeof UserRound }[] = [
   { id: 'personal', label: 'Informations personnelles', icon: UserRound },
   { id: 'skills', label: 'Compétences', icon: Wrench },
   { id: 'education', label: 'Formation', icon: GraduationCap },
   { id: 'saved', label: 'Mentors enregistrés', icon: BookOpen },
+  { id: 'security', label: 'Sécurité et compte', icon: ShieldCheck },
 ];
 
 export default async function MentoraSettingsPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
@@ -24,14 +29,23 @@ export default async function MentoraSettingsPage({ searchParams }: { searchPara
   if (!session?.user?.id) redirect('/login?next=/mentora/dashboard/settings');
   const { section: rawSection } = await searchParams;
   const section: Section = sectionLinks.some((item) => item.id === rawSection) ? rawSection as Section : 'overview';
-  const [profile, savedRows] = await Promise.all([
+  const [profile, savedRows, account] = await Promise.all([
     getCurrentRoleProfile(session.user.id),
     prisma.savedMentor.findMany({
       where: { userId: session.user.id, mentorProfile: { status: 'ACTIVE' } }, orderBy: { createdAt: 'desc' }, take: 8,
       include: { mentorProfile: { include: { user: { select: { name: true, firstName: true, lastName: true } }, skills: { include: { skill: { select: { name: true } } }, take: 3 } } } },
     }),
+    prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        role: true,
+        totpEnabledAt: true,
+        totpBackupCodeHashes: true,
+        communityMember: { select: { isModerator: true } },
+      },
+    }),
   ]);
-  if (profile.kind === 'guest') redirect('/login?next=/mentora/dashboard/settings');
+  if (profile.kind === 'guest' || !account) redirect('/login?next=/mentora/dashboard/settings');
   const mentor = profile.mentorProfile;
   const mentee = profile.menteeProfile;
   const education = mentor ? await prisma.mentorEducation.findMany({ where: { mentorProfileId: mentor.id }, orderBy: [{ isCurrent: 'desc' }, { startYear: 'desc' }] }) : [];
@@ -59,7 +73,6 @@ export default async function MentoraSettingsPage({ searchParams }: { searchPara
     <div className={styles.body}>
       <nav className={styles.sectionNav} aria-label="Paramètres du profil">
         {sectionLinks.map(({ id, label, icon: Icon }) => <Link key={id} href={`/mentora/dashboard/settings?section=${id}`} aria-current={section === id ? 'page' : undefined}><Icon size={16} /><span>{label}</span><ChevronRight size={14} /></Link>)}
-        <Link href="/account/settings"><ShieldCheck size={16} /><span>Sécurité et compte</span><ChevronRight size={14} /></Link>
       </nav>
 
       <div className={styles.content}>
@@ -88,7 +101,24 @@ export default async function MentoraSettingsPage({ searchParams }: { searchPara
           <Link className={styles.panelLink} href="/mentora/dashboard/saved">Voir tous les mentors enregistrés <ArrowRight size={14} /></Link>
         </section>}
 
-        {section === 'overview' && <section className={styles.securityStrip}><span><ShieldCheck size={18} /></span><div><h3>Sécurité du compte</h3><p>Authentification à deux facteurs, export et gestion des données.</p></div><Link href="/account/settings">Gérer la sécurité <ArrowRight size={14} /></Link></section>}
+        {section === 'overview' && <section className={styles.securityStrip}><span><ShieldCheck size={18} /></span><div><h3>Sécurité du compte</h3><p>Authentification à deux facteurs, export et gestion des données.</p></div><Link href="/mentora/dashboard/settings?section=security">Gérer la sécurité <ArrowRight size={14} /></Link></section>}
+
+        {section === 'security' && <section className={styles.securityContent} aria-label="Sécurité et compte">
+          <div className={styles.securityIntro}>
+            <span><ShieldCheck size={18} /></span>
+            <div><h3>Protégez et gérez votre compte</h3><p>Gérez la connexion à votre compte et les données associées à votre espace Mentora.</p></div>
+          </div>
+          <TwoFactorCard
+            enabled={Boolean(account.totpEnabledAt)}
+            totpEnabledAtIso={account.totpEnabledAt?.toISOString() ?? null}
+            backupCodesRemaining={account.totpBackupCodeHashes.length}
+            isPrivileged={account.role === 'ADMIN' || Boolean(account.communityMember?.isModerator) || mentor?.status === 'ACTIVE'}
+            privilegedReason={account.role === 'ADMIN' ? 'admin' : account.communityMember?.isModerator ? 'moderator' : mentor?.status === 'ACTIVE' ? 'mentor' : null}
+            dpoEmail={getDpoEmail()}
+          />
+          <DataPortabilityPanel />
+          <DangerZone dpoEmail={getDpoEmail()} />
+        </section>}
       </div>
     </div>
   </main>;
