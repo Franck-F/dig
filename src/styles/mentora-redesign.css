@@ -444,6 +444,89 @@
   background-color: var(--dz-mentora-action) !important;
 }
 
+/* Authenticated Mentora supports the same explicit dark theme as the rest of
+   the app. Keep these rules after the light product skin above: its fixed
+   canvas, nav, cards and controls otherwise override the global theme. */
+.dz-app-shell[data-product="mentora"][data-theme="dark"] {
+  --dz-mentora-canvas: #100d20;
+  --dz-mentora-tint: #1d1733;
+  --dz-mentora-border: rgba(235, 230, 255, 0.12);
+  --dz-mentora-ink: #f5f2ff;
+  --dz-mentora-muted: #c3bdd5;
+  --dz-mentora-action: #a98ae8;
+  --dz-mentora-action-hover: #bea6f1;
+  color-scheme: dark;
+  background: var(--dz-mentora-canvas) !important;
+  color: var(--dz-mentora-ink) !important;
+}
+
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-app-shell-grid,
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-app-main {
+  background: var(--dz-mentora-canvas) !important;
+  color: var(--dz-mentora-ink) !important;
+}
+
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-app-sidebar,
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-app-topbar,
+.dz-app-shell[data-product="mentora"][data-theme="dark"] main > div:first-child {
+  background: #171329 !important;
+  border-color: var(--dz-mentora-border) !important;
+  color: var(--dz-mentora-ink) !important;
+}
+
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-app-sidebar nav a {
+  color: var(--dz-mentora-muted) !important;
+}
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-app-sidebar nav a:hover,
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-app-sidebar nav a[data-active="true"],
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-app-sidebar nav a[aria-current="page"],
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-app-sidebar nav a:has([style*="#EDEDFC"]) {
+  background: #2b2247 !important;
+  color: #d3c0ff !important;
+}
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-mentora-brand {
+  color: var(--dz-mentora-ink) !important;
+}
+
+.dz-app-shell[data-product="mentora"][data-theme="dark"] :is(.dz-card, .dz-glass, .dz-glass-strong),
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="background: #fff"],
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="background:#fff"],
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="background: white"],
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="background: rgb(255, 255, 255)"],
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="background-color: rgb(255, 255, 255)"],
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="background: #eeefff"],
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="background: #f7f6fb"],
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="background: #f3f0fa"] {
+  background: #1b1630 !important;
+  border-color: var(--dz-mentora-border) !important;
+  color: var(--dz-mentora-ink) !important;
+  box-shadow: none !important;
+}
+
+.dz-app-shell[data-product="mentora"][data-theme="dark"] :is(h1, h2, h3, h4, strong, label),
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="color: #1a1f3a"],
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="color: rgb(26, 31, 58)"] {
+  color: var(--dz-mentora-ink) !important;
+}
+.dz-app-shell[data-product="mentora"][data-theme="dark"] :is(p, small, .dz-body, .dz-small),
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="color: #545b7a"],
+.dz-app-shell[data-product="mentora"][data-theme="dark"] [style*="color: rgb(84, 91, 122)"] {
+  color: var(--dz-mentora-muted) !important;
+}
+
+.dz-app-shell[data-product="mentora"][data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background: #151126 !important;
+  border-color: var(--dz-mentora-border) !important;
+  color: var(--dz-mentora-ink) !important;
+  color-scheme: dark;
+}
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-mentora-filter-pills > a:not([data-active="true"]),
+.dz-app-shell[data-product="mentora"][data-theme="dark"] .dz-app-main .dz-chip {
+  background: #28213e !important;
+  border-color: var(--dz-mentora-border) !important;
+  color: #d6c9f4 !important;
+}
+
 .dz-app-shell[data-product="mentora"] .dz-app-main :is(a, button):focus-visible,
 .dz-app-shell[data-product="mentora"] .dz-app-sidebar :is(a, button):focus-visible {
   outline: 3px solid rgba(64, 56, 173, .35) !important;
