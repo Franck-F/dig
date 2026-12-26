@@ -40,3 +40,94 @@
 @media(max-width:1120px) { .dashboardColumns { grid-template-columns:minmax(0,1.4fr) minmax(250px,.8fr); gap:16px; } }
 @media(max-width:850px) { .dashboardColumns { grid-template-columns:1fr; }.dashboardAside { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }.mentorGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }.steps { grid-template-columns:1fr; }.step { min-height:68px; }.welcomeArt { right:-20px; opacity:.35; } }
 @media(max-width:560px) { .dashboardAside { grid-template-columns:1fr; }.page { gap:20px; }.welcome { min-height:172px; align-items:flex-start; padding:22px 18px; }.welcomeArt { right:-71px; opacity:.18; }.welcomeCopy { max-width:100%; }.welcomeCopy>p:not(.kicker) { max-width:320px; font-size:11px; }.welcome h1 { font-size:23px; }.mentorGrid { grid-template-columns:1fr; gap:10px; }.mentorGrid :global(article) { display:grid; grid-template-columns:112px minmax(0,1fr); }.mentorGrid :global(article > div:first-child) { height:100%; min-height:190px; }.mentorGrid :global(article > a) { padding:10px; }.sectionHeading h2 { font-size:14px; }.ready { align-items:flex-start; flex-direction:column; }.readyLink { margin-left:45px; }.activityItem { gap:7px; }.activityItem time { font-size:8px; } }
+
+/* Dashboard cards use local light-mode colors, so restyle them explicitly
+   when Mentora's dark theme is active. */
+:global(body.dz-theme-dark) .page {
+  --ink: #f4f1fb;
+  --muted: #bbb5cc;
+  --line: #39334e;
+  color: var(--ink);
+}
+:global(body.dz-theme-dark) .homeTabs {
+  border-color: var(--line);
+}
+:global(body.dz-theme-dark) .homeTabs a,
+:global(body.dz-theme-dark) .kicker,
+:global(body.dz-theme-dark) .welcomeCopy > p:not(.kicker),
+:global(body.dz-theme-dark) .learningStats strong span,
+:global(body.dz-theme-dark) .learningStats small,
+:global(body.dz-theme-dark) .progressCaption,
+:global(body.dz-theme-dark) .listHeader > div > p:last-child,
+:global(body.dz-theme-dark) .savedEmpty p,
+:global(body.dz-theme-dark) .reviewTop small,
+:global(body.dz-theme-dark) .reviewCard p,
+:global(body.dz-theme-dark) .stepText small,
+:global(body.dz-theme-dark) .sessionPerson small,
+:global(body.dz-theme-dark) .emptySessions,
+:global(body.dz-theme-dark) .noRecommendations,
+:global(body.dz-theme-dark) .activityCopy small,
+:global(body.dz-theme-dark) .activityItem time,
+:global(body.dz-theme-dark) .ready p {
+  color: #c2bdd2;
+}
+:global(body.dz-theme-dark) .welcome {
+  background: #211b36;
+  border: 1px solid #39334e;
+}
+:global(body.dz-theme-dark) .welcome h1,
+:global(body.dz-theme-dark) .sectionHeading h2,
+:global(body.dz-theme-dark) .listHeader h1,
+:global(body.dz-theme-dark) .learningHeading h2 {
+  color: #f4f1fb;
+}
+:global(body.dz-theme-dark) .kicker {
+  color: #b9a2f1;
+}
+:global(body.dz-theme-dark) .learningCard,
+:global(body.dz-theme-dark) .savedEmpty,
+:global(body.dz-theme-dark) .reviewCard,
+:global(body.dz-theme-dark) .step,
+:global(body.dz-theme-dark) .session,
+:global(body.dz-theme-dark) .emptySessions,
+:global(body.dz-theme-dark) .noRecommendations {
+  color: #f4f1fb;
+  background: #1b1729;
+  border-color: #39334e;
+}
+:global(body.dz-theme-dark) .step:hover,
+:global(body.dz-theme-dark) .session:hover {
+  background: #242039;
+  border-color: #62518b;
+}
+:global(body.dz-theme-dark) .learningStats > div {
+  border-color: #39334e;
+  background: #211c32;
+}
+:global(body.dz-theme-dark) .learningStats strong,
+:global(body.dz-theme-dark) .stepText strong,
+:global(body.dz-theme-dark) .sessionPerson strong,
+:global(body.dz-theme-dark) .activityCopy strong,
+:global(body.dz-theme-dark) .ready h2 {
+  color: #f4f1fb;
+}
+:global(body.dz-theme-dark) .learningIcon,
+:global(body.dz-theme-dark) .stepIcon,
+:global(body.dz-theme-dark) .sessionAvatarFallback,
+:global(body.dz-theme-dark) .activityIcon,
+:global(body.dz-theme-dark) .readyIcon,
+:global(body.dz-theme-dark) .savedEmpty > span {
+  color: #cbb8ff;
+  background: #30264a;
+}
+:global(body.dz-theme-dark) .progressTrack {
+  background: #39334e;
+}
+:global(body.dz-theme-dark) .activityList,
+:global(body.dz-theme-dark) .activityItem {
+  border-color: #39334e;
+}
+:global(body.dz-theme-dark) .ready {
+  background: #211b36;
+  border-color: #39334e;
+}
