@@ -56,7 +56,7 @@ export default async function CommunityAdminLayout({ children }: { children: Rea
 
   return (
     <section className="dz-section" style={{ paddingTop: 32, paddingBottom: 80 }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+      <div style={{ width: '100%', minWidth: 0 }}>
         <div style={{ marginBottom: 24 }}>
           <Link href="/community" className="dz-small" style={{ fontSize: 13 }}>
             {t('backToCommunity')}

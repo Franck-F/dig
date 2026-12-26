@@ -73,7 +73,7 @@ export default async function EditPostPage({
         )}
       />
 
-      <section className="dz-section" style={{ paddingTop: 40, maxWidth: 760, margin: '0 auto' }}>
+      <section className="dz-section" style={{ paddingTop: 40, width: '100%', minWidth: 0 }}>
         <h1 className="dz-h1">{t('editTitle')}</h1>
         <div style={{ marginTop: 24 }}>
           <PostComposer

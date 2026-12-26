@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { Heart } from 'lucide-react';
+import { Heart } from '@/components/icons';
 import { toggleSavedMentor } from '@/lib/actions/mentora/saved-mentors';
 import styles from './MentorDirectoryCard.module.css';
 

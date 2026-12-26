@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle } from '@/components/icons';
 import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
 import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
 import { redirect } from 'next/navigation';

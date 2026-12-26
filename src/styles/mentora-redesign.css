@@ -769,9 +769,9 @@ body:has(.dz-app-shell[data-product="mentora"]) { overflow-x: hidden; }
 }
 .dz-app-shell[data-product="mentora"] .dz-app-main {
   width: 100%;
-  max-width: 1440px;
+  max-width: none;
   box-sizing: border-box;
-  margin-inline: auto;
+  margin: 0;
   padding: 28px clamp(22px, 3vw, 48px) 48px !important;
 }
 .dz-app-shell[data-product="mentora"] .dz-app-main > div {
@@ -962,9 +962,9 @@ body:has(.dz-app-shell[data-product="mentora"]) { overflow-x: hidden; }
 }
 .dz-app-shell[data-product="community"] .dz-app-main {
   width: 100%;
-  max-width: 1440px;
+  max-width: none;
   box-sizing: border-box;
-  margin-inline: auto;
+  margin: 0;
   padding: 28px clamp(22px, 3vw, 48px) 48px !important;
 }
 .dz-app-shell[data-product="community"] .dz-app-main > :is(.dz-section, .dz-section-sm) {
@@ -1246,6 +1246,94 @@ body:has(.dz-app-shell[data-product="mentora"]) { overflow-x: hidden; }
 .dz-community-filter-actions { display: flex; gap: 7px; }
 .dz-community-filter-actions .dz-btn { min-height: 36px; }
 .dz-app-shell[data-product="community"][data-theme="dark"] .dz-app-main { background: #100d23 !important; }
+
+/* Shared readable type scale for the connected Mentora and Community apps. */
+.dz-app-shell[data-product="mentora"] .dz-app-main,
+.dz-app-shell[data-product="community"] .dz-app-main {
+  font-family: var(--font-signika), Signika, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main :is(p, li, label, input, select, textarea),
+.dz-app-shell[data-product="community"] .dz-app-main :is(p, li, label, input, select, textarea) {
+  font-size: max(14px, 1em) !important;
+  line-height: 1.5;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main :is(small, time),
+.dz-app-shell[data-product="community"] .dz-app-main :is(small, time) {
+  font-size: max(12px, .86em) !important;
+  line-height: 1.4;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main :is(button, .dz-btn),
+.dz-app-shell[data-product="community"] .dz-app-main :is(button, .dz-btn) {
+  font-size: max(13px, 1em) !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main h1,
+.dz-app-shell[data-product="community"] .dz-app-main h1 {
+  font-size: clamp(25px, 2.2vw, 34px) !important;
+  line-height: 1.2 !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main h2,
+.dz-app-shell[data-product="community"] .dz-app-main h2 {
+  font-size: max(18px, 1.2em) !important;
+  line-height: 1.3 !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main h3,
+.dz-app-shell[data-product="community"] .dz-app-main h3 {
+  font-size: max(16px, 1.08em) !important;
+  line-height: 1.35 !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main p[class*="kicker"],
+.dz-app-shell[data-product="community"] .dz-app-main p[class*="kicker"] {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+@media (max-width: 700px) {
+  .dz-app-shell[data-product="mentora"] .dz-app-main,
+  .dz-app-shell[data-product="community"] .dz-app-main {
+    font-size: 14px;
+  }
+  .dz-app-shell[data-product="mentora"] .dz-app-main h1,
+  .dz-app-shell[data-product="community"] .dz-app-main h1 {
+    font-size: clamp(24px, 6vw, 29px) !important;
+  }
+  .dz-app-shell[data-product="mentora"] .dz-app-main h2,
+  .dz-app-shell[data-product="community"] .dz-app-main h2 {
+    font-size: 18px !important;
+  }
+}
+
+/* Connected app pages use the whole workspace. The public-site section shell
+   is intentionally narrower, so cancel it only inside Mentora and Community. */
+.dz-app-shell[data-product="mentora"] .dz-app-main,
+.dz-app-shell[data-product="community"] .dz-app-main {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-app-main .dz-section,
+.dz-app-shell[data-product="mentora"] .dz-app-main .dz-section-sm,
+.dz-app-shell[data-product="community"] .dz-app-main .dz-section,
+.dz-app-shell[data-product="community"] .dz-app-main .dz-section-sm {
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  box-sizing: border-box !important;
+}
+.dz-app-shell[data-product="mentora"] .dz-mentora-workspace-content,
+.dz-app-shell[data-product="community"] .dz-community-page {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  box-sizing: border-box !important;
+}
 .dz-app-shell[data-product="community"][data-theme="dark"] .dz-community-count,
 .dz-app-shell[data-product="community"][data-theme="dark"] .dz-community-stat-row > div,
 .dz-app-shell[data-product="community"][data-theme="dark"] .dz-community-empty-help,

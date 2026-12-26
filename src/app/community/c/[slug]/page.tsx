@@ -17,6 +17,7 @@ import SoftPaywall from '../../_components/SoftPaywall';
 import { getCommunityViewer } from '../../_components/viewer';
 import ChatStream, { type ChatMessage } from './_components/ChatStream';
 import QuickComposer from './_components/QuickComposer';
+import CommunityChannelIcon, { communityChannelColor } from '../../_components/CommunityChannelIcon';
 
 export const dynamic = 'force-dynamic';
 
@@ -194,17 +195,17 @@ export default async function ChannelPage({
           <span
             aria-hidden
             style={{
-              fontSize: 36,
               width: 64,
               height: 64,
               borderRadius: 18,
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: `${channel.coverColor}26`,
+              background: 'var(--brand-violet-soft)',
+              color: communityChannelColor(channel.slug),
             }}
           >
-            {channel.emoji ?? '#'}
+            <CommunityChannelIcon slug={channel.slug} size={34} />
           </span>
           <div style={{ flex: 1, minWidth: 240 }}>
             <h1 className="dz-h1" style={{ margin: 0 }}>{channel.name}</h1>

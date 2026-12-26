@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, BookOpen, ChevronRight, GraduationCap, MapPin, Pencil, ShieldCheck, UserRound, Wrench } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronRight, GraduationCap, MapPin, Pencil, ShieldCheck, UserRound, Wrench } from '@/components/icons';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { getDpoEmail } from '@/lib/contact';
@@ -91,7 +91,7 @@ export default async function MentoraSettingsPage({ searchParams }: { searchPara
 
         {section === 'personal' && <section className={styles.panel}>
           <div className={styles.panelHeading}><span><UserRound size={17} /></span><div><h3>Informations personnelles</h3><p>Modifiez les informations de votre compte Mentora.</p></div></div>
-          <PersonalInfoEditor firstName={firstName} lastName={lastName} email={profile.user.email} location={location ?? ''} timezone={timezone} />
+          <PersonalInfoEditor firstName={firstName} lastName={lastName} email={profile.user.email} location={location ?? ''} timezone={timezone} photoUrl={mentor?.photoUrl ?? mentee?.photoUrl ?? null} fallbackPhotoUrl={profile.user.image} />
         </section>}
 
         {section === 'overview' && <section className={styles.panel}>
@@ -130,9 +130,10 @@ export default async function MentoraSettingsPage({ searchParams }: { searchPara
             isPrivileged={account.role === 'ADMIN' || Boolean(account.communityMember?.isModerator) || mentor?.status === 'ACTIVE'}
             privilegedReason={account.role === 'ADMIN' ? 'admin' : account.communityMember?.isModerator ? 'moderator' : mentor?.status === 'ACTIVE' ? 'mentor' : null}
             dpoEmail={getDpoEmail()}
+            variant="mentora"
           />
-          <DataPortabilityPanel />
-          <DangerZone dpoEmail={getDpoEmail()} />
+          <DataPortabilityPanel variant="mentora" />
+          <DangerZone dpoEmail={getDpoEmail()} variant="mentora" />
         </section>}
       </div>
     </div>

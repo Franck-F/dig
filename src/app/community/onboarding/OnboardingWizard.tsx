@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 
 import { claimHandle, updateMemberProfile } from '@/lib/actions/community/member';
 import OnboardingShell from '@/components/app-shell/OnboardingShell';
+import CommunityChannelIcon from '../_components/CommunityChannelIcon';
 
 export type DefaultChannel = {
   slug: string;
@@ -325,8 +326,9 @@ export default function OnboardingWizard({ channels, suggestedHandle, defaultDis
                           onChange={() => toggleChannel(c.slug)}
                           style={{ accentColor: '#7301FF', width: 18, height: 18 }}
                         />
-                        <span style={{ fontSize: 14, fontWeight: 600 }}>
-                          {c.emoji ? `${c.emoji} ` : ''}#{c.slug}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 14, fontWeight: 600 }}>
+                          <CommunityChannelIcon slug={c.slug} size={16} />
+                          #{c.slug}
                         </span>
                         <span className="dz-small" style={{ fontSize: 12 }}>{c.name}</span>
                       </label>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useActionErrorMessage } from '@/lib/mentora/use-action-error';
 import {
@@ -12,6 +13,7 @@ import {
   removeMentorSkill,
 } from '@/lib/actions/mentora/profile';
 import { resizeImageToDataUrl } from '@/lib/images/resize';
+import styles from './profile-edit.module.css';
 
 type MentorStatus = 'DRAFT' | 'PENDING_REVIEW' | 'ACTIVE' | 'PAUSED' | 'SUSPENDED';
 type ResponseTime = 'WITHIN_HOUR' | 'WITHIN_DAY' | 'WITHIN_WEEK' | 'WITHIN_MONTH';
@@ -261,60 +263,45 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
   }
 
   // Status banner styling
-  const statusStyles: Record<MentorStatus, { bg: string; color: string; label: string }> = {
+  const statusStyles: Record<MentorStatus, { label: string }> = {
     DRAFT: {
-      bg: 'rgba(115,1,255,0.10)',
-      color: '#7301FF',
       label: t('statusBanner.draft'),
     },
     PENDING_REVIEW: {
-      bg: 'rgba(244,158,11,0.10)',
-      color: '#a86b00',
       label: t('statusBanner.pendingReview'),
     },
     ACTIVE: {
-      bg: 'rgba(35,197,94,0.10)',
-      color: '#108a48',
       label: t('statusBanner.active'),
     },
     PAUSED: {
-      bg: 'rgba(217,78,146,0.10)',
-      color: '#a8235e',
       label: t('statusBanner.paused'),
     },
     SUSPENDED: {
-      bg: 'rgba(220,38,38,0.10)',
-      color: '#b91c1c',
       label: t('statusBanner.suspended'),
     },
   };
   const statusStyle = statusStyles[status];
 
   return (
-    <>
-      <h1 className="dz-h2" style={{ fontSize: 36 }}>{t('mentorTitle')}</h1>
-      <p className="dz-small" style={{ marginTop: -8 }}>{t('mentorSubtitle')}</p>
+    <div className={styles.editor}>
+      <header className={styles.heading}>
+        <div>
+          <h1 className="dz-h2">{t('mentorTitle')}</h1>
+          <p className="dz-small">{t('mentorSubtitle')}</p>
+        </div>
+        <Link className="dz-btn dz-btn-ghost dz-btn-sm" href="/mentora/dashboard/settings?section=personal">Retour aux paramètres</Link>
+      </header>
 
       {/* Status banner */}
       <div
         role="status"
-        style={{
-          padding: '14px 18px',
-          borderRadius: 14,
-          background: statusStyle.bg,
-          color: statusStyle.color,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          flexWrap: 'wrap',
-        }}
+        className={styles.status}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+          <span className={styles.statusLabel}>
             {t('statusBanner.label')}
           </span>
-          <span style={{ fontSize: 15, fontWeight: 600 }}>{statusStyle.label}</span>
+          <span className={styles.statusValue}>{statusStyle.label}</span>
         </div>
         {status === 'DRAFT' && (
           <button
@@ -330,15 +317,9 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
 
       {/* Two-column layout: form + live preview */}
       <div
-        className="dz-mentor-profile-layout"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)',
-          gap: 24,
-          alignItems: 'flex-start',
-        }}
+        className={styles.profileLayout}
       >
-        <div className="dz-card" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div className={`dz-card ${styles.formCard}`}>
           <h2 className="dz-h3" style={{ fontSize: 22 }}>{t('basicsSectionTitle')}</h2>
 
           <div>
@@ -589,14 +570,14 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
         </div>
 
         {/* Right column: live preview */}
-        <div style={{ position: 'sticky', top: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <span className="dz-label">{t('previewLabel')}</span>
+        <div className={styles.previewColumn}>
+          <h2 className={styles.previewHeading}>{t('previewLabel')}</h2>
           {preview}
         </div>
       </div>
 
       {/* Skills section (full width) */}
-      <div className="dz-card" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className={`dz-card ${styles.skillsCard}`}>
         <h2 className="dz-h3" style={{ fontSize: 22 }}>{t('skillsSectionTitle')}</h2>
         <p className="dz-small">{t('skillsHelp')}</p>
 
@@ -734,20 +715,7 @@ export default function MentorProfileForm({ initial, skills: initialSkills, skil
           {feedback.message}
         </div>
       )}
-      <style>{`
-        @media (max-width: 900px) {
-          .dz-mentor-profile-layout { grid-template-columns: minmax(0, 1fr) !important; }
-          .dz-mentor-profile-layout > div:last-child { position: static !important; }
-        }
-        @media (max-width: 540px) {
-          .dz-mentor-profile-fields { grid-template-columns: minmax(0, 1fr) !important; }
-          .dz-mentor-skill-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-          .dz-mentor-skill-row > div:first-child,
-          .dz-mentor-skill-row > label,
-          .dz-mentor-skill-row > button { grid-column: 1 / -1; }
-        }
-      `}</style>
-    </>
+    </div>
   );
 }
 

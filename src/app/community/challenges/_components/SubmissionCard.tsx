@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
 import VoteButton from './VoteButton';
+import { AppShellIcon } from '@/components/icons';
 
 /**
  * Renders one challenge submission row on `/community/challenges/[id]`. The
@@ -91,10 +92,9 @@ export default async function SubmissionCard({
         </Link>
         {submission.isWinner ? (
           <span
-            className="dz-chip"
-            style={{ background: 'rgba(255,193,7,0.18)', color: '#a86b00', fontSize: 11 }}
+            className="dz-chip dz-community-winner"
           >
-            🏆 {t('winnerBadge')}
+            <AppShellIcon name="trophy" size={13} /> {t('winnerBadge')}
           </span>
         ) : null}
       </div>

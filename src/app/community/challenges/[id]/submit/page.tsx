@@ -66,7 +66,7 @@ export default async function ChallengeSubmitPage({
 
   return (
     <section className="dz-section" style={{ paddingTop: 48, paddingBottom: 80 }}>
-      <div style={{ maxWidth: 720, margin: '0 auto' }}>
+      <div style={{ width: '100%', minWidth: 0 }}>
         <h1 className="dz-h1" style={{ fontSize: 28 }}>
           {t('title')}
         </h1>

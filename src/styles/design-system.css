@@ -1,5 +1,5 @@
 /* =========================================================
-   DIGIZELLE — Liquid Glass iOS Design System
+   DIGIZELLE — shared design system
    Signika is loaded via next/font (see src/app/layout.tsx)
    ========================================================= */
 
@@ -14,6 +14,16 @@
   --brand-navy-light: #3A4A82;
   --brand-pink: #F46FB1;
 
+  /* Shared control colors used by the app shell and product areas. */
+  --button-primary-bg: var(--brand-violet-action);
+  --button-primary-hover: var(--brand-violet-action-hover);
+  --button-primary-text: #ffffff;
+  --button-ghost-bg: #ffffff;
+  --button-ghost-hover: #f5f3fb;
+  --button-ghost-border: rgba(26, 22, 48, 0.12);
+  --button-ghost-border-hover: rgba(26, 22, 48, 0.18);
+  --button-ghost-text: var(--ink);
+
   /* Shared flat surfaces */
   --surface-card: #ffffff;
   --surface-panel: #f7f6fb;
@@ -21,6 +31,7 @@
   --surface-card-dark: #171331;
   --surface-panel-dark: #100e24;
   --surface-border-dark: rgba(255, 255, 255, 0.08);
+  --shadow-sm: 0 1px 3px rgba(26, 22, 48, 0.12);
 
   /* Feedback states */
   --feedback-success: #176b45;
@@ -350,7 +361,7 @@ body.dz-theme-dark .dz-glass-strong::after {
    ========================================================= */
 .dz-btn {
   display: inline-flex; align-items: center; justify-content: center;
-  gap: 8px; padding: 12px 22px; border-radius: var(--r-pill);
+  gap: 8px; padding: 12px 22px; border-radius: var(--r-sm);
   font-weight: 600; font-size: 14px; letter-spacing: 0.02em;
   border: none;
   transition: transform .2s, box-shadow .2s, background-color .15s, color .15s, border-color .15s;
@@ -363,30 +374,30 @@ button,
   transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s;
 }
 .dz-btn-primary {
-  background: var(--brand-violet-action);
+  background: var(--button-primary-bg);
   color: white;
   box-shadow: 0 5px 14px -6px rgba(98,67,168,0.35);
 }
 .dz-btn-primary:hover {
-  background: var(--brand-violet-action-hover);
+  background: var(--button-primary-hover);
   box-shadow: 0 7px 18px -7px rgba(80,55,142,0.40);
 }
 /* Ghost button — small piece of liquid glass. Iridescent edge applied
    via a 1.5px masked pseudo-element so the pill border picks up the
    same dispersion as the cards. */
 .dz-btn-ghost {
-  background: #f2eff8;
-  border: 1px solid #e1dbee;
-  color: #3d3265;
+  background: var(--button-ghost-bg);
+  border: 1px solid var(--button-ghost-border);
+  color: var(--button-ghost-text);
   box-shadow: none;
 }
-.dz-btn-ghost:hover { background: #eae4f4; }
+.dz-btn-ghost:hover { background: var(--button-ghost-hover); }
 body.dz-theme-dark .dz-btn-ghost {
-  background: #251d45;
-  border-color: #41365f;
-  color: rgba(255,255,255,0.95);
+  background: var(--button-ghost-bg);
+  border-color: var(--button-ghost-border);
+  color: var(--button-ghost-text);
 }
-body.dz-theme-dark .dz-btn-ghost:hover { background: #302451; }
+body.dz-theme-dark .dz-btn-ghost:hover { background: var(--button-ghost-hover); }
 .dz-btn-outline {
   background: transparent;
   border: 1.5px solid var(--brand-violet-action);
@@ -664,6 +675,12 @@ body.dz-theme-dark .dz-header {
 .dz-chip.--pink { background: rgba(244,111,177,0.12); color: #a83b72; border-color: rgba(244,111,177,0.25); }
 .dz-chip.--navy { background: rgba(36,50,95,0.10); color: var(--brand-navy); border-color: rgba(36,50,95,0.20); }
 .dz-chip.--white { background: rgba(255,255,255,0.30); color: white; border-color: rgba(255,255,255,0.35); }
+.dz-channel-chip { color: var(--ink-soft); }
+.dz-channel-chip svg { flex: 0 0 auto; color: var(--brand-violet-action); }
+.dz-channel-chip:hover { background: var(--brand-violet-soft); color: var(--ink); }
+.dz-channel-chip--md { min-height: 34px; padding-inline: 14px; font-size: 13px; }
+.dz-channel-admin-slug { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
+.dz-channel-admin-slug svg { color: var(--brand-violet-action); }
 
 /* =========================================================
    Form controls
@@ -847,7 +864,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
   width: 40px; height: 40px;
   border: 1px solid rgba(115,1,255,0.18);
   background: rgba(115,1,255,0.06);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
   align-items: center; justify-content: center;
   cursor: pointer;
 }
@@ -866,7 +883,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .dz-mobile-nav-panel {
   width: min(86vw, 380px);
   height: 100%;
-  background: #ffffff;
+  background: var(--surface-card);
   padding: 24px;
   display: flex; flex-direction: column; gap: 12px;
   animation: dz-slide-in .25s cubic-bezier(.2,.7,.3,1);
@@ -1453,7 +1470,7 @@ body.dz-theme-dark .dz-popover::after {
 
 .dz-frame.--dark .dz-lg-pill {
   background: rgba(40, 24, 88, 0.45);
-  color: rgba(255,255,255,0.95);
+  color: var(--button-ghost-text);
 }
 .dz-frame.--dark .dz-lg-pill::before {
   background: linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.05) 50%, rgba(163,75,245,0.55) 100%);
@@ -1577,58 +1594,54 @@ body.dz-theme-dark .dz-card::after {
    ========================================================= */
 .dz-app-shell {
   position: relative;
+  --app-canvas: var(--surface-panel);
+  --app-surface: var(--surface-card);
+  --app-sidebar: var(--surface-card);
+  --app-border: #e5e2ef;
+  --app-text: #1a1f3a;
+  --app-muted: #626985;
+  --app-subtle: #858ba5;
+  --app-accent: var(--brand-violet-action);
+  --app-accent-solid: var(--brand-violet-action);
+  --app-accent-on: #ffffff;
+  --app-accent-soft: #eeebf8;
+  --app-accent-wash: #f5f1fc;
+  --app-control: var(--surface-card);
+  --app-backdrop: rgba(26, 22, 48, 0.42);
+  --app-badge: var(--brand-pink);
+  --app-badge-on: #ffffff;
+  background: var(--app-canvas);
+  color: var(--app-text);
 }
-.dz-app-shell::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(50% 40% at 12% 18%, rgba(163, 75, 245, 0.22), transparent 70%),
-    radial-gradient(45% 40% at 88% 12%, rgba(115, 1, 255, 0.18), transparent 70%),
-    radial-gradient(55% 50% at 80% 90%, rgba(244, 111, 177, 0.18), transparent 70%);
-  opacity: 0.85;
-  animation: dz-app-bg 22s ease-in-out infinite alternate;
-}
-.dz-app-shell[data-theme="dark"]::before {
-  background:
-    radial-gradient(60% 50% at 12% 18%, rgba(163, 75, 245, 0.45), transparent 70%),
-    radial-gradient(45% 40% at 88% 12%, rgba(115, 1, 255, 0.40), transparent 70%),
-    radial-gradient(55% 50% at 80% 90%, rgba(244, 111, 177, 0.20), transparent 70%);
-}
-@keyframes dz-app-bg {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(2%, -1%, 0) scale(1.05); }
+.dz-app-shell[data-theme="dark"] {
+  --app-canvas: var(--surface-panel-dark);
+  --app-surface: var(--surface-card-dark);
+  --app-sidebar: var(--surface-card-dark);
+  --app-border: #30294a;
+  --app-text: #f5f2ff;
+  --app-muted: #b5aecb;
+  --app-subtle: #9d96b5;
+  --app-accent: #d3c3fa;
+  --app-accent-solid: #7857bd;
+  --app-accent-on: #ffffff;
+  --app-accent-soft: #29213f;
+  --app-accent-wash: #211a35;
+  --app-control: #100e24;
+  --app-backdrop: rgba(10, 8, 24, 0.64);
+  --app-badge: #a43b76;
+  --app-badge-on: #ffffff;
 }
 .dz-app-shell > * { position: relative; z-index: 1; }
 
 .dz-app-sidebar {
   position: relative;
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-}
-.dz-app-sidebar::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 1px;
-  background: linear-gradient(180deg, rgba(115,1,255,0) 0%, rgba(115,1,255,0.30) 25%, rgba(244,111,177,0.30) 75%, rgba(115,1,255,0) 100%);
-  pointer-events: none;
-}
-.dz-app-shell[data-theme="dark"] .dz-app-sidebar::after {
-  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.20) 25%, rgba(163,75,245,0.40) 75%, rgba(255,255,255,0) 100%);
 }
 
-/* Topbar gets a thin Liquid Glass treatment too */
 .dz-app-topbar {
   position: sticky;
   top: 0;
   z-index: 10;
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  backdrop-filter: blur(18px) saturate(170%);
+  background: var(--app-surface);
 }
 
 /* =========================================================
@@ -1709,6 +1722,14 @@ body.dz-theme-dark {
   /* shadcn registry tokens (used by some library components) */
   --foreground-color: #f5f3ff;
   --background-color: #0a0820;
+  --button-primary-bg: #7658b9;
+  --button-primary-hover: #8a6dcc;
+  --button-primary-text: #ffffff;
+  --button-ghost-bg: #211a35;
+  --button-ghost-hover: #2b2245;
+  --button-ghost-border: rgba(203, 184, 255, 0.18);
+  --button-ghost-border-hover: rgba(203, 184, 255, 0.30);
+  --button-ghost-text: #f5f3ff;
 
   /* Glass material — flips from frosted-white to deep-violet glass */
   --glass-bg: rgba(28, 18, 60, 0.55);
@@ -1803,11 +1824,11 @@ body.dz-theme-dark .dz-chip.--navy {
 }
 
 body.dz-theme-dark .dz-btn-ghost {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--button-ghost-bg);
   border-color: rgba(255, 255, 255, 0.15);
   color: var(--ink);
 }
-body.dz-theme-dark .dz-btn-ghost:hover { background: rgba(255, 255, 255, 0.10); }
+body.dz-theme-dark .dz-btn-ghost:hover { background: var(--button-ghost-hover); }
 
 /* OAuth provider buttons — base styles use rgba(255,255,255,0.55)
    which reads as a bright white wash on the dark page. Tone it down
@@ -1956,7 +1977,7 @@ body.dz-theme-dark [role="dialog"] {
 }
 
 /* Auth shell mesh — already has dark variants, but keep a clean fallback */
-body.dz-theme-dark .dz-app-shell { background: #0a0820; }
+body.dz-theme-dark .dz-app-shell { background: var(--app-canvas); }
 body.dz-theme-dark .dz-bg.--soft,
 body.dz-theme-dark .dz-bg.--white { background: #0a0820; }
 
@@ -2332,7 +2353,7 @@ body.dz-theme-dark input[type="time"]::-webkit-calendar-picker-indicator {
 /* 1. Default card = clean solid surface. True glass is reserved for
       dialogs and popovers. */
 .dz-card {
-  background: #ffffff;
+  background: var(--surface-card);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 1px solid var(--surface-border);
@@ -2348,17 +2369,11 @@ body.dz-theme-dark input[type="time"]::-webkit-calendar-picker-indicator {
     0 2px 4px rgba(26, 22, 48, 0.05),
     0 20px 40px -20px rgba(26, 22, 48, 0.22);
 }
-/* Featured card must keep its branded violet gradient. The solid-white
-   `.dz-card` override above has equal specificity but comes later in the
-   file than `.dz-card-feature` (≈line 605), so without this it clobbers
-   the gradient and the white-on-violet text turns invisible. */
+/* Featured card keeps the same flat brand treatment as primary actions. */
 .dz-card-feature {
-  background: linear-gradient(160deg, var(--brand-violet) 0%, var(--brand-violet-light) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.25) inset,
-    0 20px 50px -10px rgba(115, 1, 255, 0.45),
-    0 6px 18px -6px rgba(244, 111, 177, 0.28);
+  background: var(--button-primary-bg);
+  border: 1px solid var(--button-primary-bg);
+  box-shadow: var(--shadow-sm);
 }
 body.dz-theme-dark .dz-card {
   background: rgba(36, 28, 72, 0.72);
@@ -2431,31 +2446,24 @@ body.dz-theme-dark .dz-eyebrow {
   border-color: rgba(163, 75, 245, 0.22);
 }
 
-/* 5. Decorative aurora calmed — section blobs/mesh far fainter so they
-      read as a whisper of brand, not gradient wallpaper. */
+/* 5. Shared page backgrounds stay flat. */
 .dz-bg {
-  background:
-    radial-gradient(60% 50% at 12% 18%, rgba(163, 75, 245, 0.10), transparent 70%),
-    radial-gradient(45% 40% at 88% 12%, rgba(115, 1, 255, 0.07), transparent 72%),
-    linear-gradient(180deg, #fcfbff 0%, #ffffff 100%);
+  background: var(--surface-panel);
 }
 .dz-bg.--dark {
-  background:
-    radial-gradient(60% 50% at 12% 18%, rgba(163, 75, 245, 0.18), transparent 72%),
-    radial-gradient(45% 40% at 88% 12%, rgba(115, 1, 255, 0.16), transparent 74%),
-    linear-gradient(180deg, #131032 0%, #0c0a1c 100%);
+  background: var(--surface-panel-dark);
 }
-.dz-bg-blob { opacity: 0.16; filter: blur(90px); }
-.dz-bg-grid { opacity: 0.4; }
+.dz-bg-blob { display: none; }
+.dz-bg-grid { opacity: 0.12; }
 
 /* 6. Primary button glow softened (still the clear CTA, just calmer). */
 .dz-btn-primary {
-  background: var(--brand-violet-action);
+  background: var(--button-primary-bg);
   color: #fff;
   box-shadow: 0 5px 14px -6px rgba(98, 67, 168, 0.35);
 }
 .dz-btn-primary:hover {
-  background: var(--brand-violet-action-hover);
+  background: var(--button-primary-hover);
   box-shadow: 0 7px 18px -7px rgba(80, 55, 142, 0.40);
 }
 
@@ -2465,8 +2473,164 @@ body.dz-theme-dark .dz-eyebrow {
   -webkit-backdrop-filter: blur(22px) saturate(140%);
   backdrop-filter: blur(22px) saturate(140%);
 }
+
+/* =========================================================
+   Shared visual contract — final overrides
+   Keep page surfaces, feature cards, and controls on the same tokens.
+   ========================================================= */
+:root {
+  --surface-canvas: #f7f6fb;
+  --surface-card: #ffffff;
+  --surface-panel: #f7f6fb;
+  --surface-border: #e6e2ef;
+  --ink: #1a1f3a;
+  --ink-soft: #545b7a;
+  --ink-muted: #858ba5;
+  --button-primary-bg: #6243a8;
+  --button-primary-hover: #50378e;
+  --button-primary-text: #ffffff;
+  --button-ghost-bg: #ffffff;
+  --button-ghost-hover: #f3f0fa;
+  --button-ghost-border: #ded9eb;
+  --button-ghost-border-hover: #c9c1df;
+}
+
+body.dz-theme-dark {
+  --surface-canvas: #100e24;
+  --surface-card: #171331;
+  --surface-panel: #100e24;
+  --surface-border: #34304b;
+  --ink: #f5f2ff;
+  --ink-soft: #c7c1dc;
+  --ink-muted: #9f99b8;
+  --button-primary-bg: #8062c5;
+  --button-primary-hover: #987bd8;
+  --button-primary-text: #ffffff;
+  --button-ghost-bg: #211d39;
+  --button-ghost-hover: #2a2545;
+  --button-ghost-border: #403a5c;
+  --button-ghost-border-hover: #61577f;
+}
+
+.dz-frame,
+.dz-app-shell,
+.dz-page {
+  color: var(--ink);
+  background-color: var(--surface-canvas, var(--surface-panel));
+}
+
+.dz-card-feature {
+  background: var(--button-primary-bg);
+  border-color: var(--button-primary-bg);
+  color: var(--button-primary-text);
+}
+.dz-card-feature::before,
+.dz-card-feature::after { content: none; }
+.dz-card-feature .dz-body,
+.dz-card-feature .dz-small,
+.dz-card-feature p,
+.dz-card-feature h1,
+.dz-card-feature h2,
+.dz-card-feature h3 { color: inherit; }
+
+.dz-band {
+  background: var(--brand-violet-action);
+  color: var(--button-primary-text);
+}
+.dz-band::before { content: none; }
+
+.dz-bg,
+.dz-bg.--dark,
+.dz-bg.--soft,
+.dz-bg.--white {
+  background: var(--surface-canvas, var(--surface-panel));
+}
+.dz-bg-grid,
+.dz-bg-blob { display: none; }
+
+.dz-btn-primary {
+  background: var(--button-primary-bg);
+  border-color: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  box-shadow: none;
+}
+.dz-btn-primary:hover {
+  background: var(--button-primary-hover);
+  border-color: var(--button-primary-hover);
+  box-shadow: none;
+}
+.dz-btn-ghost {
+  background: var(--button-ghost-bg);
+  border-color: var(--button-ghost-border);
+  color: var(--button-ghost-text, var(--ink));
+}
+.dz-btn-ghost:hover {
+  background: var(--button-ghost-hover);
+  border-color: var(--button-ghost-border-hover);
+}
+
+.dz-card:not(.dz-card-feature),
+.dz-lg:not(.--on-color),
+.dz-glass,
+.dz-glass-strong {
+  background: var(--surface-card);
+  border-color: var(--surface-border);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.dz-card:not(.dz-card-feature)::before,
+.dz-card:not(.dz-card-feature)::after,
+.dz-lg:not(.--on-color)::before,
+.dz-lg:not(.--on-color)::after,
+.dz-glass::before,
+.dz-glass::after,
+.dz-glass-strong::before,
+.dz-glass-strong::after { content: none; }
+
+body.dz-theme-dark .dz-frame,
+body.dz-theme-dark .dz-app-shell,
+body.dz-theme-dark .dz-page {
+  color: var(--ink);
+  background-color: var(--surface-canvas);
+}
+body.dz-theme-dark .dz-card:not(.dz-card-feature),
+body.dz-theme-dark .dz-lg:not(.--on-color),
+body.dz-theme-dark .dz-glass,
+body.dz-theme-dark .dz-glass-strong {
+  background: var(--surface-card);
+  border-color: var(--surface-border);
+  color: var(--ink);
+}
+body.dz-theme-dark .dz-card-feature { color: var(--button-primary-text); }
 .dz-modal::after,
 .dz-popover::after { opacity: 0.35; }
+
+/* Community badge marks share one token-based shape across public and admin UI. */
+.community-badge-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--button-primary-bg);
+  background: color-mix(in srgb, var(--button-primary-bg) 10%, var(--surface-card));
+  border: 1px solid var(--surface-border);
+}
+.community-badge-mark--sm { width: 30px; height: 30px; border-radius: 9px; }
+.community-badge-mark--md { width: 48px; height: 48px; border-radius: 14px; }
+.community-badge-mark--lg { width: 72px; height: 72px; border-radius: 20px; }
+.community-badge-mark--xl { width: 112px; height: 112px; border-radius: 28px; }
+.community-badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  background: var(--surface-card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
 
 /* =========================================================
    POLISH PASS (2026-06) — flat & natural
@@ -2542,26 +2706,26 @@ body.dz-theme-dark .dz-glass-strong {
 
 /* Flat ghost button — natural, no glass. */
 .dz-btn-ghost {
-  background: #ffffff;
+  background: var(--button-ghost-bg);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid rgba(26, 22, 48, 0.12);
+  border: 1px solid var(--button-ghost-border);
   box-shadow: none;
   color: var(--ink);
 }
 .dz-btn-ghost::before { content: none; }
 .dz-btn-ghost:hover {
-  background: #f5f3fb;
-  border-color: rgba(26, 22, 48, 0.18);
+  background: var(--button-ghost-hover);
+  border-color: var(--button-ghost-border-hover);
   transform: translateY(-1px);
 }
 body.dz-theme-dark .dz-btn-ghost {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.92);
+  background: var(--button-ghost-bg);
+  border-color: var(--button-ghost-border);
+  color: var(--button-ghost-text);
 }
 body.dz-theme-dark .dz-btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.10);
+  background: var(--button-ghost-hover);
 }
 
 /* Header language / theme segmented switchers — hover lift on the

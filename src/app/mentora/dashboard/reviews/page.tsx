@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, MessageSquareText, Star } from 'lucide-react';
+import { ArrowRight, MessageSquareText, Star } from '@/components/icons';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
@@ -53,7 +53,7 @@ export default async function MentoraReviewsPage() {
 
   return (
     <div className={styles.page}>
-      <MentoraPageHeader title={t('reviewsTitle')} description={t(isMentor ? 'reviewsReceivedSubtitle' : 'reviewsGivenSubtitle')} />
+      <MentoraPageHeader title={t(isMentor ? 'reviewsReceivedTitle' : 'reviewsGivenTitle')} description={t(isMentor ? 'reviewsReceivedSubtitle' : 'reviewsGivenSubtitle')} actions={isMentor && reviews.length > 0 ? <Link className={styles.moreLink} href="/mentora/dashboard/sessions">{t('reviewsManageSessions')} <ArrowRight size={15} /></Link> : undefined} />
       {reviews.length ? (
         <>
           <section className={styles.summary} aria-label={t('reviewsSummary')}>
@@ -94,7 +94,9 @@ export default async function MentoraReviewsPage() {
           icon={<MessageSquareText size={22} />}
           title={t('reviewsEmptyTitle')}
           description={t(isMentor ? 'reviewsReceivedEmpty' : 'reviewsGivenEmpty')}
-          actions={isMentor ? undefined : [{ href: '/mentora/dashboard/mentorships?tab=completed', label: t('reviewsGoToBookings') }]}
+          actions={isMentor
+            ? [{ href: '/mentora/dashboard/sessions', label: t('reviewsManageSessions') }]
+            : [{ href: '/mentora/dashboard/mentorships?tab=completed', label: t('reviewsGoToBookings') }]}
         />
       )}
       {reviews.length > 0 && !isMentor && (

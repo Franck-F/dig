@@ -11,8 +11,9 @@ import {
   SlidersHorizontal,
   Sparkles,
   Star,
-  type LucideIcon,
-} from 'lucide-react';
+} from '@/components/icons';
+import type { ComponentType } from 'react';
+import type { IconProps } from '@/components/icons';
 
 /** Shared icon vocabulary for Mentora discovery and mentor surfaces. */
 export const mentoraIcons = {
@@ -28,7 +29,7 @@ export const mentoraIcons = {
   sort: Sparkles,
   hybrid: PanelsTopLeft,
   rating: Star,
-} satisfies Record<string, LucideIcon>;
+} satisfies Record<string, ComponentType<IconProps>>;
 
 export type MentoraIconName = keyof typeof mentoraIcons;
 

@@ -4,7 +4,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { NotificationType } from '@prisma/client';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from '@/components/icons';
 
 import AppShell, { type AppShellNavItem } from '@/components/app-shell/AppShell';
 import Frame from '@/components/Frame';
@@ -117,15 +117,15 @@ export default async function CommunityLayout({ children }: { children: ReactNod
 
   // Member-side navigation — the canonical sidebar for non-admin pages.
   const memberNav: AppShellNavItem[] = [
-    { href: '/community', label: tShell('nav.community.feed'), icon: '◉' },
-    { href: '/community/channels', label: tShell('nav.community.channels'), icon: '☷', matchPrefix: true },
-    { href: '/community/members', label: tShell('nav.community.members'), icon: '✦', matchPrefix: true },
-    { href: '/community/challenges', label: tShell('nav.community.challenges'), icon: '◇', matchPrefix: true },
-    { href: '/community/bookmarks', label: tShell('nav.community.bookmarks'), icon: '☆', matchPrefix: true },
+    { href: '/community', label: tShell('nav.community.feed'), icon: 'home' },
+    { href: '/community/channels', label: tShell('nav.community.channels'), icon: 'hash', matchPrefix: true },
+    { href: '/community/members', label: tShell('nav.community.members'), icon: 'users', matchPrefix: true },
+    { href: '/community/challenges', label: tShell('nav.community.challenges'), icon: 'trophy', matchPrefix: true },
+    { href: '/community/bookmarks', label: tShell('nav.community.bookmarks'), icon: 'bookmark', matchPrefix: true },
     {
       href: '/community/notifications',
       label: tShell('nav.community.notifications'),
-      icon: '✉',
+      icon: 'bell',
       matchPrefix: true,
       badge: unreadCount,
     },
@@ -133,13 +133,13 @@ export default async function CommunityLayout({ children }: { children: ReactNod
       // Keep settings in the Community shell and scoped to Community.
       href: '/community/settings',
       label: tShell('nav.community.settings'),
-      icon: '⚙',
+      icon: 'settings',
       matchPrefix: true,
     },
     // Admin-only entry point — surfaces the moderation suite from the
     // community sidebar so admins don't have to memorize /community/admin.
     ...(isModerator
-      ? ([{ href: '/community/admin', label: 'Administration', icon: '◇', matchPrefix: true }] as AppShellNavItem[])
+      ? ([{ href: '/community/admin', label: 'Administration', icon: 'shield', matchPrefix: true }] as AppShellNavItem[])
       : []),
   ];
 
@@ -147,22 +147,22 @@ export default async function CommunityLayout({ children }: { children: ReactNod
   // /community/admin/* route. Replaces the member sidebar so the user
   // sees a single, focused nav (no double-sidebar).
   const adminNav: AppShellNavItem[] = [
-    { href: '/community/admin', label: 'Pilotage', icon: '◉' },
-    { href: '/community/admin/moderation', label: 'Modération', icon: '◇', matchPrefix: true },
-    { href: '/community/admin/content', label: 'Contenu', icon: '✦', matchPrefix: true },
-    { href: '/community/admin/channels', label: 'Salons', icon: '☷', matchPrefix: true },
-    { href: '/community/admin/badges', label: 'Badges', icon: '☆', matchPrefix: true },
-    { href: '/community/admin/users', label: 'Membres', icon: '✦', matchPrefix: true },
-    { href: '/community/admin/challenges', label: 'Défis', icon: '◇', matchPrefix: true },
-    { href: '/community/admin/animation', label: 'Animation', icon: '✦', matchPrefix: true },
-    { href: '/community/admin/flags', label: 'Signaux abus', icon: '◌', matchPrefix: true },
-    { href: '/community/admin/analytics', label: 'Analytics', icon: '◉', matchPrefix: true },
-    { href: '/community/admin/audit-log', label: 'Journal admin', icon: '☷', matchPrefix: true },
-    { href: '/community/admin/rgpd', label: 'Registre RGPD', icon: '◇', matchPrefix: true },
-    { href: '/community/admin/settings', label: 'Paramètres', icon: '⚙', matchPrefix: true },
+    { href: '/community/admin', label: 'Pilotage', icon: 'chart' },
+    { href: '/community/admin/moderation', label: 'Modération', icon: 'shield', matchPrefix: true },
+    { href: '/community/admin/content', label: 'Contenu', icon: 'file', matchPrefix: true },
+    { href: '/community/admin/channels', label: 'Salons', icon: 'messages', matchPrefix: true },
+    { href: '/community/admin/badges', label: 'Badges', icon: 'badge', matchPrefix: true },
+    { href: '/community/admin/users', label: 'Membres', icon: 'users', matchPrefix: true },
+    { href: '/community/admin/challenges', label: 'Défis', icon: 'trophy', matchPrefix: true },
+    { href: '/community/admin/animation', label: 'Animation', icon: 'sparkles', matchPrefix: true },
+    { href: '/community/admin/flags', label: 'Signaux abus', icon: 'flag', matchPrefix: true },
+    { href: '/community/admin/analytics', label: 'Analytics', icon: 'chart', matchPrefix: true },
+    { href: '/community/admin/audit-log', label: 'Journal admin', icon: 'file', matchPrefix: true },
+    { href: '/community/admin/rgpd', label: 'Registre RGPD', icon: 'shield', matchPrefix: true },
+    { href: '/community/admin/settings', label: 'Paramètres', icon: 'settings', matchPrefix: true },
     // Escape hatch back to the member view — preserved as a "back" item
     // at the bottom so admins are never stuck in admin chrome.
-    { href: '/community', label: '← Vue membre', icon: '↩', matchPrefix: false },
+    { href: '/community', label: 'Vue membre', icon: 'back', matchPrefix: false },
   ];
 
   const nav = isAdminRoute && isModerator ? adminNav : memberNav;

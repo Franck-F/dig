@@ -54,7 +54,7 @@ export default async function SearchPage({
 
   return (
     <section className="dz-section" style={{ paddingTop: 32, paddingBottom: 80 }}>
-      <div style={{ maxWidth: 760, margin: '0 auto' }}>
+      <div style={{ width: '100%', minWidth: 0 }}>
         <Link
           href="/community"
           style={{ fontSize: 13, color: '#7301FF', fontWeight: 600, textDecoration: 'none' }}

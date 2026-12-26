@@ -6,19 +6,12 @@ import { prisma } from '@/lib/prisma';
 import { getDpoEmail } from '@/lib/contact';
 import DisableTotpForm from './DisableTotpForm';
 import RegenerateBackupCodesForm from './RegenerateBackupCodesForm';
+import styles from './two-factor.module.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Double authentification · Digizelle' };
 
-/**
- * Overview page that lets a logged-in user see their 2FA status, see
- * how many backup codes remain, and disable 2FA (non-admins only).
- *
- * Admins cannot self-disable — Phase 1 enforces that ADMIN role users
- * always have 2FA. To unblock an admin who lost their device, another
- * admin clears the columns directly via the database (Phase 2 will
- * add a peer-recovery flow).
- */
+/** Account security overview for the user's TOTP setup and recovery options. */
 export default async function TwoFactorPage() {
   const session = await auth();
   const userId = (session?.user as { id?: string } | undefined)?.id;
@@ -41,133 +34,79 @@ export default async function TwoFactorPage() {
   const isActiveMentor = me.mentorProfile?.status === 'ACTIVE';
   const isPrivileged = isAdmin || isModerator || isActiveMentor;
   const enabled = Boolean(me.totpEnabledAt);
+  const roleLabel = isAdmin
+    ? 'les administrateurs'
+    : isModerator
+      ? 'les modérateurs et modératrices'
+      : 'les mentors actifs';
 
   return (
-    <main style={{ maxWidth: 560, margin: '64px auto', padding: '0 24px' }}>
-      <Link
-        href="/account/settings"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 6,
-          fontSize: 13,
-          color: '#7301FF',
-          textDecoration: 'none',
-          marginBottom: 14,
-        }}
-      >
-        ← Paramètres
+    <main className={styles.page} data-two-factor="overview">
+      <Link href="/account/settings" className={styles.back}>
+        <span aria-hidden>←</span> Paramètres
       </Link>
 
-      <div
-        style={{
-          fontSize: 11,
-          fontWeight: 700,
-          letterSpacing: '0.10em',
-          textTransform: 'uppercase',
-          color: '#7301FF',
-          marginBottom: 6,
-        }}
-      >
-        Sécurité du compte
-      </div>
-      <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, color: '#1a1f3a' }}>
-        Double authentification
-      </h1>
-      <p style={{ marginTop: 8, fontSize: 14, color: '#3a2960', lineHeight: 1.6 }}>
-        Une étape supplémentaire pour protéger ton compte.
-        {isAdmin && ' Obligatoire pour les administrateurs.'}
-        {!isAdmin && isModerator && ' Obligatoire pour les modérateurs et modératrices.'}
-        {!isAdmin && !isModerator && isActiveMentor && ' Obligatoire pour les mentors actifs.'}
-      </p>
+      <header className={styles.hero}>
+        <p className={styles.eyebrow}>Sécurité du compte</p>
+        <h1 className={styles.title}>Double authentification</h1>
+        <p className={styles.lead}>
+          Ajoute une confirmation par application à la connexion pour mieux protéger ton compte.
+          {isPrivileged && ` Elle est obligatoire pour ${roleLabel}.`}
+        </p>
+      </header>
 
-      {!enabled ? (
-        <section
-          style={{
-            marginTop: 22,
-            padding: 22,
-            borderRadius: 18,
-            background: 'rgba(115,1,255,0.04)',
-            border: '1px solid rgba(115,1,255,0.20)',
-          }}
-        >
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#1a1f3a' }}>
-            2FA désactivée
-          </h2>
-          <p style={{ margin: '6px 0 12px', fontSize: 13, color: '#3a2960', lineHeight: 1.6 }}>
-            Active la 2FA pour ajouter une deuxième barrière en cas de mot de passe compromis.
-          </p>
-          <Link
-            href="/account/2fa/setup"
-            className="dz-btn dz-btn-primary"
-            style={{ display: 'inline-block' }}
-          >
-            Activer la 2FA →
-          </Link>
+      <div className={styles.stateGrid}>
+        <section className={`${styles.statusPanel} ${enabled ? styles.statusPanelActive : styles.statusPanelInactive}`}>
+          <div className={styles.stateIcon} aria-hidden>{enabled ? '✓' : '!'}</div>
+          <div className={styles.statusTop}>
+            <div>
+              <p className={styles.statusLabel}>État de protection</p>
+              <h2 className={styles.statusTitle}>{enabled ? 'La 2FA est activée' : 'La 2FA est désactivée'}</h2>
+              <p className={styles.statusCopy}>
+                {enabled
+                  ? `Activée le ${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(me.totpEnabledAt!)}.`
+                  : 'Utilise une application d’authentification pour générer un code à chaque connexion.'}
+              </p>
+            </div>
+            <span className={styles.statusPill}>{enabled ? 'Protégé' : 'À configurer'}</span>
+          </div>
+          {enabled ? (
+            <div className={styles.statusMeta}>
+              Codes de secours encore disponibles
+              <strong className={styles.backupCount}>{me.totpBackupCodeHashes.length} sur 10</strong>
+            </div>
+          ) : (
+            <Link href="/account/2fa/setup" className="dz-btn dz-btn-primary" style={{ display: 'inline-flex', marginTop: 18 }}>
+              Configurer la 2FA <span aria-hidden>→</span>
+            </Link>
+          )}
         </section>
-      ) : (
-        <>
-          <section
-            style={{
-              marginTop: 22,
-              padding: 22,
-              borderRadius: 18,
-              background: 'rgba(35,197,94,0.06)',
-              border: '1px solid rgba(35,197,94,0.25)',
-            }}
-          >
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#1a1f3a' }}>
-              ✅ 2FA activée
-            </h2>
-            <p style={{ margin: '6px 0 4px', fontSize: 13, color: '#3a2960', lineHeight: 1.6 }}>
-              Activée le{' '}
-              {me.totpEnabledAt
-                ? new Intl.DateTimeFormat('fr-FR', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  }).format(me.totpEnabledAt)
-                : '—'}
-              .
-            </p>
-            <p style={{ margin: 0, fontSize: 13, color: '#3a2960' }}>
-              <strong>{me.totpBackupCodeHashes.length}</strong> code{me.totpBackupCodeHashes.length > 1 ? 's' : ''} de
-              secours restant{me.totpBackupCodeHashes.length > 1 ? 's' : ''}.
-            </p>
 
+        {enabled ? (
+          <section className={styles.statusPanel}>
+            <p className={styles.statusLabel}>Récupération du compte</p>
+            <h2 className={styles.statusTitle}>Codes de secours</h2>
+            <p className={styles.statusCopy}>
+              Chaque code ne peut être utilisé qu’une seule fois. Régénère-les si tu les as perdus ou s’ils ne sont plus sûrs.
+            </p>
             <RegenerateBackupCodesForm remaining={me.totpBackupCodeHashes.length} />
           </section>
+        ) : (
+          <section className={styles.statusPanel}>
+            <p className={styles.statusLabel}>À prévoir</p>
+            <h2 className={styles.statusTitle}>Garde un accès de secours</h2>
+            <p className={styles.statusCopy}>
+              Après la configuration, sauvegarde les codes de secours hors de ton téléphone. Ils permettent de récupérer l’accès si tu changes d’appareil.
+            </p>
+          </section>
+        )}
+      </div>
 
-          {!isPrivileged ? (
-            <DisableTotpForm />
-          ) : (
-            <section
-              style={{
-                marginTop: 22,
-                padding: 16,
-                borderRadius: 14,
-                background: 'rgba(217,78,146,0.06)',
-                border: '1px solid rgba(217,78,146,0.20)',
-                fontSize: 13,
-                color: '#3a2960',
-                lineHeight: 1.6,
-              }}
-            >
-              <strong>
-                2FA verrouillée pour{' '}
-                {isAdmin
-                  ? 'les administrateurs'
-                  : isModerator
-                    ? 'les modérateurs et modératrices'
-                    : 'les mentors actifs'}
-                .
-              </strong>{' '}
-              Pour désactiver ou réinitialiser, demande à un⋅e administrateur⋅trice ou contacte
-              {' '}{getDpoEmail()}.
-            </section>
-          )}
-        </>
-      )}
+      {enabled && (isPrivileged ? (
+        <section className={`${styles.lockedNotice} ${styles.dangerPanel}`}>
+          <strong>Protection requise pour {roleLabel}.</strong> Pour la désactiver ou réinitialiser l’accès, contacte un·e administrateur·rice ou {getDpoEmail()}.
+        </section>
+      ) : <DisableTotpForm />)}
     </main>
   );
 }

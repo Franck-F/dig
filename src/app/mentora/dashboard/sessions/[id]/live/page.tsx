@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, CalendarDays, Clock3, MessageCircle, NotebookPen, Video } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock3, MessageCircle, NotebookPen, Video } from '@/components/icons';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { getViewerFormat } from '@/lib/mentora/viewer-format';

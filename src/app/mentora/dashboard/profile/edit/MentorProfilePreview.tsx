@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import styles from './profile-edit.module.css';
 
 type Props = {
   headline: string;
@@ -43,7 +44,7 @@ export default async function MentorProfilePreview({
     .join('') || 'M';
 
   return (
-    <div className="dz-glass-strong" style={{ padding: 22, borderRadius: 22 }}>
+    <div className={`dz-card ${styles.previewCard}`}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         {photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element

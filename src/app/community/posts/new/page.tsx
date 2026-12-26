@@ -94,7 +94,7 @@ export default async function NewPostPage({
       />
       <section
         className="dz-section"
-        style={{ paddingTop: 16, paddingBottom: 32, maxWidth: 1240, margin: '0 auto' }}
+        style={{ paddingTop: 16, paddingBottom: 32, width: '100%', minWidth: 0 }}
       >
         <header
           style={{

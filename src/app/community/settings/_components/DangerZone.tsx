@@ -17,7 +17,7 @@ const CONFIRM_PHRASE = 'SUPPRIMER';
  * Why client-side? We need the typed-confirmation gate which requires
  * controlled input + button enable/disable.
  */
-export default function DangerZone({ dpoEmail }: { dpoEmail: string }) {
+export default function DangerZone({ dpoEmail, variant }: { dpoEmail: string; variant?: 'mentora' }) {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState('');
   const [reason, setReason] = useState('');
@@ -49,9 +49,9 @@ export default function DangerZone({ dpoEmail }: { dpoEmail: string }) {
       style={{
         marginTop: 32,
         padding: 24,
-        borderRadius: 18,
-        background: 'rgba(217,78,146,0.04)',
-        border: '1px solid rgba(217,78,146,0.30)',
+        borderRadius: variant === 'mentora' ? 9 : 18,
+        background: variant === 'mentora' ? '#fff' : 'rgba(217,78,146,0.04)',
+        border: variant === 'mentora' ? '1px solid #ead8df' : '1px solid rgba(217,78,146,0.30)',
       }}
     >
       <div
@@ -87,8 +87,8 @@ export default function DangerZone({ dpoEmail }: { dpoEmail: string }) {
           style={{
             padding: 14,
             borderRadius: 12,
-            background: 'rgba(217,78,146,0.08)',
-            border: '1px solid rgba(217,78,146,0.20)',
+            background: variant === 'mentora' ? '#fff9fb' : 'rgba(217,78,146,0.08)',
+            border: variant === 'mentora' ? '1px solid #f1dce4' : '1px solid rgba(217,78,146,0.20)',
           }}
         >
           <div style={{ fontSize: 11, fontWeight: 700, color: '#a8235e', marginBottom: 6, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
@@ -105,8 +105,8 @@ export default function DangerZone({ dpoEmail }: { dpoEmail: string }) {
           style={{
             padding: 14,
             borderRadius: 12,
-            background: 'rgba(115,1,255,0.06)',
-            border: '1px solid rgba(115,1,255,0.20)',
+            background: variant === 'mentora' ? '#faf9fc' : 'rgba(115,1,255,0.06)',
+            border: variant === 'mentora' ? '1px solid #e6e3ec' : '1px solid rgba(115,1,255,0.20)',
           }}
         >
           <div style={{ fontSize: 11, fontWeight: 700, color: '#7301FF', marginBottom: 6, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
@@ -126,8 +126,8 @@ export default function DangerZone({ dpoEmail }: { dpoEmail: string }) {
           marginTop: 14,
           padding: 12,
           borderRadius: 10,
-          background: 'rgba(115,1,255,0.04)',
-          border: '1px solid rgba(115,1,255,0.15)',
+          background: variant === 'mentora' ? '#f8f7fb' : 'rgba(115,1,255,0.04)',
+          border: variant === 'mentora' ? '1px solid #e6e3ec' : '1px solid rgba(115,1,255,0.15)',
           fontSize: 12,
           color: '#3a2960',
           lineHeight: 1.6,

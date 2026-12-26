@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, RotateCcw, Search, SlidersHorizontal } from '@/components/icons';
 
 type Props = {
   channels: { slug: string; name: string }[];

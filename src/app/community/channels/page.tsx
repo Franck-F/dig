@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma';
 
 import { getCommunityViewer } from '../_components/viewer';
 import JoinChannelButton from '../_components/JoinChannelButton';
+import CommunityChannelIcon, { communityChannelColor } from '../_components/CommunityChannelIcon';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 60;
@@ -73,7 +74,7 @@ export default async function ChannelsDirectoryPage() {
 
       <section className="dz-section" style={{ paddingTop: 40 }}>
         <h1 className="dz-h1">
-          {t('title')} <span className="dz-grad-text">{t('titleHighlight')}</span>
+          {t('title')} <span>{t('titleHighlight')}</span>
         </h1>
         <p className="dz-body" style={{ fontSize: 17, marginTop: 14, maxWidth: 640 }}>
           {t('intro')}
@@ -92,8 +93,6 @@ export default async function ChannelsDirectoryPage() {
             // → name within each group.
             const joined = channels.filter((c) => myMap.has(c.id));
             const discover = channels.filter((c) => !myMap.has(c.id));
-            const coverColorFor = (color: string) => color;
-
             return (
               <>
                 {/* ── Mes groupes ─────────────────────────────────── */}
@@ -112,19 +111,7 @@ export default async function ChannelsDirectoryPage() {
                       {t('myGroupsTitle')}
                     </h2>
                     {canAct && (
-                      <Link
-                        href="/community/channels/new"
-                        style={{
-                          padding: '8px 14px',
-                          borderRadius: 9,
-                          border: 'none',
-                          background: "var(--brand-violet-action)",
-                          color: 'white',
-                          fontSize: 12,
-                          fontWeight: 700,
-                          textDecoration: 'none',
-                        }}
-                      >
+                      <Link href="/community/channels/new" className="dz-btn dz-btn-primary dz-btn-sm">
                         {t('createGroupCta')}
                       </Link>
                     )}
@@ -142,6 +129,7 @@ export default async function ChannelsDirectoryPage() {
                       }}
                     >
                       {joined.map((c) => {
+                        const accent = communityChannelColor(c.slug);
                         const status = myMap.get(c.id) ?? null;
                         const initialState =
                           status === 'ACTIVE'
@@ -155,8 +143,8 @@ export default async function ChannelsDirectoryPage() {
                             style={{
                               borderRadius: 14,
                               overflow: 'hidden',
-                              border: '1px solid rgba(115,1,255,0.08)',
-                              background: 'white',
+                              border: '1px solid var(--surface-border)',
+                              background: 'var(--surface-card)',
                             }}
                           >
                             {/* Solid cover band with type chip + overlapping
@@ -165,7 +153,7 @@ export default async function ChannelsDirectoryPage() {
                               aria-hidden
                               style={{
                                 height: 90,
-                                background: coverColorFor(c.coverColor ?? '#6042a7'),
+                                background: accent,
                                 position: 'relative',
                               }}
                             >
@@ -176,10 +164,8 @@ export default async function ChannelsDirectoryPage() {
                                   right: 10,
                                   padding: '3px 9px',
                                   borderRadius: 999,
-                                  background: 'rgba(255,255,255,0.22)',
-                                  backdropFilter: 'blur(6px)',
-                                  WebkitBackdropFilter: 'blur(6px)',
-                                  color: 'white',
+                                  background: 'var(--brand-violet-soft)',
+                                  color: 'var(--brand-violet-action)',
                                   fontSize: 10,
                                   fontWeight: 700,
                                 }}
@@ -194,18 +180,16 @@ export default async function ChannelsDirectoryPage() {
                                   width: 50,
                                   height: 50,
                                   borderRadius: 14,
-                                  background: 'white',
+                                  background: 'var(--surface-card)',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
-                                  fontSize: 22,
-                                  fontWeight: 800,
-                                  color: c.coverColor ?? '#7301FF',
-                                  border: '3px solid white',
-                                  boxShadow: '0 4px 12px rgba(36,18,80,0.10)',
+                                  color: communityChannelColor(c.slug),
+                                  border: '3px solid var(--surface-card)',
+                                  boxShadow: 'var(--shadow-sm)',
                                 }}
                               >
-                                {c.emoji ?? '#'}
+                                <CommunityChannelIcon slug={c.slug} size={23} />
                               </div>
                             </div>
                             <div style={{ padding: '28px 16px 16px' }}>
@@ -214,7 +198,7 @@ export default async function ChannelsDirectoryPage() {
                                 style={{
                                   fontSize: 14,
                                   fontWeight: 700,
-                                  color: '#1a1f3a',
+                                  color: 'var(--ink)',
                                   textDecoration: 'none',
                                 }}
                               >
@@ -251,16 +235,7 @@ export default async function ChannelsDirectoryPage() {
                                 <div style={{ display: 'flex', gap: 6 }}>
                                   <Link
                                     href={`/community/c/${c.slug}`}
-                                    style={{
-                                      padding: '5px 12px',
-                                      borderRadius: 8,
-                                      border: 'none',
-                                      background: 'rgba(115,1,255,0.10)',
-                                      color: '#7301FF',
-                                      fontSize: 11,
-                                      fontWeight: 700,
-                                      textDecoration: 'none',
-                                    }}
+                                    className="dz-btn dz-btn-ghost dz-btn-sm"
                                   >
                                     {t('viewCta')}
                                   </Link>
@@ -296,15 +271,15 @@ export default async function ChannelsDirectoryPage() {
                       {discover.map((c) => {
                         const initialState =
                           c.type === 'PRIVATE' ? 'INVITE_ONLY' : 'NONE';
-                        const accent = c.coverColor ?? '#7301FF';
+                        const accent = communityChannelColor(c.slug);
                         return (
                           <article
                             key={c.id}
                             style={{
                               padding: 16,
                               borderRadius: 14,
-                              background: '#faf7ff',
-                              border: '1px solid rgba(115,1,255,0.06)',
+                              background: 'var(--surface-panel)',
+                              border: '1px solid var(--surface-border)',
                               textAlign: 'center',
                               display: 'flex',
                               flexDirection: 'column',
@@ -318,18 +293,16 @@ export default async function ChannelsDirectoryPage() {
                                 height: 52,
                                 margin: '0 auto',
                                 borderRadius: 14,
-                                background: accent,
-                                color: 'white',
+                                background: 'var(--brand-violet-soft)',
+                                color: accent,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: 22,
-                                fontWeight: 800,
                               }}
                             >
-                              {c.emoji ?? '#'}
+                              <CommunityChannelIcon slug={c.slug} size={24} />
                             </div>
-                            <div style={{ fontSize: 13, fontWeight: 700, color: '#1a1f3a' }}>
+                            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)' }}>
                               {c.name}
                             </div>
                             {c.description && (

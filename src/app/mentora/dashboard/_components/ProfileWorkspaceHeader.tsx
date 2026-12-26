@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, Pencil } from 'lucide-react';
+import { ArrowUpRight, Pencil } from '@/components/icons';
 import { auth } from '@/auth';
 import { getCurrentRoleProfile } from '@/lib/mentora/current-profile';
 import styles from './profile-workspace-header.module.css';

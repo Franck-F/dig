@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { BadgeCheck, Star } from 'lucide-react';
+import { BadgeCheck, Star } from '@/components/icons';
 import { getTranslations } from 'next-intl/server';
 import type { MentorCardData } from '@/lib/actions/mentora/discovery';
 import SaveMentorButton from './SaveMentorButton';

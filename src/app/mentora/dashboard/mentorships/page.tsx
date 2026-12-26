@@ -2,12 +2,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
-import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Clock3, FileText, MapPin, Plus, Star, Video, XCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Clock3, FileText, MapPin, Plus, Star, Video, XCircle } from '@/components/icons';
 import { getTranslations } from 'next-intl/server';
 import type { SessionStatus } from '@prisma/client';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { getViewerFormat } from '@/lib/mentora/viewer-format';
+import { getCurrentRoleProfile } from '@/lib/mentora/current-profile';
 import { fmtParts } from '../_components/format';
 import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
 import styles from './bookings.module.css';
@@ -29,12 +30,14 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   const authSession = await auth();
   if (!authSession?.user?.id) redirect('/login?next=/mentora/dashboard/mentorships');
   const userId = authSession.user.id;
+  const role = await getCurrentRoleProfile(userId);
+  const isMentor = role.kind === 'mentor';
   const params = await searchParams;
   const tab: BookingTab = params.tab === 'completed' ? 'completed' : params.tab === 'cancelled' ? 'cancelled' : 'upcoming';
   const now = new Date();
   const viewerFormat = await getViewerFormat(userId);
   const tb = await getTranslations('mentora.bookings');
-  const [t, sessions, counts, completedRows, activeMentorships, achievedGoals] = await Promise.all([
+  const [t, sessions, counts, completedRows, activeMentorships, achievedGoals, pendingRequests] = await Promise.all([
     getTranslations('mentora.sessions'),
     prisma.session.findMany({
       where: {
@@ -60,9 +63,10 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           : { status: 'COMPLETED' as SessionStatus };
       return prisma.session.count({ where: { ...where, mentorship: { OR: [{ mentorProfile: { userId } }, { menteeProfile: { userId } }] } } });
     })),
-    prisma.session.findMany({ where: { status: 'COMPLETED', mentorship: { menteeProfile: { userId } } }, select: { durationMinutes: true } }),
-    prisma.mentorship.count({ where: { menteeProfile: { userId }, status: 'ACTIVE' } }),
+    prisma.session.findMany({ where: { status: 'COMPLETED', mentorship: isMentor ? { mentorProfile: { userId } } : { menteeProfile: { userId } } }, select: { durationMinutes: true } }),
+    prisma.mentorship.count({ where: { ...(isMentor ? { mentorProfile: { userId } } : { menteeProfile: { userId } }), status: 'ACTIVE' } }),
     prisma.mentorshipGoal.count({ where: { mentorship: { menteeProfile: { userId } }, isAchieved: true } }),
+    role.kind === 'mentor' ? prisma.mentorshipRequest.count({ where: { toMentorId: role.mentorProfile.id, status: 'PENDING' } }) : Promise.resolve(0),
   ]);
 
   const [upcomingCount, completedCount, cancelledCount] = counts;
@@ -74,28 +78,29 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   ];
 
   return <main className={styles.page}>
-    <MentoraPageHeader title={tb('title')} description={tb('subtitle')} />
+    <MentoraPageHeader title={tb(isMentor ? 'mentorTitle' : 'title')} description={tb(isMentor ? 'mentorSubtitle' : 'subtitle')} />
     <div className={styles.controls}>
       <nav className={styles.tabs} aria-label={tb('tabsLabel')}>
         {tabItems.map((item) => <Link key={item.key} href={`/mentora/dashboard/mentorships${item.key === 'upcoming' ? '' : `?tab=${item.key}`}`} aria-current={tab === item.key ? 'page' : undefined}>
           {item.label}<span>{item.count}</span>
         </Link>)}
       </nav>
-      <Link href="/mentora/dashboard/sessions/new" className={styles.primary}><Plus size={16} /> {tb('reserve')}</Link>
+      <Link href={isMentor ? '/mentora/dashboard/sessions' : '/mentora/dashboard/sessions/new'} className={styles.primary}>{isMentor ? <CalendarDays size={16} /> : <Plus size={16} />} {tb(isMentor ? 'manageSessions' : 'reserve')}</Link>
     </div>
 
     {tab === 'completed' && <section className={styles.stats} aria-label="Résumé des sessions terminées">
       <Stat icon={<CheckCircle2 size={18} />} value={completedCount} label={tb('stats.completed')} />
       <Stat icon={<Clock3 size={18} />} value={tb('hoursMinutes', { hours: Math.floor(totalMinutes / 60), minutes: totalMinutes % 60 })} label={tb('stats.time')} />
-      <Stat icon={<FileText size={18} />} value={achievedGoals} label={tb('stats.goals')} />
-      <Stat icon={<BookOpen size={18} />} value={activeMentorships} label={tb('stats.mentorships')} />
+      {isMentor
+        ? <><Stat icon={<BookOpen size={18} />} value={activeMentorships} label={tb('stats.mentees')} /><Stat icon={<FileText size={18} />} value={pendingRequests} label={tb('stats.requests')} /></>
+        : <><Stat icon={<FileText size={18} />} value={achievedGoals} label={tb('stats.goals')} /><Stat icon={<BookOpen size={18} />} value={activeMentorships} label={tb('stats.mentorships')} /></>}
     </section>}
 
     {sessions.length === 0 ? <section className={styles.empty}>
       <span className={styles.emptyIcon}>{tab === 'cancelled' ? <XCircle size={25} /> : tab === 'completed' ? <CheckCircle2 size={25} /> : <CalendarDays size={25} />}</span>
-      <h2>{tb(`empty.${tab === 'cancelled' ? 'cancelledTitle' : tab === 'completed' ? 'completedTitle' : 'upcomingTitle'}`)}</h2>
-      <p>{tb(`empty.${tab === 'cancelled' ? 'cancelledBody' : tab === 'completed' ? 'completedBody' : 'upcomingBody'}`)}</p>
-      {tab !== 'completed' && <Link href={tab === 'cancelled' ? '/mentora/dashboard/sessions/new' : '/mentora/discover'}>{tab === 'cancelled' ? tb('reserve') : tb('empty.findMentor')} <ArrowRight size={15} /></Link>}
+      <h2>{tb(`empty.${tab === 'cancelled' ? 'cancelledTitle' : tab === 'completed' ? 'completedTitle' : isMentor ? 'mentorUpcomingTitle' : 'upcomingTitle'}`)}</h2>
+      <p>{tb(`empty.${tab === 'cancelled' ? 'cancelledBody' : tab === 'completed' ? 'completedBody' : isMentor ? 'mentorUpcomingBody' : 'upcomingBody'}`)}</p>
+      {tab !== 'completed' && <Link href={isMentor ? (tab === 'cancelled' ? '/mentora/dashboard/sessions' : '/mentora/dashboard/requests?tab=received') : (tab === 'cancelled' ? '/mentora/dashboard/sessions/new' : '/mentora/discover')}>{isMentor ? tb(tab === 'cancelled' ? 'manageSessions' : 'reviewRequests') : (tab === 'cancelled' ? tb('reserve') : tb('empty.findMentor'))} <ArrowRight size={15} /></Link>}
     </section> : <section className={styles.list} aria-label={tabItems.find((item) => item.key === tab)?.label}>
       {sessions.map((item) => {
         const iAmMentor = item.mentorship.mentorProfile.userId === userId;
@@ -125,8 +130,8 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     </section>}
 
     {tab === 'upcoming' && <p className={styles.notice}><CalendarDays size={16} /> {tb('notice')}</p>}
-    {tab === 'completed' && <section className={styles.nextStep}><div><strong>{tb('continueTitle')}</strong><p>{tb('continueBody')}</p></div><Link href="/mentora/dashboard/learning">{tb('continueCta')} <ArrowRight size={15} /></Link></section>}
-    {tab === 'cancelled' && <section className={styles.cancelInfo}><div><XCircle size={19} /><div><strong>{tb('cancelTitle')}</strong><p>{tb('cancelBody')}</p></div></div><Link href="/mentora/dashboard/sessions/new">{tb('newBooking')} <ArrowRight size={14} /></Link></section>}
+    {tab === 'completed' && <section className={styles.nextStep}><div><strong>{tb(isMentor ? 'mentorContinueTitle' : 'continueTitle')}</strong><p>{tb(isMentor ? 'mentorContinueBody' : 'continueBody')}</p></div><Link href={isMentor ? '/mentora/dashboard/reviews' : '/mentora/dashboard/learning'}>{tb(isMentor ? 'viewReviews' : 'continueCta')} <ArrowRight size={15} /></Link></section>}
+    {tab === 'cancelled' && <section className={styles.cancelInfo}><div><XCircle size={19} /><div><strong>{tb('cancelTitle')}</strong><p>{tb('cancelBody')}</p></div></div><Link href={isMentor ? '/mentora/dashboard/sessions' : '/mentora/dashboard/sessions/new'}>{tb(isMentor ? 'manageSessions' : 'newBooking')} <ArrowRight size={14} /></Link></section>}
   </main>;
 }
 

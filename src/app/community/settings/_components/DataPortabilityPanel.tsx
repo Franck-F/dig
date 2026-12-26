@@ -13,7 +13,7 @@ import { useState } from 'react';
  * feedback while the server builds the payload (typical: a few hundred ms,
  * but a heavy mentor profile with thousands of messages may take longer).
  */
-export default function DataPortabilityPanel() {
+export default function DataPortabilityPanel({ variant }: { variant?: 'mentora' } = {}) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,9 +63,9 @@ export default function DataPortabilityPanel() {
       style={{
         marginTop: 32,
         padding: 24,
-        borderRadius: 18,
-        background: 'rgba(115,1,255,0.04)',
-        border: '1px solid rgba(115,1,255,0.20)',
+        borderRadius: variant === 'mentora' ? 9 : 18,
+        background: variant === 'mentora' ? '#fff' : 'rgba(115,1,255,0.04)',
+        border: variant === 'mentora' ? '1px solid #e6e3ec' : '1px solid rgba(115,1,255,0.20)',
       }}
     >
       <div

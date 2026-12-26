@@ -210,7 +210,7 @@ export default async function MentoratDashboardLayout({ children }: { children: 
       }
     >
       {kind === 'none' && (isAdmin ? <AdminNoProfileBanner /> : <NoProfileBanner />)}
-      <div className="dz-mentora-workspace-content" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div className="dz-mentora-workspace-content" style={{ display: 'flex', flex: 1, flexDirection: 'column', gap: 20, width: '100%', minWidth: 0, alignSelf: 'stretch' }}>
         {children}
       </div>
     </AppShell>

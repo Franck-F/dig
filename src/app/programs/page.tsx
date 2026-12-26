@@ -24,13 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const programKeys = ['atelier', 'masterclass', 'hackathon', 'mentora'] as const;
 
-type SessionMeta = { key: '0' | '1' | '2' | '3'; col: string };
+type SessionMeta = { key: '0' | '1' | '2' | '3'; tone: 'violet' | 'pink' | 'navy' | 'light' };
 
 const sessions: SessionMeta[] = [
-  { key: '0', col: '#7301FF' },
-  { key: '1', col: '#A34BF5' },
-  { key: '2', col: '#F46FB1' },
-  { key: '3', col: '#24325F' },
+  { key: '0', tone: 'violet' },
+  { key: '1', tone: 'pink' },
+  { key: '2', tone: 'navy' },
+  { key: '3', tone: 'light' },
 ];
 
 export default async function ProgramsPage() {
@@ -115,8 +115,8 @@ export default async function ProgramsPage() {
                       width: 56,
                       height: 64,
                       borderRadius: 14,
-                      background: `linear-gradient(180deg, ${s.col}, ${s.col}aa)`,
-                      color: 'white',
+                      background: `var(--program-calendar-${s.tone})`,
+                      color: 'var(--program-calendar-text)',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',

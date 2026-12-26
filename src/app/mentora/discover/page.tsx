@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, Compass, UsersRound } from 'lucide-react';
+import { ArrowRight, Compass, UsersRound } from '@/components/icons';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
+import { getCurrentRoleProfile } from '@/lib/mentora/current-profile';
 import { breadcrumbJsonLd, jsonLdScriptProps } from '@/lib/seo/jsonld';
 import { discoverMentors, type MentorCardData } from '@/lib/actions/mentora/discovery';
 import { buildDiscoverHref, parseDiscoverParams } from '@/lib/mentora/discover-params';
@@ -24,6 +25,41 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DiscoverPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
   if (!session?.user?.id) redirect('/login?next=/mentora/discover');
+  const roleProfile = await getCurrentRoleProfile(session.user.id);
+  if (roleProfile.kind === 'mentor') {
+    const mentor = roleProfile.mentorProfile;
+    const [pendingRequests, activeMentees, upcomingSessions, availabilityRules, tMentor] = await Promise.all([
+      prisma.mentorshipRequest.count({ where: { toMentorId: mentor.id, status: 'PENDING' } }).catch(() => 0),
+      prisma.mentorship.count({ where: { mentorProfileId: mentor.id, status: 'ACTIVE' } }).catch(() => 0),
+      prisma.session.count({ where: { mentorProfileId: mentor.id, status: 'SCHEDULED', scheduledAt: { gte: new Date() } } }).catch(() => 0),
+      prisma.availabilityRule.count({ where: { mentorProfileId: mentor.id } }).catch(() => 0),
+      getTranslations('mentora.discover.mentorHome'),
+    ]);
+    const firstName = roleProfile.user.firstName || roleProfile.user.name?.split(/\s+/)[0] || roleProfile.user.email.split('@')[0];
+    const accepting = mentor.isAcceptingMentees;
+
+    return <main className={`${styles.page} ${styles.mentorHome}`}>
+      <header className={styles.mentorWelcome}>
+        <div><p className={styles.kicker}><Compass size={14} /> {tMentor('eyebrow')}</p><h1>{tMentor('greeting', { name: firstName })}</h1><p>{tMentor('intro')}</p></div>
+        <span className={`${styles.availabilityBadge} ${accepting ? styles.accepting : styles.paused}`}><i />{accepting ? tMentor('accepting') : tMentor('notAccepting')}</span>
+      </header>
+      <section className={styles.mentorStats} aria-label={tMentor('overview')}>
+        <Link href="/mentora/dashboard/requests" className={styles.mentorStat}><span className={styles.mentorStatIcon}><UsersRound size={19} /></span><span><strong>{pendingRequests}</strong><small>{tMentor('requests')}</small></span><ArrowRight size={16} /></Link>
+        <Link href="/mentora/dashboard/mentorships" className={styles.mentorStat}><span className={styles.mentorStatIcon}><UsersRound size={19} /></span><span><strong>{activeMentees}</strong><small>{tMentor('mentees')}</small></span><ArrowRight size={16} /></Link>
+        <Link href="/mentora/dashboard/sessions" className={styles.mentorStat}><span className={styles.mentorStatIcon}><Compass size={19} /></span><span><strong>{upcomingSessions}</strong><small>{tMentor('sessions')}</small></span><ArrowRight size={16} /></Link>
+      </section>
+      <section className={styles.mentorActions} aria-labelledby="mentor-actions-title">
+        <div className={styles.mentorSectionHeading}><div><p className={styles.kicker}>{tMentor('workspace')}</p><h2 id="mentor-actions-title">{tMentor('manageTitle')}</h2></div></div>
+        <div className={styles.mentorActionGrid}>
+          <Link href={`/mentora/${mentor.userId}`} className={styles.mentorAction}><span className={styles.mentorStatIcon}><UsersRound size={20} /></span><span><strong>{tMentor('publicProfile')}</strong><small>{tMentor('publicProfileBody')}</small></span><ArrowRight size={17} /></Link>
+          <Link href="/mentora/dashboard/requests" className={styles.mentorAction}><span className={styles.mentorStatIcon}><ArrowRight size={20} /></span><span><strong>{tMentor('reviewRequests')}</strong><small>{pendingRequests ? tMentor('pendingRequestsBody', { count: pendingRequests }) : tMentor('noRequestsBody')}</small></span><ArrowRight size={17} /></Link>
+          <Link href="/mentora/dashboard/profile/edit#disponibilites" className={styles.mentorAction}><span className={styles.mentorStatIcon}><Compass size={20} /></span><span><strong>{tMentor('availability')}</strong><small>{availabilityRules ? tMentor('availabilityReady', { count: availabilityRules }) : tMentor('availabilityMissing')}</small></span><ArrowRight size={17} /></Link>
+          <Link href="/mentora/dashboard/sessions" className={styles.mentorAction}><span className={styles.mentorStatIcon}><UsersRound size={20} /></span><span><strong>{tMentor('sessionsTitle')}</strong><small>{upcomingSessions ? tMentor('upcomingSessionsBody', { count: upcomingSessions }) : tMentor('noSessionsBody')}</small></span><ArrowRight size={17} /></Link>
+        </div>
+      </section>
+      <section className={styles.mentorTip}><div><p className={styles.kicker}>{tMentor('nextStep')}</p><h2>{accepting ? tMentor('acceptingTitle') : tMentor('pausedTitle')}</h2><p>{accepting ? tMentor('acceptingBody') : tMentor('pausedBody')}</p></div><Link href="/mentora/dashboard/profile/edit">{tMentor('editProfile')} <ArrowRight size={15} /></Link></section>
+    </main>;
+  }
   const [t, sp] = await Promise.all([getTranslations('mentora.discover'), searchParams]);
   const filters = parseDiscoverParams(sp);
   let mentors: MentorCardData[] = [];

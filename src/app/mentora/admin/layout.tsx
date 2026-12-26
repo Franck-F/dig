@@ -70,21 +70,21 @@ export default async function MentoratAdminLayout({ children }: { children: Reac
   })();
 
   const nav: AppShellNavItem[] = [
-    { href: '/mentora/admin', label: tShell('nav.admin.overview'), icon: '◉' },
-    { href: '/mentora/admin/cycles', label: tShell('nav.admin.cycles'), icon: '◇', matchPrefix: true },
-    { href: '/mentora/admin/mentors', label: tShell('nav.admin.mentors'), icon: '☷', matchPrefix: true },
-    { href: '/mentora/admin/mentees', label: tShell('nav.admin.mentees'), icon: '✦', matchPrefix: true },
-    { href: '/mentora/admin/matching', label: tShell('nav.admin.matching'), icon: '⇋', matchPrefix: true },
-    { href: '/mentora/admin/moderation', label: tShell('nav.admin.moderation'), icon: '◈', matchPrefix: true },
-    { href: '/mentora/admin/communications', label: tShell('nav.admin.communications'), icon: '✉', matchPrefix: true },
-    { href: '/mentora/admin/reports', label: tShell('nav.admin.reports'), icon: '◌', matchPrefix: true },
+    { href: '/mentora/admin', label: tShell('nav.admin.overview'), icon: 'chart' },
+    { href: '/mentora/admin/cycles', label: tShell('nav.admin.cycles'), icon: 'calendar', matchPrefix: true },
+    { href: '/mentora/admin/mentors', label: tShell('nav.admin.mentors'), icon: 'users', matchPrefix: true },
+    { href: '/mentora/admin/mentees', label: tShell('nav.admin.mentees'), icon: 'users', matchPrefix: true },
+    { href: '/mentora/admin/matching', label: tShell('nav.admin.matching'), icon: 'shuffle', matchPrefix: true },
+    { href: '/mentora/admin/moderation', label: tShell('nav.admin.moderation'), icon: 'shield', matchPrefix: true },
+    { href: '/mentora/admin/communications', label: tShell('nav.admin.communications'), icon: 'messages', matchPrefix: true },
+    { href: '/mentora/admin/reports', label: tShell('nav.admin.reports'), icon: 'file', matchPrefix: true },
     // Account-level settings (profile, RGPD export, danger zone)
     // share a single product-agnostic page at /account/settings — same
     // target from every space (Mentorat dashboard, Community, Admin).
     {
       href: '/account/settings',
       label: tShell('nav.community.settings'),
-      icon: '⚙',
+      icon: 'settings',
       matchPrefix: true,
     },
   ];
@@ -100,8 +100,8 @@ export default async function MentoratAdminLayout({ children }: { children: Reac
       subtitle="Admin · Cycle Printemps 2026"
       nav={nav}
       switchItems={[
-        { href: '/mentora/admin', label: tShell('switch.mentora'), icon: '✦', matchPrefix: '/mentora' },
-        { href: '/community', label: tShell('switch.community'), icon: '☷', matchPrefix: '/community' },
+        { href: '/mentora/admin', label: tShell('switch.mentora'), icon: 'compass', matchPrefix: '/mentora' },
+        { href: '/community', label: tShell('switch.community'), icon: 'messages', matchPrefix: '/community' },
       ]}
       profile={{
         name: displayName,

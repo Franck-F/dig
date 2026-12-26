@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import CommunityChannelIcon from './CommunityChannelIcon';
 
 type Props = {
   slug: string;
@@ -9,36 +10,19 @@ type Props = {
 };
 
 /**
- * Channel pill. Brand-tinted pill linking to /community/c/[slug].
- * A small dot in the channel's cover color stands in for an emoji,
- * keeping the surface visually distinct without the cliché look.
+ * Shared channel pill. The database emoji/color fields remain accepted for
+ * compatibility, while visual treatment comes from the shared design system.
  */
-export default function ChannelChip({ slug, name, color, size = 'sm' }: Props) {
-  const dot = color ?? '#7301FF';
+export default function ChannelChip({ slug, name, size = 'sm' }: Props) {
   return (
     <Link
       href={`/community/c/${slug}`}
-      className="dz-chip"
+      className={`dz-chip dz-channel-chip${size === 'md' ? ' dz-channel-chip--md' : ''}`}
       style={{
-        fontSize: size === 'sm' ? 11 : 13,
         textDecoration: 'none',
-        background: color ? `${color}14` : undefined,
-        borderColor: color ? `${color}40` : undefined,
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 6,
       }}
     >
-      <span
-        aria-hidden
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: '50%',
-          background: dot,
-          flex: '0 0 auto',
-        }}
-      />
+      <CommunityChannelIcon slug={slug} size={size === 'sm' ? 13 : 16} />
       <span>{name}</span>
     </Link>
   );

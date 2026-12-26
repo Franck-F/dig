@@ -9,11 +9,13 @@
  * Pure + relative imports only so it runs under `node --test`.
  */
 
+import type { AppShellIconName } from '@/components/app-shell/icons';
+
 /** Structurally identical to `AppShellNavItem` (components/app-shell/AppShell). */
 export type MentoraNavItem = {
   href: string;
   label: string;
-  icon: string;
+  icon: AppShellIconName;
   badge?: number | null;
   matchPrefix?: boolean;
 };
@@ -86,42 +88,42 @@ export function buildMentoraNav(
 ): MentoraNavItem[] {
   const { isAdmin, labels } = opts;
 
-  const home: MentoraNavItem = { href: '/mentora/dashboard', label: labels.home, icon: '◉' };
+  const home: MentoraNavItem = { href: '/mentora/dashboard', label: labels.home, icon: 'home' };
   const discover: MentoraNavItem = {
     href: '/mentora/discover',
     label: labels.discover,
-    icon: '✦',
+    icon: 'compass',
     matchPrefix: true,
   };
   const sessions: MentoraNavItem = {
     href: '/mentora/dashboard/sessions',
     label: labels.sessions,
-    icon: '◌',
+    icon: 'calendar',
     matchPrefix: true,
   };
   const bookings: MentoraNavItem = {
     href: '/mentora/dashboard/mentorships',
     label: labels.bookings,
-    icon: 'bookings',
+    icon: 'users',
     matchPrefix: true,
   };
   const messages: MentoraNavItem = {
     href: '/mentora/dashboard/messages',
     label: labels.messages,
-    icon: '✉',
+    icon: 'message',
     matchPrefix: true,
   };
   const resources: MentoraNavItem = {
     href: '/mentora/dashboard/resources',
     label: labels.resources,
-    icon: '◇',
+    icon: 'book',
     matchPrefix: true,
   };
   // Keep account settings inside the Mentora shell when opened from Mentora.
   const settings: MentoraNavItem = {
     href: '/mentora/dashboard/settings',
     label: labels.settings,
-    icon: '⚙',
+    icon: 'settings',
     matchPrefix: true,
   };
 
@@ -132,8 +134,8 @@ export function buildMentoraNav(
       messages,
       sessions,
       bookings,
-      { href: '/mentora/dashboard/saved', label: labels.saved, icon: 'saved', matchPrefix: true },
-      { href: '/mentora/dashboard/reviews', label: labels.reviews, icon: 'reviews', matchPrefix: true },
+      { href: '/mentora/dashboard/saved', label: labels.saved, icon: 'bookmark', matchPrefix: true },
+      { href: '/mentora/dashboard/reviews', label: labels.reviews, icon: 'star', matchPrefix: true },
       settings,
     ];
   }
@@ -145,8 +147,8 @@ export function buildMentoraNav(
       messages,
       sessions,
       bookings,
-      { href: '/mentora/dashboard/saved', label: labels.saved, icon: 'saved', matchPrefix: true },
-      { href: '/mentora/dashboard/reviews', label: labels.reviews, icon: 'reviews', matchPrefix: true },
+      { href: '/mentora/dashboard/saved', label: labels.saved, icon: 'bookmark', matchPrefix: true },
+      { href: '/mentora/dashboard/reviews', label: labels.reviews, icon: 'star', matchPrefix: true },
       settings,
     ];
   }
@@ -155,12 +157,12 @@ export function buildMentoraNav(
     // No role profile: admins get pilotage shortcuts instead of being pushed
     // towards "Devenir mentorée / Devenir mentor".
     return [
-      { href: '/mentora/admin', label: 'Pilotage', icon: '◉' },
-      { href: '/mentora/admin/mentors', label: 'Mentors', icon: '☷', matchPrefix: true },
-      { href: '/mentora/admin/mentees', label: 'Mentorées', icon: '✦', matchPrefix: true },
-      { href: '/mentora/admin/matching', label: 'Matching', icon: '⇋', matchPrefix: true },
-      { href: '/mentora/admin/moderation', label: 'Modération', icon: '◇', matchPrefix: true },
-      { href: '/mentora/admin/reports', label: 'Rapports', icon: '◌', matchPrefix: true },
+      { href: '/mentora/admin', label: 'Pilotage', icon: 'chart' },
+      { href: '/mentora/admin/mentors', label: 'Mentors', icon: 'users', matchPrefix: true },
+      { href: '/mentora/admin/mentees', label: 'Mentorées', icon: 'users', matchPrefix: true },
+      { href: '/mentora/admin/matching', label: 'Matching', icon: 'shuffle', matchPrefix: true },
+      { href: '/mentora/admin/moderation', label: 'Modération', icon: 'shield', matchPrefix: true },
+      { href: '/mentora/admin/reports', label: 'Rapports', icon: 'file', matchPrefix: true },
       settings,
     ];
   }
@@ -168,8 +170,8 @@ export function buildMentoraNav(
   return [
     home,
     discover,
-    { href: '/mentora/onboarding', label: labels.becomeMentee, icon: '◇' },
-    { href: '/mentora/become-a-mentor', label: labels.becomeMentor, icon: '☷' },
+    { href: '/mentora/onboarding', label: labels.becomeMentee, icon: 'compass' },
+    { href: '/mentora/become-a-mentor', label: labels.becomeMentor, icon: 'badge' },
     settings,
   ];
 }

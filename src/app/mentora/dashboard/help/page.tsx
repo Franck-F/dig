@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, BookOpen, CalendarDays, CircleHelp, LifeBuoy, LockKeyhole, MessageCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, CircleHelp, LifeBuoy, LockKeyhole, MessageCircle } from '@/components/icons';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import styles from './help.module.css';

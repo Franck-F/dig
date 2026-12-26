@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
+import { LockKeyhole } from '@/components/icons';
 
 import {
   articleJsonLd,
@@ -234,7 +235,7 @@ export default async function PostDetailPage({
         )}
       />
 
-      <section className="dz-section" style={{ paddingTop: 40, maxWidth: 820, margin: '0 auto' }}>
+      <section className="dz-section" style={{ paddingTop: 40, width: '100%', minWidth: 0 }}>
         <article
           className="dz-card"
           style={{ padding: 32, display: 'flex', flexDirection: 'column', gap: 18 }}
@@ -287,7 +288,12 @@ export default async function PostDetailPage({
           <div className="dz-small" style={{ opacity: 0.7 }}>
             {t('post.detail.publishedAt', { date: formatDate(post.publishedAt) })}
             {post.editedAt && ` · ${t('post.detail.editedNotice')}`}
-            {post.isLocked && ` · 🔒 ${t('post.detail.lockedNotice')}`}
+            {post.isLocked && (
+              <>
+                {' · '}
+                <LockKeyhole size={13} /> {t('post.detail.lockedNotice')}
+              </>
+            )}
           </div>
 
           {/* Sanitized body. Today the sanitizer (`@/lib/community/sanitizer`)
@@ -364,7 +370,7 @@ export default async function PostDetailPage({
         </article>
       </section>
 
-      <section className="dz-section" style={{ paddingTop: 0, maxWidth: 820, margin: '0 auto' }}>
+      <section className="dz-section" style={{ paddingTop: 0, width: '100%', minWidth: 0 }}>
         <h2 className="dz-h2" style={{ fontSize: 20, marginBottom: 14 }}>
           {t('post.detail.commentsTitle')} ({post.commentCount})
         </h2>
@@ -379,7 +385,7 @@ export default async function PostDetailPage({
           </div>
         ) : isMember && post.isLocked ? (
           <div className="dz-small" style={{ opacity: 0.7, margin: '12px 0 24px' }}>
-            🔒 {t('post.detail.lockedNotice')}
+            <LockKeyhole size={14} /> {t('post.detail.lockedNotice')}
           </div>
         ) : null}
 

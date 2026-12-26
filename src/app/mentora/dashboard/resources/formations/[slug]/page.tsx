@@ -40,7 +40,7 @@ export default async function TrainingModulePage({ params }: { params: Promise<{
   const nextHref = next ? `/mentora/dashboard/resources/formations/${next.slug}` : '/mentora/dashboard/resources';
 
   return (
-    <article style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 760 }}>
+    <article style={{ display: 'flex', flexDirection: 'column', gap: 20, width: '100%', minWidth: 0 }}>
       <Link href="/mentora/dashboard/resources" className="dz-small" style={{ color: '#7301FF', fontWeight: 700 }}>
         ← {t('back')}
       </Link>

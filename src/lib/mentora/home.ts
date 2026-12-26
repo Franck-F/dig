@@ -1,3 +1,5 @@
+import type { AppShellIconName } from '@/components/icons';
+
 /**
  * Pure helpers behind the Entourage-style Mentorat home (profile completion
  * bar, "Mes derniers messages"). Relative imports only for `node --test`.
@@ -11,7 +13,7 @@ export type GoFurtherTileKey = 'Events' | 'Discover' | 'Community' | 'Charter' |
 
 export type GoFurtherTile = {
   key: GoFurtherTileKey;
-  icon: string;
+  icon: AppShellIconName;
   /** Plain link; absent for action tiles. */
   href?: string;
   action?: 'joinCommunity';
@@ -26,26 +28,26 @@ export function goFurtherTiles(role: 'mentee' | 'mentor', communityEnabled: bool
   if (communityEnabled) {
     return role === 'mentee'
       ? [
-          { key: 'Events', href: '/community/events', icon: '◎' },
-          { key: 'Discover', href: '/mentora/discover', icon: '✦' },
-          { key: 'Charter', href: '/community/charte', icon: '♡' },
+          { key: 'Events', href: '/community/events', icon: 'calendar' },
+          { key: 'Discover', href: '/mentora/discover', icon: 'compass' },
+          { key: 'Charter', href: '/community/charte', icon: 'heart' },
         ]
       : [
-          { key: 'Events', href: '/community/events', icon: '◎' },
-          { key: 'Community', href: '/community', icon: '☷' },
-          { key: 'Charter', href: '/community/charte', icon: '♡' },
+          { key: 'Events', href: '/community/events', icon: 'calendar' },
+          { key: 'Community', href: '/community', icon: 'messages' },
+          { key: 'Charter', href: '/community/charte', icon: 'heart' },
         ];
   }
   return role === 'mentee'
     ? [
-        { key: 'Events', href: '/events', icon: '◎' },
-        { key: 'Discover', href: '/mentora/discover', icon: '✦' },
-        { key: 'Join', action: 'joinCommunity', icon: '☷' },
+        { key: 'Events', href: '/events', icon: 'calendar' },
+        { key: 'Discover', href: '/mentora/discover', icon: 'compass' },
+        { key: 'Join', action: 'joinCommunity', icon: 'messages' },
       ]
     : [
-        { key: 'Events', href: '/events', icon: '◎' },
-        { key: 'Join', action: 'joinCommunity', icon: '☷' },
-        { key: 'Trainings', href: '/mentora/dashboard/resources', icon: '▸' },
+        { key: 'Events', href: '/events', icon: 'calendar' },
+        { key: 'Join', action: 'joinCommunity', icon: 'messages' },
+        { key: 'Trainings', href: '/mentora/dashboard/resources', icon: 'book' },
       ];
 }
 

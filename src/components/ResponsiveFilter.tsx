@@ -1,6 +1,6 @@
 'use client';
 
-import { Filter } from 'lucide-react';
+import { Filter } from '@/components/icons';
 import { useRouter } from 'next/navigation';
 
 export type ResponsiveFilterOption = {

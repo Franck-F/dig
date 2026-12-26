@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, Sparkles, Star } from 'lucide-react';
+import { ArrowRight, Sparkles, Star } from '@/components/icons';
 import { SkillCategory } from '@prisma/client';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';

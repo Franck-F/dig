@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import CommunityChannelIcon from '@/app/community/_components/CommunityChannelIcon';
 
 import {
   archiveChannel,
@@ -52,8 +53,6 @@ export default function ChannelEditor({ initialChannels }: Props) {
   const [slug, setSlug] = useState('');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [emoji, setEmoji] = useState('');
-  const [coverColor, setCoverColor] = useState('#7301FF');
   const [type, setType] = useState<ChannelType>('PUBLIC');
   const [isDefault, setIsDefault] = useState(false);
   const [position, setPosition] = useState(0);
@@ -63,8 +62,6 @@ export default function ChannelEditor({ initialChannels }: Props) {
     setSlug('');
     setName('');
     setDescription('');
-    setEmoji('');
-    setCoverColor('#7301FF');
     setType('PUBLIC');
     setIsDefault(false);
     setPosition(0);
@@ -75,8 +72,6 @@ export default function ChannelEditor({ initialChannels }: Props) {
     setSlug(c.slug);
     setName(c.name);
     setDescription(c.description ?? '');
-    setEmoji(c.emoji ?? '');
-    setCoverColor(c.coverColor);
     setType(c.type);
     setIsDefault(c.isDefault);
     setPosition(c.position);
@@ -102,8 +97,6 @@ export default function ChannelEditor({ initialChannels }: Props) {
           slug,
           name: name.trim(),
           description: description.trim() || undefined,
-          emoji: emoji.trim() || undefined,
-          coverColor,
           type,
           isDefault,
           position,
@@ -161,15 +154,7 @@ export default function ChannelEditor({ initialChannels }: Props) {
           <label htmlFor="description" className="dz-label">{tForm('descriptionLabel')}</label>
           <input id="description" className="dz-input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={tForm('descriptionPlaceholder')} maxLength={500} />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
-          <div>
-            <label htmlFor="emoji" className="dz-label">{tForm('emojiLabel')}</label>
-            <input id="emoji" className="dz-input" value={emoji} onChange={(e) => setEmoji(e.target.value)} maxLength={8} />
-          </div>
-          <div>
-            <label htmlFor="color" className="dz-label">{tForm('coverColorLabel')}</label>
-            <input id="color" type="color" className="dz-input" value={coverColor} onChange={(e) => setCoverColor(e.target.value)} />
-          </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <div>
             <label htmlFor="position" className="dz-label">{tForm('positionLabel')}</label>
             <input id="position" type="number" className="dz-input" min={0} max={1000} value={position} onChange={(e) => setPosition(Number(e.target.value))} />
@@ -220,7 +205,10 @@ export default function ChannelEditor({ initialChannels }: Props) {
             {initialChannels.map((c) => (
               <tr key={c.id} style={{ borderTop: '1px solid rgba(0,0,0,0.06)', opacity: c.archivedAt ? 0.55 : 1 }}>
                 <td style={td}>
-                  {c.emoji ? `${c.emoji} ` : ''}#{c.slug}
+                  <span className="dz-channel-admin-slug">
+                    <CommunityChannelIcon slug={c.slug} size={15} />
+                    #{c.slug}
+                  </span>
                   {c.archivedAt ? <span className="dz-small" style={{ marginLeft: 6, fontSize: 11 }}>({t('archivedLabel')})</span> : null}
                 </td>
                 <td style={td}>{c.name}</td>

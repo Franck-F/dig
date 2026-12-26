@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { BadgeCheck, CalendarDays, Check, Clock3, MapPin, MessageCircle, ShieldCheck, Star } from 'lucide-react';
+import { BadgeCheck, CalendarDays, Check, Clock3, MapPin, MessageCircle, ShieldCheck, Star } from '@/components/icons';
 import { getTranslations } from 'next-intl/server';
 import { getLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';

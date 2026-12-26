@@ -2,6 +2,7 @@ import 'server-only';
 
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
+import type { AppShellIconName } from '@/components/app-shell/icons';
 
 export type ProductAccess = {
   userId: string | null;
@@ -105,13 +106,13 @@ export async function getProductAccess(): Promise<ProductAccess> {
 export function buildSwitchItems(
   access: ProductAccess,
   labels: { mentora: string; community: string },
-): Array<{ href: string; label: string; icon: string; matchPrefix: string }> {
-  const items: Array<{ href: string; label: string; icon: string; matchPrefix: string }> = [];
+): Array<{ href: string; label: string; icon: AppShellIconName; matchPrefix: string }> {
+  const items: Array<{ href: string; label: string; icon: AppShellIconName; matchPrefix: string }> = [];
   if (access.mentora) {
     items.push({
       href: '/mentora/dashboard',
       label: labels.mentora,
-      icon: '✦',
+      icon: 'compass',
       matchPrefix: '/mentora',
     });
   }
@@ -119,7 +120,7 @@ export function buildSwitchItems(
     items.push({
       href: '/community',
       label: labels.community,
-      icon: '☷',
+      icon: 'messages',
       matchPrefix: '/community',
     });
   }

@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { prisma } from '@/lib/prisma';
 
+import CommunityChannelIcon, { communityChannelColor } from './CommunityChannelIcon';
 import Avatar from './Avatar';
 import PostCard, { type PostCardData } from './PostCard';
 import FeedLoadMore from './FeedLoadMore';
@@ -279,8 +280,7 @@ export default async function ConnectedFeed({
           </Link>
         ) : null}
         {channels.slice(0, 6).map((c) => {
-          const c1 = c.coverColor ?? '#7301FF';
-          const initials = (c.name ?? 'C').slice(0, 2).toUpperCase();
+          const c1 = communityChannelColor(c.slug);
           const fresh = indicatorByChannelId.get(c.id) ?? 0;
           return (
             <Link
@@ -300,7 +300,8 @@ export default async function ConnectedFeed({
                   width: 80,
                   height: 80,
                   borderRadius: '50%',
-                  background: c1,
+                  background: 'var(--surface-card)',
+                  border: `2px solid ${c1}`,
                   padding: 3,
                   margin: '0 auto',
                   position: 'relative',
@@ -311,9 +312,8 @@ export default async function ConnectedFeed({
                     width: '100%',
                     height: '100%',
                     borderRadius: '50%',
-                    border: '3px solid #fff',
-                    background: c1,
-                    color: 'white',
+                    background: 'var(--brand-violet-soft)',
+                    color: c1,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -321,7 +321,7 @@ export default async function ConnectedFeed({
                     fontSize: 18,
                   }}
                 >
-                  {initials}
+                  <CommunityChannelIcon slug={c.slug} size={28} />
                 </div>
                 {fresh > 0 && (
                   <span
@@ -398,8 +398,8 @@ export default async function ConnectedFeed({
                       width: 30,
                       height: 30,
                       borderRadius: 9,
-                      background: c.coverColor ?? '#6042a7',
-                      color: 'white',
+                      background: 'var(--brand-violet-soft)',
+                      color: communityChannelColor(c.slug),
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -408,7 +408,7 @@ export default async function ConnectedFeed({
                       position: 'relative',
                     }}
                   >
-                    #
+                    <CommunityChannelIcon slug={c.slug} size={16} />
                     {fresh > 0 && (
                       <span
                         aria-hidden

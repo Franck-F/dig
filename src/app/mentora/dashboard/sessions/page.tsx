@@ -1,12 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, CalendarDays, Clock3, MapPin, Plus, Video } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock3, MapPin, Plus, Video } from '@/components/icons';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { fmtParts } from '../_components/format';
 import { getViewerFormat } from '@/lib/mentora/viewer-format';
+import { getCurrentRoleProfile } from '@/lib/mentora/current-profile';
 import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
 import styles from './sessions.module.css';
 
@@ -20,6 +21,8 @@ export default async function SessionsListingPage() {
   const authSession = await auth();
   if (!authSession?.user?.id) redirect('/login?next=/mentora/dashboard/sessions');
   const userId = authSession.user.id;
+  const role = await getCurrentRoleProfile(userId);
+  const isMentor = role.kind === 'mentor';
   const [t, viewerFormat, sessions] = await Promise.all([
     getTranslations('mentora.sessions'),
     getViewerFormat(userId),
@@ -35,13 +38,13 @@ export default async function SessionsListingPage() {
   ]);
 
   return <main className={styles.page}>
-    <MentoraPageHeader title="Mes sessions" description="Votre agenda de mentorat : retrouvez les prochaines sessions et rejoignez-les en un clic." />
-    <div className={styles.agendaHeading}><div><span><CalendarDays size={16} /> {sessions.length} session{sessions.length > 1 ? 's' : ''} à venir</span></div><Link href="/mentora/dashboard/sessions/new" className={styles.newButton}><Plus size={16} /> Réserver une session</Link></div>
+    <MentoraPageHeader title={isMentor ? 'Mes sessions de mentorat' : 'Mes sessions'} description={isMentor ? 'Préparez vos prochains échanges et retrouvez les mentoré·es que vous accompagnez.' : 'Votre agenda de mentorat : retrouvez les prochaines sessions et rejoignez-les en un clic.'} />
+    <div className={styles.agendaHeading}><div><span><CalendarDays size={16} /> {sessions.length} session{sessions.length > 1 ? 's' : ''} à venir</span></div><Link href={isMentor ? '/mentora/dashboard/mentorships' : '/mentora/dashboard/sessions/new'} className={styles.newButton}>{isMentor ? <CalendarDays size={16} /> : <Plus size={16} />} {isMentor ? 'Voir mes réservations' : 'Réserver une session'}</Link></div>
     {sessions.length === 0 ? <section className={styles.empty}>
       <span className={styles.emptyIcon}><CalendarDays size={24} /></span>
       <h2>{t('emptyTitle')}</h2>
       <p>{t('empty.upcoming')}</p>
-      <Link href="/mentora/discover">Trouver un mentor <ArrowRight size={15} /></Link>
+      <Link href={isMentor ? '/mentora/dashboard/requests?tab=received' : '/mentora/discover'}>{isMentor ? 'Examiner les demandes' : 'Trouver un mentor'} <ArrowRight size={15} /></Link>
     </section> : <section className={styles.sessionList} aria-label="Sessions à venir">
       {sessions.map((item) => {
         const iAmMentor = item.mentorship.mentorProfile.userId === userId;

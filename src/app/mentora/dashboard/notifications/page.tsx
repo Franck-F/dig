@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { Bell } from 'lucide-react';
+import { Bell } from '@/components/icons';
 import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
 import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
 import { auth } from '@/auth';

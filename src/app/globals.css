@@ -57,28 +57,14 @@
   html, body {
     overflow-x: clip;
   }
-  /*
-    Calm canvas. The old triple-aurora body wash (top-left violet,
-    top-right pink, bottom-centre violet) gave every glass surface a
-    coloured field to refract — but with glass on every card it turned
-    the whole page into gradient wallpaper. Now glass is rare and the
-    page rests on a near-white ground so brand colour reads as accent.
-    A single, almost-imperceptible top wash keeps it from feeling cold.
-  */
   body {
-    background:
-      radial-gradient(80% 40% at 50% -5%, rgba(115,1,255,0.035), transparent 70%),
-      #fcfbfe;
-    background-attachment: fixed;
+    background: var(--surface-panel);
     min-height: 100vh;
   }
 
   body.dz-theme-dark {
-    background:
-      radial-gradient(90% 45% at 50% -8%, rgba(163,75,245,0.16), transparent 72%),
-      #0c0a1c;
-    background-attachment: fixed;
-    color: #f5f3ff;
+    background: var(--surface-panel-dark);
+    color: var(--ink);
     color-scheme: dark;
   }
 }
@@ -117,6 +103,110 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
+}
+.dz-home-further {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dz-home-further__title {
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+}
+.dz-home-tile {
+  min-width: 0;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--r-md);
+  background: var(--surface-card);
+}
+.dz-home-tile__icon { color: var(--brand-violet-action); }
+.dz-home-tile__title { color: var(--brand-violet-action); }
+.dz-home-tile__description { flex: 1; margin: 0; }
+.dz-app-quick-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  color: var(--button-primary-text);
+  background: var(--brand-violet-action);
+}
+.dz-app-quick-icon--pink { background: var(--brand-pink); }
+.dz-app-quick-icon--navy { background: var(--brand-navy); }
+.dz-app-quick-icon--light { background: var(--brand-violet-light); }
+.dz-program-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  color: var(--button-primary-text);
+  background: var(--brand-violet-action);
+}
+.dz-program-icon--masterclass { background: var(--brand-violet-light); }
+.dz-program-icon--hackathon { background: var(--brand-pink); }
+.dz-program-icon--mentora { background: var(--brand-navy); }
+.dz-program-check { color: var(--brand-violet-action); }
+.dz-program-card__title { color: var(--ink); }
+.dz-program-card__body { color: var(--ink-soft); }
+.dz-program-card__bullet { color: var(--ink-soft); }
+.dz-program-card__bullet-icon { color: var(--brand-violet-action); }
+.dz-program-featured .dz-program-check,
+.dz-program-featured .dz-program-card__bullet-icon { color: var(--button-primary-text); }
+.dz-program-featured .dz-program-card__title { color: var(--button-primary-text); }
+.dz-program-featured .dz-program-card__body,
+.dz-program-featured .dz-program-card__bullet { color: rgba(255,255,255,.9); }
+.dz-program-featured .dz-program-icon { background: rgba(255,255,255,.2); }
+.dz-program-register { color: var(--brand-violet-action); background: var(--button-primary-text); }
+.dz-program-featured .dz-program-details {
+  color: var(--button-primary-text);
+  background: rgba(255,255,255,.15);
+  border-color: rgba(255,255,255,.3);
+}
+.dz-mentor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.dz-mentor-badge--available,
+.dz-mentor-badge--reactive {
+  color: var(--feedback-success);
+  background: var(--feedback-success-bg);
+}
+.dz-mentor-badge--full {
+  color: var(--ink-soft);
+  background: var(--surface-panel);
+}
+.dz-mentor-badge--engaged {
+  color: var(--brand-violet-action);
+  background: var(--brand-violet-soft);
+}
+.dz-mentor-badge--complementary {
+  color: var(--brand-navy);
+  background: var(--brand-violet-light);
+}
+.dz-mentor-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.dz-community-winner {
+  color: var(--feedback-warning);
+  background: var(--feedback-warning-bg);
 }
 @media (max-width: 900px) {
   .dz-home-grid,

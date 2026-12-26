@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { ArrowRight, Bookmark } from 'lucide-react';
+import { ArrowRight, Bookmark } from '@/components/icons';
 import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { isMentorAvailable, computeMentorBadges } from '@/lib/mentora/badges';
+import { getCurrentRoleProfile } from '@/lib/mentora/current-profile';
 import { getPublicMentorMetrics } from '@/lib/mentora/services/discovery';
 import MentorDirectoryCard from '../../_components/MentorDirectoryCard';
 import MentoraEmptyState from '@/components/app-shell/MentoraEmptyState';
@@ -15,9 +16,10 @@ export default async function SavedMentorsPage() {
   const session = await auth();
   if (!session?.user?.id) redirect('/login?next=/mentora/dashboard/saved');
   const userId = session.user.id;
-  const [rows, t] = await Promise.all([
+  const [role, rows, t] = await Promise.all([
+    getCurrentRoleProfile(userId),
     prisma.savedMentor.findMany({
-      where: { userId, mentorProfile: { status: 'ACTIVE' } },
+      where: { userId, mentorProfile: { status: 'ACTIVE', userId: { not: userId } } },
       orderBy: { createdAt: 'desc' }, take: 60,
       include: {
         mentorProfile: {
@@ -30,6 +32,7 @@ export default async function SavedMentorsPage() {
     }),
     getTranslations('mentora.dashboard.home.design'),
   ]);
+  const isMentor = role.kind === 'mentor';
   const mentorIds = rows.map((row) => row.mentorProfile.id);
   const [metrics, activeRows] = await Promise.all([
     getPublicMentorMetrics(mentorIds),
@@ -58,7 +61,7 @@ export default async function SavedMentorsPage() {
     };
   });
   return <div className={styles.page}>
-    <MentoraPageHeader title={t('savedTitle')} description={t('savedSubtitle')} actions={<Link href="/mentora/discover" className={styles.primary}>{t('exploreMentors')} <ArrowRight size={15} /></Link>} />
-    {mentors.length ? <div className={styles.mentorGrid}>{mentors.map((mentor) => <MentorDirectoryCard key={mentor.mentorProfileId} mentor={mentor} initialSaved />)}</div> : <MentoraEmptyState icon={<Bookmark size={22} />} title={t('savedEmptyTitle')} description={t('savedEmptyBody')} actions={[{ href: '/mentora/discover', label: t('exploreMentors') }]} />}
+    <MentoraPageHeader title={t(isMentor ? 'savedMentorTitle' : 'savedTitle')} description={t(isMentor ? 'savedMentorSubtitle' : 'savedSubtitle')} actions={<Link href="/mentora/discover" className={styles.primary}>{t('exploreMentors')} <ArrowRight size={15} /></Link>} />
+    {mentors.length ? <div className={styles.mentorGrid}>{mentors.map((mentor) => <MentorDirectoryCard key={mentor.mentorProfileId} mentor={mentor} initialSaved />)}</div> : <MentoraEmptyState icon={<Bookmark size={22} />} title={t(isMentor ? 'savedMentorEmptyTitle' : 'savedEmptyTitle')} description={t(isMentor ? 'savedMentorEmptyBody' : 'savedEmptyBody')} actions={[{ href: '/mentora/discover', label: t('exploreMentors') }]} />}
   </div>;
 }

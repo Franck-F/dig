@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
+import CommunityBadgeMark from '../_components/CommunityBadgeMark';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,7 +50,7 @@ export default async function BadgesIndexPage() {
   ]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 1100, margin: '0 auto' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%', minWidth: 0 }}>
       <div className="dz-card" style={{ padding: 24 }}>
         <h1 className="dz-h2" style={{ fontSize: 24, margin: 0 }}>
           {t('indexTitle')}
@@ -106,22 +107,7 @@ export default async function BadgesIndexPage() {
                   ✓ {t('owned')}
                 </span>
               )}
-              <div
-                aria-hidden
-                style={{
-                  width: 76,
-                  height: 76,
-                  borderRadius: 22,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 38,
-                  background: b.color,
-                  boxShadow: `0 14px 36px -12px ${b.color}99, 0 1px 0 rgba(255,255,255,0.6) inset`,
-                }}
-              >
-                {b.iconEmoji}
-              </div>
+              <CommunityBadgeMark kind={b.kind} size="lg" />
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{b.name}</h3>
               <p className="dz-small" style={{ margin: 0, lineHeight: 1.45 }}>
                 {b.description}

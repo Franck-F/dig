@@ -5,15 +5,14 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, BadgeCheck, Bell, Bookmark, BookOpen, CalendarDays, ChartNoAxesCombined, Compass, FileText, Hash, Home, LogOut, Menu, MessageCircle, MessagesSquare, Moon, Search, Settings, Shield, Star, Sun, Trophy, UsersRound } from 'lucide-react';
-
 import { useTheme } from '@/components/ThemeProvider';
+import { AppShellIcon, type AppShellIconName } from './icons';
 import NotificationsBell, { type NotificationPreview } from './NotificationsBell';
 
 export type AppShellNavItem = {
   href: string;
   label: string;
-  icon: string;
+  icon: AppShellIconName;
   badge?: number | null;
   matchPrefix?: boolean;
 };
@@ -21,7 +20,7 @@ export type AppShellNavItem = {
 export type AppShellSwitchItem = {
   href: string;
   label: string;
-  icon: string;
+  icon: AppShellIconName;
   matchPrefix: string;
 };
 
@@ -65,9 +64,6 @@ export type AppShellProps = {
   topbarExtra?: ReactNode;
   children: ReactNode;
 };
-
-const SIDEBAR_BG_LIGHT = 'linear-gradient(180deg, #ffffff 0%, #faf7ff 100%)';
-const SIDEBAR_BG_DARK = 'linear-gradient(180deg, rgba(36,18,80,0.95), rgba(15,10,46,0.98))';
 
 export default function AppShell({
   title,
@@ -127,39 +123,6 @@ export default function AppShell({
     return pathname === href;
   };
 
-  const mentoraIcon = (href: string, size = 17) => {
-    const Icon = href.includes('/discover') ? Compass
-      : href.includes('/sessions') ? CalendarDays
-        : href.includes('/messages') ? MessageCircle
-          : href.includes('/resources') ? BookOpen
-            : href.includes('/saved') ? Bookmark
-              : href.includes('/reviews') ? Star
-                : href.includes('/settings') ? Settings
-                  : href.includes('/mentorships') ? UsersRound
-                    : Home;
-    return <Icon size={size} strokeWidth={1.8} aria-hidden />;
-  };
-
-  const communityIcon = (href: string, size = 17) => {
-    let Icon = Home;
-    if (href.includes('/admin/analytics')) Icon = ChartNoAxesCombined;
-    else if (href.includes('/admin/audit-log')) Icon = FileText;
-    else if (href.includes('/admin/flags') || href.includes('/admin/rgpd') || href.includes('/admin/moderation')) Icon = Shield;
-    else if (href.includes('/admin/users') || href.includes('/members')) Icon = UsersRound;
-    else if (href.includes('/admin/channels')) Icon = MessagesSquare;
-    else if (href.includes('/admin/badges')) Icon = BadgeCheck;
-    else if (href.includes('/admin/challenges') || href.includes('/challenges')) Icon = Trophy;
-    else if (href.includes('/admin/animation')) Icon = Star;
-    else if (href.includes('/admin') || href.includes('/settings')) Icon = Settings;
-    else if (href.includes('/channels') || href.includes('/c/')) Icon = Hash;
-    else if (href.includes('/bookmarks')) Icon = Bookmark;
-    else if (href.includes('/notifications')) Icon = Bell;
-    return <Icon size={size} strokeWidth={1.8} aria-hidden />;
-  };
-
-  const shellIcon = (href: string, size = 17) =>
-    isMentoraShell ? mentoraIcon(href, size) : communityIcon(href, size);
-
   return (
     <div
       className="dz-app-shell"
@@ -169,8 +132,8 @@ export default function AppShell({
         minHeight: '100vh',
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1fr)',
-        background: isDark ? '#0f0a2e' : '#faf7ff',
-        color: isDark ? '#fff' : '#1a1f3a',
+        background: 'var(--app-canvas)',
+        color: 'var(--app-text)',
       }}
     >
       <div
@@ -195,8 +158,7 @@ export default function AppShell({
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(15,18,40,0.55)',
-            backdropFilter: 'blur(4px)',
+            background: 'var(--app-backdrop)',
             border: 'none',
             cursor: 'pointer',
             display: 'none',
@@ -208,10 +170,8 @@ export default function AppShell({
           className="dz-app-sidebar"
           data-mobile-open={mobileOpen ? 'true' : 'false'}
           style={{
-            background: isDark ? SIDEBAR_BG_DARK : SIDEBAR_BG_LIGHT,
-            borderRight: isDark
-              ? '1px solid rgba(255,255,255,0.08)'
-              : '1px solid rgba(115,1,255,0.10)',
+            background: 'var(--app-sidebar)',
+            borderRight: '1px solid var(--app-border)',
             padding: '24px 18px',
             display: 'flex',
             flexDirection: 'column',
@@ -260,7 +220,7 @@ export default function AppShell({
           {switchItems && switchItems.length > 0 && (
             <div
               style={{
-                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(115,1,255,0.06)',
+                background: 'var(--app-accent-wash)',
                 borderRadius: 14,
                 padding: 4,
                 display: 'flex',
@@ -279,29 +239,19 @@ export default function AppShell({
                       borderRadius: 10,
                       textAlign: 'center',
                       textDecoration: 'none',
-                      background: on
-                        ? isDark
-                          ? 'rgba(115,1,255,0.55)'
-                          : 'white'
-                        : 'transparent',
-                      color: on
-                        ? isDark
-                          ? 'white'
-                          : '#7301FF'
-                        : isDark
-                          ? 'rgba(255,255,255,0.6)'
-                          : '#545b7a',
+                      background: on ? 'var(--app-surface)' : 'transparent',
+                      color: on ? 'var(--app-accent)' : 'var(--app-muted)',
                       fontSize: 12,
                       fontWeight: 700,
                       letterSpacing: '0.04em',
-                      boxShadow: on && !isDark ? '0 2px 8px rgba(115,1,255,0.15)' : 'none',
+                      boxShadow: 'none',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: 6,
                     }}
                   >
-                    <span aria-hidden>{shellIcon(s.href, 15)}</span>
+                    <AppShellIcon name={s.icon} size={15} />
                     {s.label}
                   </Link>
                 );
@@ -319,7 +269,7 @@ export default function AppShell({
                 fontWeight: 700,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: isDark ? 'rgba(255,255,255,0.4)' : '#8b91ad',
+                color: 'var(--app-subtle)',
                 padding: '6px 12px',
                 marginBottom: 4,
               }}
@@ -340,21 +290,11 @@ export default function AppShell({
                     padding: '10px 12px',
                     borderRadius: 10,
                     textDecoration: 'none',
-                    background: on
-                      ? isDark
-                        ? 'rgba(115,1,255,0.25)'
-                        : isProductShell ? '#EDEDFC' : "var(--brand-violet-action)"
-                      : 'transparent',
-                    color: on
-                      ? isDark
-                        ? 'white'
-                        : isProductShell ? 'var(--brand-violet-action)' : '#7301FF'
-                      : isDark
-                        ? 'rgba(255,255,255,0.7)'
-                        : '#545b7a',
+                    background: on ? 'var(--app-accent-soft)' : 'transparent',
+                    color: on ? 'var(--app-accent)' : 'var(--app-muted)',
                     fontSize: 13.5,
                     fontWeight: on ? 600 : 500,
-                    border: on && !isDark ? '1px solid rgba(115,1,255,0.15)' : '1px solid transparent',
+                    border: '1px solid transparent',
                   }}
                 >
                   <span
@@ -363,19 +303,15 @@ export default function AppShell({
                       width: 22,
                       height: 22,
                       borderRadius: 7,
-                      background: on
-                        ? isProductShell ? 'var(--brand-violet-action)' : '#7301FF'
-                        : isDark
-                          ? 'rgba(255,255,255,0.08)'
-                          : 'rgba(115,1,255,0.08)',
-                      color: on ? 'white' : isDark ? 'rgba(255,255,255,0.7)' : isProductShell ? 'var(--brand-violet-action)' : '#7301FF',
+                      background: on ? 'var(--app-accent-solid)' : 'var(--app-accent-wash)',
+                      color: on ? 'var(--app-accent-on)' : 'var(--app-accent)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontSize: 11,
                     }}
                   >
-                    {shellIcon(item.href, 16)}
+                    <AppShellIcon name={item.icon} size={16} />
                   </span>
                   <span style={{ flex: 1 }}>{item.label}</span>
                   {typeof item.badge === 'number' && item.badge > 0 && (
@@ -385,8 +321,8 @@ export default function AppShell({
                         height: 20,
                         padding: '0 6px',
                         borderRadius: 10,
-                        background: '#F46FB1',
-                        color: 'white',
+                        background: 'var(--app-badge)',
+                        color: 'var(--app-badge-on)',
                         fontSize: 11,
                         fontWeight: 700,
                         display: 'flex',
@@ -404,16 +340,14 @@ export default function AppShell({
 
           <div
             style={{
-              background: isDark ? 'rgba(255,255,255,0.06)' : 'white',
-              border: isDark
-                ? '1px solid rgba(255,255,255,0.10)'
-                : '1px solid rgba(115,1,255,0.10)',
+              background: 'var(--app-surface)',
+              border: '1px solid var(--app-border)',
               borderRadius: 14,
               padding: 12,
               display: 'flex',
               alignItems: 'center',
               gap: 10,
-              boxShadow: isDark ? 'none' : '0 4px 14px rgba(115,1,255,0.06)',
+              boxShadow: 'none',
               transition: 'transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s cubic-bezier(0.16,1,0.3,1)',
             }}
           >
@@ -430,8 +364,8 @@ export default function AppShell({
                       width: 36,
                       height: 36,
                       borderRadius: 10,
-                      background: isProductShell ? 'var(--brand-violet-action)' : profile.color,
-                      color: 'white',
+                      background: 'var(--app-accent-solid)',
+                      color: 'var(--app-accent-on)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -447,7 +381,7 @@ export default function AppShell({
                       style={{
                         fontSize: 13,
                         fontWeight: 600,
-                        color: isDark ? 'white' : '#1a1f3a',
+                        color: 'var(--app-text)',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -458,7 +392,7 @@ export default function AppShell({
                     <div
                       style={{
                         fontSize: 11,
-                        color: isDark ? 'rgba(255,255,255,0.5)' : '#8b91ad',
+                        color: 'var(--app-subtle)',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -505,14 +439,14 @@ export default function AppShell({
                 height: 28,
                 borderRadius: 8,
                 border: 'none',
-                background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(115,1,255,0.08)',
-                color: isDark ? 'white' : '#7301FF',
+                background: 'var(--app-accent-wash)',
+                color: 'var(--app-accent)',
                 cursor: 'pointer',
                 fontSize: 13,
                 flexShrink: 0,
               }}
             >
-              {isDark ? <Sun size={15} /> : <Moon size={15} />}
+              <AppShellIcon name={isDark ? 'sun' : 'moon'} size={15} />
             </button>
           </div>
         </aside>
@@ -528,11 +462,8 @@ export default function AppShell({
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 24,
-              borderBottom: isDark
-                ? '1px solid rgba(255,255,255,0.06)'
-                : '1px solid rgba(115,1,255,0.06)',
-              background: isDark ? 'rgba(15,10,46,0.5)' : 'rgba(255,255,255,0.7)',
-              backdropFilter: 'blur(20px)',
+              borderBottom: '1px solid var(--app-border)',
+              background: 'var(--app-surface)',
               position: 'sticky',
               top: 0,
               zIndex: 10,
@@ -549,16 +480,14 @@ export default function AppShell({
                   width: 38,
                   height: 38,
                   borderRadius: 10,
-                  border: isDark
-                    ? '1px solid rgba(255,255,255,0.10)'
-                    : '1px solid rgba(115,1,255,0.15)',
+                  border: '1px solid var(--app-border)',
                   background: 'transparent',
-                  color: isDark ? 'white' : '#7301FF',
+                  color: 'var(--app-accent)',
                   cursor: 'pointer',
                   fontSize: 16,
                 }}
               >
-                <Menu size={19} />
+                <AppShellIcon name="menu" size={19} />
               </button>
               {/* Back button — uses router.back() so the user can step out of
                   any sub-route without losing the AppShell. Hidden when
@@ -571,11 +500,9 @@ export default function AppShell({
                   width: 38,
                   height: 38,
                   borderRadius: 10,
-                  border: isDark
-                    ? '1px solid rgba(255,255,255,0.10)'
-                    : '1px solid rgba(115,1,255,0.15)',
-                  background: isDark ? 'rgba(255,255,255,0.05)' : 'white',
-                  color: isDark ? 'white' : '#7301FF',
+                  border: '1px solid var(--app-border)',
+                  background: 'var(--app-surface)',
+                  color: 'var(--app-accent)',
                   cursor: 'pointer',
                   fontSize: 16,
                   display: 'inline-flex',
@@ -585,7 +512,7 @@ export default function AppShell({
                 }}
                 title="Retour"
               >
-                <ArrowLeft size={17} />
+                <AppShellIcon name="back" size={17} />
               </button>
               <div style={{ minWidth: 0, flex: 1 }}>
                 {subtitle && (
@@ -596,7 +523,7 @@ export default function AppShell({
                       fontWeight: 700,
                       letterSpacing: '0.12em',
                       textTransform: 'uppercase',
-                      color: '#7301FF',
+                      color: 'var(--app-accent)',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -611,7 +538,7 @@ export default function AppShell({
                     margin: 0,
                     fontSize: 24,
                     fontWeight: 700,
-                    color: isDark ? 'white' : '#1a1f3a',
+                    color: 'var(--app-text)',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -651,12 +578,10 @@ export default function AppShell({
                       width: 300,
                       padding: '10px 14px 10px 38px',
                       borderRadius: 12,
-                      border: isDark
-                        ? '1px solid rgba(255,255,255,0.10)'
-                        : '1px solid rgba(115,1,255,0.15)',
-                      background: isDark ? 'rgba(255,255,255,0.05)' : 'white',
+                      border: '1px solid var(--app-border)',
+                      background: 'var(--app-control)',
                       fontSize: 13,
-                      color: isDark ? 'white' : '#1a1f3a',
+                      color: 'var(--app-text)',
                       outline: 'none',
                       fontFamily: 'inherit',
                     }}
@@ -668,12 +593,12 @@ export default function AppShell({
                       left: 12,
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      color: '#8b91ad',
+                      color: 'var(--app-subtle)',
                       fontSize: 14,
                       pointerEvents: 'none',
                     }}
                   >
-                    <Search size={16} />
+                    <AppShellIcon name="search" size={16} />
                   </span>
                 </form>
               )}
@@ -703,9 +628,9 @@ export default function AppShell({
                 style={{
                   padding: '8px 14px',
                   borderRadius: 10,
-                  border: '1px solid rgba(115,1,255,0.18)',
+                  border: '1px solid var(--app-border)',
                   background: 'transparent',
-                  color: '#7301FF',
+                  color: 'var(--app-accent)',
                   fontSize: 13,
                   fontWeight: 600,
                   textDecoration: 'none',
@@ -713,7 +638,7 @@ export default function AppShell({
                 }}
                 className="dz-app-back"
               >
-                <><ArrowLeft size={15} /> Site</>
+                <><AppShellIcon name="back" size={15} /> Site</>
               </Link>
               {signOutAction && (
                 <form action={signOutAction}>
@@ -725,11 +650,9 @@ export default function AppShell({
                     style={{
                       padding: '8px 14px',
                       borderRadius: 10,
-                      border: isDark
-                        ? '1px solid rgba(255,255,255,0.10)'
-                        : '1px solid rgba(115,1,255,0.15)',
+                      border: '1px solid var(--app-border)',
                       background: 'transparent',
-                      color: isDark ? 'rgba(255,255,255,0.8)' : '#545b7a',
+                      color: 'var(--app-muted)',
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -739,14 +662,14 @@ export default function AppShell({
                       gap: 6,
                     }}
                   >
-                    <span aria-hidden className="dz-app-signout-icon"><LogOut size={15} /></span>
+                    <span aria-hidden className="dz-app-signout-icon"><AppShellIcon name="logout" size={15} /></span>
                     <span className="dz-app-signout-text">Se déconnecter</span>
                   </button>
                 </form>
               )}
             </div>
           </div>
-          <div className="dz-app-main" style={{ flex: 1, padding: '28px 32px 40px', minWidth: 0 }}>{children}</div>
+          <div className="dz-app-main" style={{ flex: 1, width: '100%', maxWidth: 'none', boxSizing: 'border-box', padding: '28px 32px 40px', minWidth: 0 }}>{children}</div>
         </main>
       </div>
 

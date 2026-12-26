@@ -141,7 +141,7 @@ export default async function ChallengeDetailPage({
       />
 
       <section className="dz-section" style={{ paddingTop: 40 }}>
-        <div style={{ maxWidth: 960, margin: '0 auto' }}>
+        <div style={{ width: '100%', minWidth: 0 }}>
           <Link href="/community/challenges" className="dz-small" style={{ fontSize: 13 }}>
             {tDetail('backToList')}
           </Link>

@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { Bold, Italic, List, ListOrdered, Save } from 'lucide-react';
+import { Bold, Italic, List, ListOrdered, Save } from '@/components/icons';
 import { useActionErrorMessage } from '@/lib/mentora/use-action-error';
 import { cancelSession, completeSession, addSessionNotes, rescheduleSession } from '@/lib/actions/mentora/sessions';
 import styles from './session-actions.module.css';

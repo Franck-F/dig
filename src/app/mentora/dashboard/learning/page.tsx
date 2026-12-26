@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, BookOpenCheck, CalendarCheck2, CheckCircle2, Target, UsersRound } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CalendarCheck2, CheckCircle2, Target, UsersRound } from '@/components/icons';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';

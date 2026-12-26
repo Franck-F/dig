@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { createPost, updatePost } from '@/lib/actions/community/posts';
+import CommunityChannelIcon from './CommunityChannelIcon';
 import MentionAutocomplete from './MentionAutocomplete';
 import {
   applyMarkdownAction,
@@ -415,7 +416,7 @@ export default function PostComposer({ mode, channels, initial, requireEditReaso
                       gap: 6,
                     }}
                   >
-                    <span aria-hidden>{c.emoji ?? '#'}</span>
+                    <CommunityChannelIcon slug={c.slug} size={16} />
                     {c.name}
                   </button>
                 );
@@ -678,8 +679,8 @@ export default function PostComposer({ mode, channels, initial, requireEditReaso
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap' }}>
           <span style={{ fontSize: 12, color: '#8b91ad', marginRight: 'auto' }}>
             Publication dans{' '}
-            <strong style={{ color: '#7301FF' }}>
-              {activeChannel?.emoji ? `${activeChannel.emoji} ` : '#'}
+            <strong style={{ color: '#7301FF', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              {activeChannel && <CommunityChannelIcon slug={activeChannel.slug} size={14} />}{' '}
               {activeChannel?.name ?? '?'}
             </strong>
           </span>

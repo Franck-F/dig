@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { BadgeCheck, CalendarDays, Clock3, MapPin, Video } from 'lucide-react';
+import { BadgeCheck, CalendarDays, Clock3, MapPin, Video } from '@/components/icons';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { getAvailableSlots } from '@/lib/mentora/scheduling';

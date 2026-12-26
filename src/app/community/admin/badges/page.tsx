@@ -7,6 +7,7 @@ import { isCurrentUserSuperAdmin } from '@/lib/auth/super-admin';
 
 import { getCommunityViewer } from '../../_components/viewer';
 import BadgeGrantForm from './_components/BadgeGrantForm';
+import CommunityBadgeMark from '../../_components/CommunityBadgeMark';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('community.admin.badges');
@@ -34,7 +35,7 @@ export default async function AdminBadgesPage() {
       orderBy: { awardedAt: 'desc' },
       take: 30,
       include: {
-        badge: { select: { kind: true, name: true, iconEmoji: true, color: true, isAuto: true } },
+        badge: { select: { kind: true, name: true, isAuto: true } },
         member: { select: { handle: true, displayName: true } },
       },
     }),
@@ -53,14 +54,13 @@ export default async function AdminBadgesPage() {
       <BadgeGrantForm
         badges={badges
           .filter((b) => !b.isAuto)
-          .map((b) => ({ kind: b.kind, name: b.name, iconEmoji: b.iconEmoji }))}
+          .map((b) => ({ kind: b.kind, name: b.name }))}
         recentAwards={recentAwards.map((a) => ({
           id: a.id,
           memberHandle: a.member.handle,
           memberDisplayName: a.member.displayName,
           badgeKind: a.badge.kind,
           badgeName: a.badge.name,
-          badgeIcon: a.badge.iconEmoji,
           awardedAt: a.awardedAt.toISOString(),
         }))}
         isSuperAdmin={isSuperAdmin}
@@ -83,7 +83,7 @@ export default async function AdminBadgesPage() {
               {badges.map((b) => (
                 <tr key={b.id} style={{ borderTop: '1px solid rgba(0,0,0,0.06)' }}>
                   <td style={td} aria-hidden>
-                    <span style={{ fontSize: 20 }}>{b.iconEmoji}</span>
+                    <CommunityBadgeMark kind={b.kind} size="sm" />
                   </td>
                   <td style={td}>
                     <code style={{ fontSize: 11 }}>{b.kind}</code>

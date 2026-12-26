@@ -3,6 +3,7 @@
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { CyclePhase, CycleStatus } from '@prisma/client';
+import { LockKeyhole } from '@/components/icons';
 
 import { deleteCycle, updateCyclePhase, updateCycleStatus } from '@/lib/actions/mentora/cycles';
 
@@ -325,7 +326,7 @@ export default function CycleRow({
           >
             {!isSuperAdmin && (
               <span aria-hidden style={{ fontSize: 11 }}>
-                🔒
+                <LockKeyhole size={13} />
               </span>
             )}
             Supprimer

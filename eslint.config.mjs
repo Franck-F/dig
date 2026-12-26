@@ -22,6 +22,34 @@ const eslintConfig = [
     ],
   },
   {
+    // Product icons have one source of truth. Keep vendor icon packages
+    // behind the shared registry so stroke, sizing and accessibility stay
+    // consistent across Mentora, Community and the public site.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/components/icons/index.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'lucide-react',
+              message: 'Import icons from @/components/icons so the app uses the shared icon registry.',
+            },
+            {
+              name: 'react-icons',
+              message: 'Import icons from @/components/icons so the app uses the shared icon registry.',
+            },
+            {
+              name: '@radix-ui/react-icons',
+              message: 'Import icons from @/components/icons so the app uses the shared icon registry.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // The codebase predates the React 19 / Next 16 strict-mode lint
     // rules. Downgrading them to warnings keeps CI honest (the issues
     // still surface in PR reviews) without retro-fixing every legacy

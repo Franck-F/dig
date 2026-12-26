@@ -75,12 +75,12 @@ export default async function AccountLayout({ children }: { children: ReactNode 
   // link to the universe(s) the user has access to. Switch tabs at the
   // top of the sidebar still let the user jump products.
   const nav: AppShellNavItem[] = [
-    { href: '/account/settings', label: 'Paramètres', icon: '⚙', matchPrefix: true },
+    { href: '/account/settings', label: 'Paramètres', icon: 'settings', matchPrefix: true },
     ...(access.mentora
-      ? [{ href: '/mentora/dashboard', label: tShell('switch.mentora'), icon: '✦' } as AppShellNavItem]
+      ? [{ href: '/mentora/dashboard', label: tShell('switch.mentora'), icon: 'compass' } as AppShellNavItem]
       : []),
     ...(access.community
-      ? [{ href: '/community', label: tShell('switch.community'), icon: '☷' } as AppShellNavItem]
+      ? [{ href: '/community', label: tShell('switch.community'), icon: 'messages' } as AppShellNavItem]
       : []),
   ];
 

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
 import Mascot3D from '@/components/Mascot3D';
+import CommunityChannelIcon, { communityChannelColor } from './CommunityChannelIcon';
 import {
   breadcrumbJsonLd,
   collectionPageJsonLd,
@@ -257,7 +258,7 @@ export default async function PublicLanding({
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 14 }}>
           {allChannels.slice(0, 6).map((c) => {
-            const accent = c.coverColor ?? '#7301FF';
+            const accent = communityChannelColor(c.slug);
             return (
               <Link
                 key={c.slug}
@@ -267,7 +268,7 @@ export default async function PublicLanding({
               >
                 <span aria-hidden style={{ position: 'absolute', top: 0, left: 0, bottom: 0, width: 3, background: accent }} />
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span aria-hidden style={{ width: 8, height: 8, borderRadius: '50%', background: accent }} />
+                <span aria-hidden style={{ display: 'inline-flex', color: accent }}><CommunityChannelIcon slug={c.slug} size={18} /></span>
                   <span style={{ fontWeight: 700, fontSize: 16 }}>{c.name}</span>
                 </div>
                 {c.description && (
@@ -320,11 +321,11 @@ export default async function PublicLanding({
               </h3>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {allChannels.slice(0, 6).map((c) => {
-                  const accent = c.coverColor ?? '#7301FF';
+                  const accent = communityChannelColor(c.slug);
                   return (
                     <li key={c.slug}>
                       <Link href={`/community/c/${c.slug}`} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 8px', borderRadius: 8, textDecoration: 'none', color: 'inherit', fontSize: 14 }}>
-                        <span aria-hidden style={{ width: 6, height: 6, borderRadius: '50%', background: accent, flex: '0 0 auto' }} />
+                        <span aria-hidden style={{ display: 'inline-flex', color: accent, flex: '0 0 auto' }}><CommunityChannelIcon slug={c.slug} size={16} /></span>
                         <span>{c.name}</span>
                       </Link>
                     </li>

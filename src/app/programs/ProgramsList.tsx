@@ -6,19 +6,20 @@ import { useTranslations } from 'next-intl';
 
 import ProgramsFilter, { type ProgramFilter } from './ProgramsFilter';
 import ProgramDetailsModal, { type ProgramKey } from './ProgramDetailsModal';
+import { AppShellIcon, type AppShellIconName } from '@/components/icons';
 
 type ProgramMeta = {
   key: ProgramKey;
-  icon: string;
+  icon: AppShellIconName;
   color: string;
   featured?: boolean;
 };
 
 const programs: ProgramMeta[] = [
-  { key: 'atelier', icon: '⚙', color: '#7301FF' },
-  { key: 'masterclass', icon: '🎓', color: '#A34BF5', featured: true },
-  { key: 'hackathon', icon: '⚡', color: '#F46FB1' },
-  { key: 'mentora', icon: '✦', color: '#24325F' },
+  { key: 'atelier', icon: 'settings', color: 'var(--brand-violet-action)' },
+  { key: 'masterclass', icon: 'graduation', color: 'var(--brand-violet-light)', featured: true },
+  { key: 'hackathon', icon: 'zap', color: 'var(--brand-pink)' },
+  { key: 'mentora', icon: 'sparkles', color: 'var(--brand-navy)' },
 ];
 
 const tagToFilter: Record<ProgramMeta['key'], ProgramFilter> = {
@@ -66,41 +67,13 @@ export default function ProgramsList() {
               <div
                 key={p.key}
                 id={p.key}
-                className={`dz-card ${p.featured ? 'dz-card-feature' : ''}`}
+                className={`dz-card dz-program-card ${p.featured ? 'dz-card-feature dz-program-featured' : ''}`}
                 style={{ padding: 36, position: 'relative', overflow: 'hidden', scrollMarginTop: 96 }}
               >
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: -40,
-                    right: -40,
-                    width: 200,
-                    height: 200,
-                    borderRadius: '50%',
-                    background: p.featured
-                      ? 'rgba(255,255,255,0.10)'
-                      : `radial-gradient(circle, ${p.color}22, transparent 70%)`,
-                    filter: 'blur(20px)',
-                  }}
-                />
                 <div style={{ position: 'relative' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div
-                      style={{
-                        width: 56,
-                        height: 56,
-                        borderRadius: 16,
-                        background: p.featured
-                          ? 'rgba(255,255,255,0.20)'
-                          : `linear-gradient(135deg, ${p.color}, ${p.color}cc)`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: 'white',
-                        fontSize: 24,
-                      }}
-                    >
-                      {p.icon}
+                    <div className={`dz-program-icon dz-program-icon--${p.key}`}>
+                      <AppShellIcon name={p.icon} size={24} />
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <span className={`dz-chip ${p.featured ? '--white' : ''}`}>{t(`items.${p.key}.tag`)}</span>
@@ -108,14 +81,14 @@ export default function ProgramsList() {
                     </div>
                   </div>
                   <h3
-                    className="dz-h2"
-                    style={{ fontSize: 32, marginTop: 22, color: p.featured ? 'white' : '#1a1f3a' }}
+                    className="dz-h2 dz-program-card__title"
+                    style={{ fontSize: 32, marginTop: 22 }}
                   >
                     {t(`items.${p.key}.title`)}
                   </h3>
                   <p
-                    className="dz-body"
-                    style={{ marginTop: 10, color: p.featured ? 'rgba(255,255,255,0.9)' : undefined }}
+                    className="dz-body dz-program-card__body"
+                    style={{ marginTop: 10 }}
                   >
                     {t(`items.${p.key}.desc`)}
                   </p>
@@ -137,10 +110,9 @@ export default function ProgramsList() {
                           alignItems: 'center',
                           gap: 8,
                           fontSize: 14,
-                          color: p.featured ? 'rgba(255,255,255,0.9)' : '#545b7a',
                         }}
                       >
-                        <span style={{ color: p.featured ? 'white' : '#7301FF' }}>✓</span>
+                        <AppShellIcon className="dz-program-card__bullet-icon" name="check" size={14} />
                         {b}
                       </li>
                     ))}
@@ -152,8 +124,7 @@ export default function ProgramsList() {
                         actionable. */}
                     <Link
                       href={`/login?next=/programs%23${p.key}`}
-                      className={p.featured ? 'dz-btn dz-btn-sm' : 'dz-btn dz-btn-primary dz-btn-sm'}
-                      style={p.featured ? { background: 'white', color: '#7301FF' } : {}}
+                      className={`dz-btn dz-btn-sm ${p.featured ? 'dz-program-register' : 'dz-btn-primary'}`}
                     >
                       {tCommon('register')}
                     </Link>
@@ -162,16 +133,7 @@ export default function ProgramsList() {
                     <button
                       type="button"
                       onClick={() => setOpenKey(p.key)}
-                      className="dz-btn dz-btn-ghost dz-btn-sm"
-                      style={
-                        p.featured
-                          ? {
-                              background: 'rgba(255,255,255,0.15)',
-                              color: 'white',
-                              border: '1px solid rgba(255,255,255,0.3)',
-                            }
-                          : {}
-                      }
+                      className={`dz-btn dz-btn-ghost dz-btn-sm ${p.featured ? 'dz-program-details' : ''}`}
                     >
                       {tCommon('details')}
                     </button>
@@ -187,8 +149,8 @@ export default function ProgramsList() {
         programKey={openKey}
         color={
           openKey
-            ? programs.find((p) => p.key === openKey)?.color ?? '#7301FF'
-            : '#7301FF'
+            ? programs.find((p) => p.key === openKey)?.color ?? 'var(--brand-violet-action)'
+            : 'var(--brand-violet-action)'
         }
         onClose={() => setOpenKey(null)}
       />

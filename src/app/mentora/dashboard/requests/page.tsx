@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Inbox } from 'lucide-react';
+import { Inbox } from '@/components/icons';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';

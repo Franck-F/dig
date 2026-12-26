@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { getProductAccess } from '@/lib/access/product-access';
+import { AppShellIcon, type AppShellIconName } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,10 +17,10 @@ export const metadata: Metadata = {
 };
 
 const FALLBACK_QUICK = [
-  { title: 'Découvre Mentorat', sub: 'Trouve ton mentor', color: '#7301FF', icon: '✦', href: '/mentora/dashboard' },
-  { title: 'Le fil communauté', sub: 'Discussions du moment', color: '#F46FB1', icon: '☷', href: '/community' },
-  { title: 'Programmes ouverts', sub: 'Inscriptions en cours', color: '#3B7BFF', icon: '⚡', href: '/programs' },
-  { title: 'Événements', sub: 'À venir cette semaine', color: '#A34BF5', icon: '◇', href: '/events' },
+  { title: 'Découvre Mentorat', sub: 'Trouve ton mentor', tone: 'violet', icon: 'sparkles', href: '/mentora/dashboard' },
+  { title: 'Le fil communauté', sub: 'Discussions du moment', tone: 'pink', icon: 'messages', href: '/community' },
+  { title: 'Programmes ouverts', sub: 'Inscriptions en cours', tone: 'navy', icon: 'zap', href: '/programs' },
+  { title: 'Événements', sub: 'À venir cette semaine', tone: 'light', icon: 'calendar', href: '/events' },
 ] as const;
 
 function initialsFor(name: string): string {
@@ -176,30 +177,30 @@ export default async function AppHubPage() {
               'Mentor',
           }),
           sub: nextSessionLabel ?? t('quick.sessionSubFallback'),
-          color: '#7301FF',
-          icon: '◌',
+          tone: 'violet' as const,
+          icon: 'calendar' as const,
           href: `/mentora/dashboard/sessions/${nextSession.id}`,
         }
       : {
           title: t('quick.bookSessionTitle'),
           sub: t('quick.bookSessionSub'),
-          color: '#7301FF',
-          icon: '◌',
+          tone: 'violet' as const,
+          icon: 'calendar' as const,
           href: '/mentora/dashboard/sessions/new',
         },
     {
       title: unreadCount > 0 ? t('quick.unreadTitle', { count: unreadCount }) : t('quick.allReadTitle'),
       sub: t('quick.notificationsSub'),
-      color: '#F46FB1',
-      icon: '✉',
+      tone: 'pink' as const,
+      icon: 'bell' as const,
       href: '/mentora/dashboard/notifications',
     },
     recentChannel
       ? {
           title: t('quick.channelTitle', { name: recentChannel.name }),
           sub: t('quick.channelSub'),
-          color: recentChannel.coverColor ?? '#3B7BFF',
-          icon: '☷',
+          tone: 'navy' as const,
+          icon: 'hash' as const,
           href: `/community/c/${recentChannel.slug}`,
         }
       : FALLBACK_QUICK[2],
@@ -305,7 +306,7 @@ export default async function AppHubPage() {
                 height: 30,
                 borderRadius: '50%',
                 background: 'white',
-                color: '#7301FF',
+                color: 'var(--brand-violet-action)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -345,7 +346,7 @@ export default async function AppHubPage() {
             marginBottom: 18,
           }}
         >
-          <span aria-hidden style={{ width: 6, height: 6, borderRadius: '50%', background: '#5EFFB7' }} />
+          <AppShellIcon name="check" size={12} />
           {t('header.connectedOn', { date: formatDate(new Date()) })}
         </div>
         <h1
@@ -427,31 +428,11 @@ export default async function AppHubPage() {
               aria-hidden
               style={{
                 height: 220,
-                background: 'linear-gradient(135deg, #7301FF 0%, #A34BF5 100%)',
+                background: 'var(--brand-violet-action)',
                 position: 'relative',
                 overflow: 'hidden',
               }}
             >
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background:
-                    'radial-gradient(60% 80% at 50% 110%, rgba(244,111,177,0.55), transparent 70%)',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%,-50%)',
-                  width: 240,
-                  height: 240,
-                  borderRadius: '50%',
-                  background: 'radial-gradient(circle, rgba(255,255,255,0.30), transparent 60%)',
-                }}
-              />
               <Image
                 src="/images/robot-mascotte-1.png"
                 alt=""
@@ -485,7 +466,7 @@ export default async function AppHubPage() {
                   textTransform: 'uppercase',
                 }}
               >
-                ✦ Mentorat
+                <><AppShellIcon name="sparkles" size={14} /> Mentorat</>
               </div>
               {mentorshipCount > 0 && (
                 <div
@@ -495,14 +476,14 @@ export default async function AppHubPage() {
                     right: 18,
                     padding: '6px 12px',
                     borderRadius: 999,
-                    background: 'rgba(94,255,183,0.20)',
-                    border: '1px solid rgba(94,255,183,0.45)',
+                    background: 'var(--feedback-success-bg)',
+                    border: '1px solid var(--feedback-success-border)',
                     color: 'white',
                     fontSize: 11,
                     fontWeight: 700,
                   }}
                 >
-                  ● {t('mentora.activeBadge', { count: mentorshipCount })}
+                  {t('mentora.activeBadge', { count: mentorshipCount })}
                 </div>
               )}
             </div>
@@ -514,10 +495,10 @@ export default async function AppHubPage() {
                 flexDirection: 'column',
               }}
             >
-              <h3 style={{ margin: 0, fontSize: 28, fontWeight: 700, color: '#1a1f3a' }}>
+              <h3 style={{ margin: 0, fontSize: 28, fontWeight: 700, color: 'var(--ink)' }}>
                 {t('mentora.title')}
               </h3>
-              <p style={{ margin: '8px 0 0', fontSize: 14, color: '#545b7a', lineHeight: 1.6 }}>
+              <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.6 }}>
                 {t('mentora.body')}
               </p>
               <div style={{ display: 'flex', gap: 8, marginTop: 18, flexWrap: 'wrap' }}>
@@ -530,9 +511,9 @@ export default async function AppHubPage() {
                         borderRadius: 999,
                         fontSize: 11,
                         fontWeight: 600,
-                        background: 'rgba(115,1,255,0.08)',
-                        color: '#7301FF',
-                        border: '1px solid rgba(115,1,255,0.15)',
+                        background: 'var(--brand-violet-soft)',
+                        color: 'var(--brand-violet-action)',
+                        border: '1px solid var(--surface-border)',
                       }}
                     >
                       {tag}
@@ -546,7 +527,7 @@ export default async function AppHubPage() {
                   marginTop: 24,
                   padding: '14px 22px',
                   borderRadius: 14,
-                  background: 'linear-gradient(135deg, #7301FF, #A34BF5)',
+                  background: 'var(--brand-violet-action)',
                   color: 'white',
                   fontWeight: 700,
                   fontSize: 14,
@@ -558,7 +539,7 @@ export default async function AppHubPage() {
                 }}
               >
                 <span>{t('mentora.cta')}</span>
-                <span aria-hidden>→</span>
+                <AppShellIcon name="arrowRight" size={18} />
               </div>
             </div>
           </Link>
@@ -587,26 +568,17 @@ export default async function AppHubPage() {
               aria-hidden
               style={{
                 height: 220,
-                background:
-                  'linear-gradient(135deg, #F46FB1 0%, #A34BF5 60%, #24325F 110%)',
+                background: 'var(--brand-navy)',
                 position: 'relative',
                 overflow: 'hidden',
               }}
             >
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background:
-                    'radial-gradient(60% 80% at 50% 110%, rgba(115,1,255,0.45), transparent 70%)',
-                }}
-              />
               {[
-                { x: '20%', y: '30%', s: 56, c: '#7301FF', i: 'JD' },
-                { x: '70%', y: '25%', s: 64, c: '#F46FB1', i: 'LM' },
-                { x: '38%', y: '60%', s: 80, c: '#A34BF5', i: 'KO' },
-                { x: '78%', y: '62%', s: 50, c: '#24325F', i: 'TS' },
-                { x: '12%', y: '70%', s: 44, c: '#F46FB1', i: 'NB' },
+                { x: '20%', y: '30%', s: 56, c: 'var(--brand-violet-action)', i: 'JD' },
+                { x: '70%', y: '25%', s: 64, c: 'var(--brand-pink)', i: 'LM' },
+                { x: '38%', y: '60%', s: 80, c: 'var(--brand-violet-light)', i: 'KO' },
+                { x: '78%', y: '62%', s: 50, c: 'var(--brand-navy)', i: 'TS' },
+                { x: '12%', y: '70%', s: 44, c: 'var(--brand-pink)', i: 'NB' },
               ].map((a, i) => (
                 <div
                   key={i}
@@ -647,7 +619,7 @@ export default async function AppHubPage() {
                   textTransform: 'uppercase',
                 }}
               >
-                ☷ {t('community.label')}
+                <><AppShellIcon name="messages" size={14} /> {t('community.label')}</>
               </div>
             </div>
             <div
@@ -658,10 +630,10 @@ export default async function AppHubPage() {
                 flexDirection: 'column',
               }}
             >
-              <h3 style={{ margin: 0, fontSize: 28, fontWeight: 700, color: '#1a1f3a' }}>
+              <h3 style={{ margin: 0, fontSize: 28, fontWeight: 700, color: 'var(--ink)' }}>
                 {t('community.title')}
               </h3>
-              <p style={{ margin: '8px 0 0', fontSize: 14, color: '#545b7a', lineHeight: 1.6 }}>
+              <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.6 }}>
                 {t('community.body')}
               </p>
               <div style={{ display: 'flex', gap: 8, marginTop: 18, flexWrap: 'wrap' }}>
@@ -674,9 +646,9 @@ export default async function AppHubPage() {
                         borderRadius: 999,
                         fontSize: 11,
                         fontWeight: 600,
-                        background: 'rgba(244,111,177,0.10)',
-                        color: '#d94e92',
-                        border: '1px solid rgba(244,111,177,0.20)',
+                        background: 'var(--brand-violet-soft)',
+                        color: 'var(--brand-violet-action)',
+                        border: '1px solid var(--surface-border)',
                       }}
                     >
                       {tag}
@@ -690,7 +662,7 @@ export default async function AppHubPage() {
                   marginTop: 24,
                   padding: '14px 22px',
                   borderRadius: 14,
-                  background: 'linear-gradient(135deg, #F46FB1, #A34BF5)',
+                  background: 'var(--brand-violet-action)',
                   color: 'white',
                   fontWeight: 700,
                   fontSize: 14,
@@ -701,7 +673,7 @@ export default async function AppHubPage() {
                 }}
               >
                 <span>{t('community.cta')}</span>
-                <span aria-hidden>→</span>
+                <AppShellIcon name="arrowRight" size={18} />
               </div>
             </div>
           </Link>
@@ -727,10 +699,10 @@ export default async function AppHubPage() {
             marginBottom: 20,
           }}
         >
-          <h3 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#1a1f3a' }}>
+          <h3 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--ink)' }}>
             {t('quick.title')}
           </h3>
-          <span style={{ fontSize: 12, color: '#8b91ad' }}>{t('quick.subtitle')}</span>
+          <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{t('quick.subtitle')}</span>
         </div>
         <div
           className="dz-quick-grid"
@@ -752,25 +724,12 @@ export default async function AppHubPage() {
                 transitionDelay: `${i * 80}ms`,
               }}
             >
-              <div
-                aria-hidden
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 11,
-                  background: q.color,
-                  color: 'white',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 16,
-                }}
-              >
-                {q.icon}
+              <div aria-hidden className={`dz-app-quick-icon dz-app-quick-icon--${q.tone}`}>
+                <AppShellIcon name={q.icon as AppShellIconName} size={18} />
               </div>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#1a1f3a' }}>{q.title}</div>
-                <div style={{ fontSize: 12, color: '#8b91ad', marginTop: 2 }}>{q.sub}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>{q.title}</div>
+                <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>{q.sub}</div>
               </div>
             </Link>
           ))}

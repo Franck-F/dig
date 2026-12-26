@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, BookOpenCheck, CalendarDays, Compass, MessageCircle, Sparkles, Target } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CalendarDays, Compass, MessageCircle, Sparkles, Target } from '@/components/icons';
 import { getTranslations } from 'next-intl/server';
 
 import { prisma } from '@/lib/prisma';

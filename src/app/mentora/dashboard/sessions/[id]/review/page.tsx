@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { redirect, notFound } from 'next/navigation';
-import { CalendarDays, CheckCircle2, Clock3, MessageCircle } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Clock3, MessageCircle } from '@/components/icons';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';

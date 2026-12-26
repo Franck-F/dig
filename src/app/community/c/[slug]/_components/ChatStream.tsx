@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { AppShellIcon } from '@/components/icons';
 
 export type ChatMessage = {
   id: string;
@@ -242,13 +243,13 @@ function ChatMessageRow({ message, compact }: { message: ChatMessage; compact: b
             href={`/community/posts/${message.id}`}
             style={{ color: '#8b91ad', textDecoration: 'none' }}
           >
-            ♡ {message.reactionCount}
+            <AppShellIcon name="heart" size={14} /> {message.reactionCount}
           </Link>
           <Link
             href={`/community/posts/${message.id}`}
             style={{ color: '#8b91ad', textDecoration: 'none' }}
           >
-            💬 {message.commentCount}
+            <AppShellIcon name="message" size={14} /> {message.commentCount}
           </Link>
         </div>
       </div>

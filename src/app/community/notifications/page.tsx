@@ -10,7 +10,7 @@ import { getCommunityViewer } from '../_components/viewer';
 import AutoMarkRead from '@/components/notifications/AutoMarkRead';
 import MarkAllReadButton from '@/components/notifications/MarkAllReadButton';
 import { targetFor } from '@/components/notifications/targetFor';
-import { ArrowRight, BellOff } from 'lucide-react';
+import { ArrowRight, BellOff } from '@/components/icons';
 
 /**
  * Community notifications inbox — Gmail-style master / detail layout.

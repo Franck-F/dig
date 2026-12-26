@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
+import CommunityBadgeMark from '../../_components/CommunityBadgeMark';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,7 +83,7 @@ export default async function BadgePage({ params }: { params: Promise<Params> })
   const dateFmt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 900, margin: '0 auto' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%', minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Link
           href="/community/badges"
@@ -93,7 +94,7 @@ export default async function BadgePage({ params }: { params: Promise<Params> })
         </Link>
       </div>
 
-      {/* Hero — badge emoji + name + description, tinted by badge.color */}
+      {/* Badge identity uses the shared icon registry. */}
       <section
         className="dz-card"
         data-dz-reveal=""
@@ -114,22 +115,7 @@ export default async function BadgePage({ params }: { params: Promise<Params> })
             gap: 18,
           }}
         >
-          <div
-            aria-hidden
-            style={{
-              width: 128,
-              height: 128,
-              borderRadius: 36,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 64,
-              background: badge.color,
-              boxShadow: 'none',
-            }}
-          >
-            {badge.iconEmoji}
-          </div>
+          <CommunityBadgeMark kind={badge.kind} size="xl" />
           <h1 className="dz-h1" style={{ fontSize: 38, margin: 0 }}>
             {badge.name}
           </h1>

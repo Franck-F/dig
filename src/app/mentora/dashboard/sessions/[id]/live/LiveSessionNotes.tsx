@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { Save } from 'lucide-react';
+import { Save } from '@/components/icons';
 import { addSessionNotes } from '@/lib/actions/mentora/sessions';
 import styles from './live.module.css';
 

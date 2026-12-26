@@ -3,13 +3,14 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
-import { MenteeLevel, PreferredFormat, ResponseTime, SkillLevel, DiscoveredVia } from '@prisma/client';
+import { MenteeLevel, PreferredFormat, ResponseTime, SkillCategory, SkillLevel, DiscoveredVia } from '@prisma/client';
 import {
   type ActionResult,
   errorResult,
   handleError,
   requireAdmin,
   requireMentorOwner,
+  requireMentee,
   requireUser,
   successResult,
 } from './_helpers';
@@ -348,6 +349,7 @@ const updatePersonalInfoSchema = z.object({
   lastName: z.string().trim().min(1).max(100),
   location: z.string().trim().max(200).nullable(),
   timezone: z.string().trim().min(1).max(100),
+  photoUrl: z.string().max(600_000).nullable().optional(),
 });
 
 /** Update the account identity and the location/timezone shown in Mentora. */
@@ -358,6 +360,12 @@ export async function updateMentoraPersonalInfo(
     const ctx = await requireUser();
     const parsed = updatePersonalInfoSchema.safeParse(input);
     if (!parsed.success) return errorResult('invalidInput');
+    if (parsed.data.photoUrl?.startsWith('data:')) {
+      const validation = validateImageDataUri(parsed.data.photoUrl, IMAGE_CAPS.avatar);
+      if (!validation.ok) return errorResult(imageReasonToErrorCode(validation.reason));
+    } else if (parsed.data.photoUrl != null) {
+      return errorResult('invalidInput');
+    }
     try { new Intl.DateTimeFormat('fr-FR', { timeZone: parsed.data.timezone }); }
     catch { return errorResult('invalidInput'); }
 
@@ -369,11 +377,19 @@ export async function updateMentoraPersonalInfo(
       });
       await tx.menteeProfile.updateMany({
         where: { userId: ctx.userId },
-        data: { location: parsed.data.location || null, timezone: parsed.data.timezone },
+        data: {
+          location: parsed.data.location || null,
+          timezone: parsed.data.timezone,
+          ...(parsed.data.photoUrl !== undefined ? { photoUrl: parsed.data.photoUrl } : {}),
+        },
       });
       await tx.mentorProfile.updateMany({
         where: { userId: ctx.userId },
-        data: { location: parsed.data.location || null, timezone: parsed.data.timezone },
+        data: {
+          location: parsed.data.location || null,
+          timezone: parsed.data.timezone,
+          ...(parsed.data.photoUrl !== undefined ? { photoUrl: parsed.data.photoUrl } : {}),
+        },
       });
     });
     revalidatePath('/mentora/dashboard/settings');
@@ -405,6 +421,58 @@ export async function addMenteeGoalSkill(
     revalidatePath('/mentora/dashboard/profile/edit');
     revalidatePath('/mentora/dashboard/settings');
     return successResult(row);
+  } catch (err) {
+    return handleProfileError(err);
+  }
+}
+
+const createMenteeGoalSkillSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  category: z.nativeEnum(SkillCategory),
+});
+
+function skillSlug(name: string) {
+  return name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('fr')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 80)
+    .replace(/-$/g, '');
+}
+
+/** Create a catalogue skill when needed and attach it to the current mentee. */
+export async function createAndAddMenteeGoalSkill(
+  input: z.input<typeof createMenteeGoalSkillSchema>,
+): Promise<ActionResult<{ skillId: string; slug: string; name: string }>> {
+  try {
+    const ctx = await requireMentee();
+    const parsed = createMenteeGoalSkillSchema.safeParse(input);
+    if (!parsed.success) return errorResult('invalidInput');
+
+    const name = parsed.data.name.replace(/\s+/g, ' ');
+    const slug = skillSlug(name);
+    if (slug.length < 2) return errorResult('invalidInput');
+
+    const skill = await prisma.$transaction(async (tx) => {
+      const row = await tx.skill.upsert({
+        where: { slug },
+        update: {},
+        create: { name, slug, category: parsed.data.category },
+        select: { id: true, slug: true, name: true },
+      });
+      await tx.menteeGoalSkill.upsert({
+        where: { menteeProfileId_skillId: { menteeProfileId: ctx.menteeProfile.id, skillId: row.id } },
+        update: {},
+        create: { menteeProfileId: ctx.menteeProfile.id, skillId: row.id },
+      });
+      return row;
+    });
+
+    revalidatePath('/mentora/dashboard/profile/edit');
+    revalidatePath('/mentora/dashboard/settings');
+    return successResult({ skillId: skill.id, slug: skill.slug, name: skill.name });
   } catch (err) {
     return handleProfileError(err);
   }

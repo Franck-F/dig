@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { ArrowRight, BookmarkCheck, BookOpenText } from 'lucide-react';
+import { ArrowRight, BookmarkCheck, BookOpenText } from '@/components/icons';
 
 import { breadcrumbJsonLd, jsonLdScriptProps } from '@/lib/seo/jsonld';
 import { prisma } from '@/lib/prisma';

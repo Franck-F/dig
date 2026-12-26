@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus } from '@/components/icons';
 
 export default function AddToCalendar({ title, startIso, durationMinutes, location }: { title: string; startIso: string; durationMinutes: number; location: string }) {
   function download() {

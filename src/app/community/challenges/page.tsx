@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { ArrowRight, CalendarDays, CheckCircle2, Clock3, Trophy } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, Clock3, Trophy } from '@/components/icons';
 
 import { auth } from '@/auth';
 import { breadcrumbJsonLd, jsonLdScriptProps } from '@/lib/seo/jsonld';

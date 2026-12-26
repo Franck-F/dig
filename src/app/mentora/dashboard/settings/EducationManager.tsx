@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '@/components/icons';
 import { addMentorEducation, deleteMentorEducation } from './actions';
 import styles from './settings.module.css';
 

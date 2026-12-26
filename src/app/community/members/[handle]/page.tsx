@@ -16,6 +16,7 @@ import Avatar from '../../_components/Avatar';
 import MentionRenderer from '../../_components/MentionRenderer';
 import PostCard, { type PostCardData } from '../../_components/PostCard';
 import { getCommunityViewer } from '../../_components/viewer';
+import CommunityBadgeMark from '../../_components/CommunityBadgeMark';
 
 export const dynamic = 'force-dynamic';
 
@@ -342,22 +343,8 @@ export default async function MemberProfilePage({
                   }}
                 >
                   {member.badges.map((mb) => (
-                    <li
-                      key={mb.id}
-                      title={mb.badge.description}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        padding: '6px 10px',
-                        borderRadius: 10,
-                        background: `${mb.badge.color}1A`,
-                        border: `1px solid ${mb.badge.color}55`,
-                        fontSize: 12,
-                        fontWeight: 600,
-                      }}
-                    >
-                      <span aria-hidden>{mb.badge.iconEmoji}</span>
+                    <li key={mb.id} title={mb.badge.description} className="community-badge-chip">
+                      <CommunityBadgeMark kind={mb.badge.kind} size="sm" />
                       <span>{mb.badge.name}</span>
                     </li>
                   ))}

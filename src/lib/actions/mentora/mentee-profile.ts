@@ -8,6 +8,7 @@ export {
   updateMenteeProfile as upsertMenteeProfile,
   updateMenteeProfile,
   addMenteeGoalSkill,
+  createAndAddMenteeGoalSkill,
   removeMenteeGoalSkill,
 } from './profile';
 

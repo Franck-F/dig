@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import {
   ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, Clock3,
   ExternalLink, FileText, MessageCircle, Video,
-} from 'lucide-react';
+} from '@/components/icons';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { getViewerFormat } from '@/lib/mentora/viewer-format';

@@ -8,6 +8,7 @@ import MentorProfilePreview from './MentorProfilePreview';
 import AvailabilityEditor from './AvailabilityEditor';
 import ExceptionsList from './ExceptionsList';
 import ScrollToHashSection from './ScrollToHashSection';
+import styles from './profile-edit.module.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,7 +83,7 @@ export default async function ProfileEditPage() {
   if (!profile) redirect('/mentora/become-a-mentor');
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div className={styles.page}>
       <MentorProfileForm
         initial={{
           headline: profile.headline,
@@ -129,7 +130,7 @@ export default async function ProfileEditPage() {
 
       <section
         id="disponibilites"
-        className="dz-card"
+        className={`dz-card ${styles.availability}`}
         style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20, scrollMarginTop: 96 }}
       >
         <ScrollToHashSection id="disponibilites" />

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import type { ResponseTime } from '@prisma/client';
+import { AppShellIcon, type AppShellIconName } from '@/components/icons';
 
 import type { MentorBadge } from '@/lib/mentora/badges';
 
@@ -29,10 +30,10 @@ export type MentorCardData = {
   badges?: MentorBadge[];
 };
 
-const BADGE_STYLE: Record<MentorBadge, { bg: string; fg: string; icon: string }> = {
-  engaged: { bg: 'rgba(115,1,255,0.10)', fg: '#7301FF', icon: '◆' },
-  reactive: { bg: 'rgba(22,163,74,0.12)', fg: '#15803D', icon: '⚡' },
-  complementary: { bg: 'rgba(163,75,245,0.12)', fg: '#7E22CE', icon: '✦' },
+const BADGE_STYLE: Record<MentorBadge, { icon: AppShellIconName; className: string }> = {
+  engaged: { icon: 'badge', className: 'dz-mentor-badge--engaged' },
+  reactive: { icon: 'zap', className: 'dz-mentor-badge--reactive' },
+  complementary: { icon: 'sparkles', className: 'dz-mentor-badge--complementary' },
 };
 
 type Props = {
@@ -42,14 +43,9 @@ type Props = {
   variant?: 'compact' | 'full';
 };
 
-const palettes: Array<[string, string]> = [
-  ['var(--brand-violet-action)', 'var(--brand-violet-action)'],
-  ['#4A63B8', '#4A63B8'],
-  ['#6675B8', '#6675B8'],
-  ['#24325F', '#24325F'],
-];
+const palettes = ['var(--brand-violet-action)', 'var(--brand-navy-light)', 'var(--brand-navy)'] as const;
 
-function avatarColors(seed: string): [string, string] {
+function avatarColors(seed: string): string {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   return palettes[h % palettes.length];
@@ -73,7 +69,7 @@ export default async function MentorCard({
   const t = await getTranslations('mentora.discover.card');
   const tBadges = await getTranslations('mentora.badges');
   const badges = (mentor.badges ?? []).slice(0, 2);
-  const [a] = avatarColors(mentor.userId);
+  const avatarColor = avatarColors(mentor.userId);
   const displayName = mentor.name ?? 'Mentor';
   const responseLabel = mentor.responseTime ? t(`responseTime.${mentor.responseTime}`) : null;
   const profileUrl = `/mentora/${mentor.userId}`;
@@ -126,7 +122,7 @@ export default async function MentorCard({
               width: 56,
               height: 56,
               borderRadius: '50%',
-              background: a,
+              background: avatarColor,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -161,45 +157,14 @@ export default async function MentorCard({
       {(typeof mentor.isAvailable === 'boolean' || badges.length > 0) && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           {typeof mentor.isAvailable === 'boolean' && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '3px 10px',
-                borderRadius: 999,
-                fontSize: 11,
-                fontWeight: 700,
-                background: mentor.isAvailable ? 'rgba(22,163,74,0.12)' : 'rgba(100,116,139,0.14)',
-                color: mentor.isAvailable ? '#15803D' : '#475569',
-              }}
-            >
-              <span
-                aria-hidden
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: '50%',
-                  background: mentor.isAvailable ? '#16A34A' : '#94A3B8',
-                }}
-              />
+            <span className={`dz-mentor-badge ${mentor.isAvailable ? 'dz-mentor-badge--available' : 'dz-mentor-badge--full'}`}>
+              <span className="dz-mentor-badge__dot" />
               {mentor.isAvailable ? tBadges('available') : tBadges('full')}
             </span>
           )}
           {badges.map((b) => (
-            <span
-              key={b}
-              title={tBadges(`${b}Hint`)}
-              style={{
-                padding: '3px 10px',
-                borderRadius: 999,
-                fontSize: 11,
-                fontWeight: 700,
-                background: BADGE_STYLE[b].bg,
-                color: BADGE_STYLE[b].fg,
-              }}
-            >
-              <span aria-hidden>{BADGE_STYLE[b].icon}</span> {tBadges(b)}
+            <span key={b} title={tBadges(`${b}Hint`)} className={`dz-mentor-badge ${BADGE_STYLE[b].className}`}>
+              <AppShellIcon name={BADGE_STYLE[b].icon} size={13} /> {tBadges(b)}
             </span>
           ))}
         </div>

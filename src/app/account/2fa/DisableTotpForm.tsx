@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { disableTotp, type TotpDisableState } from '@/lib/actions/two-factor';
+import styles from './two-factor.module.css';
 
 export default function DisableTotpForm() {
   const router = useRouter();
@@ -23,17 +24,7 @@ export default function DisableTotpForm() {
 
   if (state.status === 'success') {
     return (
-      <section
-        style={{
-          marginTop: 22,
-          padding: 16,
-          borderRadius: 14,
-          background: 'rgba(35,197,94,0.06)',
-          border: '1px solid rgba(35,197,94,0.20)',
-          fontSize: 13,
-          color: '#108a48',
-        }}
-      >
+      <section className={`${styles.successNotice} ${styles.successText}`}>
         2FA désactivée. Tu peux la réactiver à tout moment depuis cette page.
       </section>
     );
@@ -41,21 +32,7 @@ export default function DisableTotpForm() {
 
   if (!open) {
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        style={{
-          marginTop: 22,
-          padding: '10px 18px',
-          borderRadius: 10,
-          border: '1px solid rgba(217,78,146,0.40)',
-          background: 'transparent',
-          color: '#a8235e',
-          fontSize: 13,
-          fontWeight: 700,
-          cursor: 'pointer',
-        }}
-      >
+      <button type="button" onClick={() => setOpen(true)} className={styles.dangerTrigger}>
         Désactiver la 2FA
       </button>
     );
@@ -64,23 +41,14 @@ export default function DisableTotpForm() {
   const errKey = state.status === 'error' ? state.error : null;
 
   return (
-    <form
-      action={onSubmit}
-      style={{
-        marginTop: 22,
-        padding: 22,
-        borderRadius: 18,
-        background: 'white',
-        border: '1px solid rgba(217,78,146,0.30)',
-      }}
-    >
-      <div style={{ fontSize: 11, fontWeight: 700, color: '#a8235e', marginBottom: 6, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+    <form action={onSubmit} className={styles.dangerForm}>
+      <div className={styles.statusLabel}>
         Confirmation requise
       </div>
-      <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#1a1f3a' }}>
+      <h2 className={styles.dangerHeading}>
         Désactiver la 2FA
       </h2>
-      <p style={{ margin: '6px 0 12px', fontSize: 13, color: '#3a2960', lineHeight: 1.6 }}>
+      <p className={styles.dangerCopy}>
         Saisis un code à 6 chiffres frais (depuis ton application) pour prouver la possession
         du second facteur. La désactivation supprime aussi tes codes de secours.
       </p>
@@ -93,26 +61,12 @@ export default function DisableTotpForm() {
         maxLength={6}
         pattern="[0-9]{6}"
         placeholder="123 456"
-        className="dz-input"
-        style={{
-          width: '100%',
-          letterSpacing: 6,
-          fontFamily: 'ui-monospace, SFMono-Regular, monospace',
-          fontSize: 22,
-          textAlign: 'center',
-        }}
+        className={styles.compactInput}
       />
       {errKey && (
         <div
           role="alert"
-          style={{
-            marginTop: 10,
-            padding: 10,
-            borderRadius: 10,
-            background: 'rgba(217,78,146,0.10)',
-            color: '#a8235e',
-            fontSize: 13,
-          }}
+          className={styles.formError}
         >
           {errKey === 'invalid_code'
             ? 'Code invalide. Réessaie.'
@@ -125,7 +79,7 @@ export default function DisableTotpForm() {
                   : 'Une erreur est survenue.'}
         </div>
       )}
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 14 }}>
+      <div className={styles.formActions}>
         <button
           type="button"
           onClick={() => {
@@ -134,23 +88,13 @@ export default function DisableTotpForm() {
           }}
           disabled={pending}
           className="dz-btn dz-btn-ghost"
-          style={{ fontSize: 13 }}
         >
           Annuler
         </button>
         <button
           type="submit"
           disabled={pending}
-          style={{
-            padding: '10px 18px',
-            borderRadius: 10,
-            border: 'none',
-            background: pending ? 'rgba(217,78,146,0.30)' : "var(--brand-violet-action)",
-            color: 'white',
-            fontSize: 13,
-            fontWeight: 700,
-            cursor: pending ? 'wait' : 'pointer',
-          }}
+          className="dz-btn dz-btn-primary"
         >
           {pending ? 'Désactivation…' : 'Confirmer la désactivation'}
         </button>

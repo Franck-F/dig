@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '@/components/icons';
 import styles from './LandingCarousel.module.css';
 
 export default function LandingCarousel({ children, className, label }: { children: ReactNode; className: string; label: string }) {

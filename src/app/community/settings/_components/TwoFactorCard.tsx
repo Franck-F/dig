@@ -40,6 +40,8 @@ export type TwoFactorCardProps = {
   isPrivileged: boolean;
   privilegedReason: 'admin' | 'moderator' | 'mentor' | null;
   dpoEmail: string;
+  /** Uses the neutral Mentora settings surface instead of the community tint. */
+  variant?: 'mentora';
 };
 
 type View = 'manage' | 'setup' | 'success';
@@ -59,19 +61,19 @@ export default function TwoFactorCard(props: TwoFactorCardProps) {
           padding: 18,
           width: '100%',
           textAlign: 'left',
-          borderRadius: 18,
-          background: 'rgba(115,1,255,0.04)',
-          border: '1px solid rgba(115,1,255,0.20)',
+          borderRadius: props.variant === 'mentora' ? 9 : 18,
+          background: props.variant === 'mentora' ? '#fff' : 'rgba(115,1,255,0.04)',
+          border: props.variant === 'mentora' ? '1px solid #e6e3ec' : '1px solid rgba(115,1,255,0.20)',
           color: 'inherit',
           cursor: 'pointer',
           fontFamily: 'inherit',
           transition: 'background 160ms ease, border-color 160ms ease',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.background = 'rgba(115,1,255,0.07)';
+          e.currentTarget.style.background = props.variant === 'mentora' ? '#faf9fc' : 'rgba(115,1,255,0.07)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.background = 'rgba(115,1,255,0.04)';
+          e.currentTarget.style.background = props.variant === 'mentora' ? '#fff' : 'rgba(115,1,255,0.04)';
         }}
       >
         <div style={{ flex: 1 }}>

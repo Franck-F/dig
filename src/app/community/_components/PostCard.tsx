@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import Avatar from './Avatar';
 import ChannelChip from './ChannelChip';
 import TagChip from './TagChip';
+import { AppShellIcon } from '@/components/icons';
 
 /**
  * Shape consumed by feed-style lists (community feed, channel feed, member
@@ -65,7 +66,7 @@ export default async function PostCard({ post }: { post: PostCardData }) {
         flexDirection: 'column',
         gap: 12,
         borderTop: post.isPinned
-          ? '2px solid #A34BF5'
+          ? '2px solid var(--brand-violet-light)'
           : undefined,
       }}
     >
@@ -168,22 +169,16 @@ export default async function PostCard({ post }: { post: PostCardData }) {
         }}
       >
         <span aria-label="reactions" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-          </svg>
+          <AppShellIcon name="heart" size={14} />
           {post.reactionCount}
         </span>
         <span aria-label="comments" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
+          <AppShellIcon name="message" size={14} />
           {post.commentCount}
         </span>
         {typeof post.bookmarkCount === 'number' && (
           <span aria-label="bookmarks" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-            </svg>
+            <AppShellIcon name="bookmark" size={14} />
             {post.bookmarkCount}
           </span>
         )}
@@ -191,7 +186,7 @@ export default async function PostCard({ post }: { post: PostCardData }) {
           href={detailHref}
           style={{
             marginLeft: 'auto',
-            color: '#7301FF',
+            color: 'var(--brand-violet)',
             textDecoration: 'none',
             fontWeight: 600,
           }}

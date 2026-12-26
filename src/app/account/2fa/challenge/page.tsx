@@ -4,6 +4,7 @@ import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { hasFreshAdmin2faCookie } from '@/lib/auth/admin-2fa-cookie';
 import ChallengeForm from './ChallengeForm';
+import styles from '../two-factor.module.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Vérification 2FA · Digizelle' };
@@ -31,19 +32,32 @@ export default async function TotpChallengePage({
   searchParams: Promise<Search>;
 }) {
   const sp = await searchParams;
-  const next = safeNext(sp.next) ?? '/community/admin';
-
+  const loginNext = safeNext(sp.next) ?? '/app';
   const session = await auth();
   const userId = (session?.user as { id?: string } | undefined)?.id;
   if (!userId) {
-    redirect(`/login?next=${encodeURIComponent(`/account/2fa/challenge?next=${next}`)}`);
+    redirect(`/login?next=${encodeURIComponent(`/account/2fa/challenge?next=${loginNext}`)}`);
   }
 
   const me = await prisma.user.findUnique({
     where: { id: userId! },
-    select: { totpEnabledAt: true },
+    select: {
+      totpEnabledAt: true,
+      role: true,
+      mentorProfile: { select: { status: true } },
+      menteeProfile: { select: { id: true } },
+    },
   });
   if (!me) redirect('/login');
+  const defaultNext = me.role === 'ADMIN'
+    ? '/mentora/admin'
+    : me.mentorProfile?.status === 'ACTIVE' || me.menteeProfile
+      ? '/mentora/dashboard'
+      : '/community';
+  const requestedNext = safeNext(sp.next);
+  const next = me.mentorProfile?.status === 'ACTIVE' && requestedNext === '/account/settings'
+    ? '/mentora/dashboard'
+    : requestedNext ?? defaultNext;
   if (!me.totpEnabledAt) {
     // 2FA not set up — drop them on the setup page with the same `next`.
     redirect(`/account/2fa/setup?required=1&next=${encodeURIComponent(next)}`);
@@ -54,25 +68,16 @@ export default async function TotpChallengePage({
   }
 
   return (
-    <main style={{ maxWidth: 480, margin: '64px auto', padding: '0 24px' }}>
-      <div
-        style={{
-          fontSize: 11,
-          fontWeight: 700,
-          letterSpacing: '0.10em',
-          textTransform: 'uppercase',
-          color: '#7301FF',
-          marginBottom: 6,
-        }}
-      >
+    <main className={styles.challengePage} data-two-factor="challenge">
+      <p className={styles.eyebrow}>
         Confirmation 2FA
-      </div>
-      <h1 style={{ margin: 0, fontSize: 26, fontWeight: 800, color: '#1a1f3a' }}>
+      </p>
+      <h1 className={styles.title}>
         Saisis ton code à 6 chiffres
       </h1>
-      <p style={{ marginTop: 8, fontSize: 14, color: '#3a2960', lineHeight: 1.6 }}>
-        Pour entrer dans l&apos;administration, confirme ta possession du second facteur. Si tu
-        as perdu ton téléphone, utilise un code de secours.
+      <p className={styles.lead}>
+        Confirme ta connexion avec ton application d&apos;authentification. Si tu as perdu ton téléphone,
+        tu peux utiliser un code de secours.
       </p>
 
       <ChallengeForm next={next} />

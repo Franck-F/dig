@@ -6,11 +6,12 @@ import { useTranslations } from 'next-intl';
 import type { BadgeKind } from '@prisma/client';
 
 import { awardBadge, revokeBadge } from '@/lib/actions/community/admin/badges';
+import { LockKeyhole } from '@/components/icons';
+import CommunityBadgeMark from '../../../_components/CommunityBadgeMark';
 
 type ManualBadge = {
   kind: BadgeKind;
   name: string;
-  iconEmoji: string;
 };
 
 type Award = {
@@ -19,7 +20,6 @@ type Award = {
   memberDisplayName: string | null;
   badgeKind: BadgeKind;
   badgeName: string;
-  badgeIcon: string;
   awardedAt: string;
 };
 
@@ -152,7 +152,7 @@ export default function BadgeGrantForm({ badges, recentAwards, isSuperAdmin }: P
             <select id="kind" className="dz-input" value={kind} onChange={(e) => setKind(e.target.value as BadgeKind)}>
               {badges.map((b) => (
                 <option key={b.kind} value={b.kind}>
-                  {b.iconEmoji} {b.name}
+                  {b.name}
                 </option>
               ))}
             </select>
@@ -187,7 +187,7 @@ export default function BadgeGrantForm({ badges, recentAwards, isSuperAdmin }: P
                 <tr key={a.id} style={{ borderTop: '1px solid rgba(0,0,0,0.06)' }}>
                   <td style={td}>@{a.memberHandle}</td>
                   <td style={td}>
-                    {a.badgeIcon} {a.badgeName}
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><CommunityBadgeMark kind={a.badgeKind} size="sm" />{a.badgeName}</span>
                   </td>
                   <td style={td}>
                     <span className="dz-small" style={{ fontSize: 11 }}>
@@ -213,7 +213,7 @@ export default function BadgeGrantForm({ badges, recentAwards, isSuperAdmin }: P
                     >
                       {!isSuperAdmin && (
                         <span aria-hidden style={{ marginRight: 4 }}>
-                          🔒
+                          <LockKeyhole size={14} />
                         </span>
                       )}
                       {t('revokeCta')}

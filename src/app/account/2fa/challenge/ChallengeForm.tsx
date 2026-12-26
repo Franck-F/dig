@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { verifyTotpChallenge, type TotpChallengeState } from '@/lib/actions/two-factor';
+import styles from '../two-factor.module.css';
 
 export default function ChallengeForm({ next }: { next: string }) {
   const router = useRouter();
@@ -27,13 +28,7 @@ export default function ChallengeForm({ next }: { next: string }) {
   return (
     <form
       action={onSubmit}
-      style={{
-        marginTop: 18,
-        padding: 22,
-        borderRadius: 18,
-        background: 'white',
-        border: '1px solid rgba(115,1,255,0.18)',
-      }}
+      className={styles.challengePanel}
     >
       <input type="hidden" name="mode" value={mode} />
       <label htmlFor="totp-code" className="dz-label">
@@ -47,28 +42,13 @@ export default function ChallengeForm({ next }: { next: string }) {
         required
         autoFocus
         placeholder={mode === 'totp' ? '123 456' : 'xxxxx-xxxxx'}
-        className="dz-input"
-        style={{
-          width: '100%',
-          marginTop: 6,
-          letterSpacing: mode === 'totp' ? 6 : 2,
-          fontFamily: 'ui-monospace, SFMono-Regular, monospace',
-          fontSize: 20,
-          textAlign: 'center',
-        }}
+        className={styles.challengeInput}
       />
 
       {errKey && (
         <div
           role="alert"
-          style={{
-            marginTop: 12,
-            padding: 10,
-            borderRadius: 10,
-            background: 'rgba(217,78,146,0.10)',
-            color: '#a8235e',
-            fontSize: 13,
-          }}
+          className={styles.formError}
         >
           {errKey === 'invalid_code'
             ? 'Code incorrect. Vérifie l\'horloge ou utilise un code de secours.'
@@ -95,17 +75,7 @@ export default function ChallengeForm({ next }: { next: string }) {
           setMode((m) => (m === 'totp' ? 'backup' : 'totp'));
           setState({ status: 'idle' });
         }}
-        style={{
-          width: '100%',
-          marginTop: 10,
-          background: 'transparent',
-          border: 'none',
-          color: '#7301FF',
-          fontSize: 13,
-          fontWeight: 600,
-          cursor: 'pointer',
-          padding: 8,
-        }}
+        className={styles.textButton}
       >
         {mode === 'totp' ? 'Utiliser un code de secours →' : '← Revenir au code TOTP'}
       </button>
