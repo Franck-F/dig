@@ -16,19 +16,20 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Paramètres · Mentora' };
 
 type Section = 'overview' | 'personal' | 'skills' | 'education' | 'saved' | 'security';
-const sectionLinks: { id: Section; label: string; icon: typeof UserRound }[] = [
+const commonSectionLinks: { id: Section; label: string; icon: typeof UserRound }[] = [
   { id: 'personal', label: 'Informations personnelles', icon: UserRound },
   { id: 'skills', label: 'Compétences', icon: Wrench },
-  { id: 'education', label: 'Formation', icon: GraduationCap },
   { id: 'saved', label: 'Mentors enregistrés', icon: BookOpen },
   { id: 'security', label: 'Sécurité et compte', icon: ShieldCheck },
 ];
+const educationSectionLink: { id: Section; label: string; icon: typeof UserRound } = {
+  id: 'education', label: 'Formation', icon: GraduationCap,
+};
 
 export default async function MentoraSettingsPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
   const session = await auth();
   if (!session?.user?.id) redirect('/login?next=/mentora/dashboard/settings');
   const { section: rawSection } = await searchParams;
-  const section: Section = sectionLinks.some((item) => item.id === rawSection) ? rawSection as Section : 'overview';
   const [profile, savedRows, account] = await Promise.all([
     getCurrentRoleProfile(session.user.id),
     prisma.savedMentor.findMany({
@@ -48,6 +49,8 @@ export default async function MentoraSettingsPage({ searchParams }: { searchPara
   if (profile.kind === 'guest' || !account) redirect('/login?next=/mentora/dashboard/settings');
   const mentor = profile.mentorProfile;
   const mentee = profile.menteeProfile;
+  const sectionLinks = mentor ? [...commonSectionLinks.slice(0, 2), educationSectionLink, ...commonSectionLinks.slice(2)] : commonSectionLinks;
+  const section: Section = sectionLinks.some((item) => item.id === rawSection) ? rawSection as Section : 'overview';
   const education = mentor ? await prisma.mentorEducation.findMany({ where: { mentorProfileId: mentor.id }, orderBy: [{ isCurrent: 'desc' }, { startYear: 'desc' }] }) : [];
   const displayName = [profile.user.firstName, profile.user.lastName].filter(Boolean).join(' ') || profile.user.name || profile.user.email;
   const photo = mentor?.photoUrl || mentee?.photoUrl || profile.user.image;
@@ -90,9 +93,9 @@ export default async function MentoraSettingsPage({ searchParams }: { searchPara
           <Link className={styles.panelLink} href="/mentora/dashboard/profile/edit">Gérer mes compétences <ArrowRight size={14} /></Link>
         </section>}
 
-        {(section === 'overview' || section === 'education') && <section className={styles.panel}>
+        {mentor && (section === 'overview' || section === 'education') && <section className={styles.panel}>
           <div className={styles.panelHeading}><span><GraduationCap size={17} /></span><div><h3>Formation</h3><p>Votre parcours académique et vos certifications.</p></div></div>
-          {mentor ? <EducationManager entries={education} /> : <div className={styles.educationEmpty}><GraduationCap size={20} /><div><strong>Formation</strong><p>Cette section est disponible dans les paramètres du profil mentor.</p></div><Link href="/mentora/dashboard/profile/edit">Compléter mon profil <ArrowRight size={14} /></Link></div>}
+          <EducationManager entries={education} />
         </section>}
 
         {(section === 'overview' || section === 'saved') && <section className={styles.panel}>
