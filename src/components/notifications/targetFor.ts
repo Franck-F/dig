@@ -34,6 +34,10 @@ export function targetFor(type: string, payload: Payload): string | null {
       const sid = get('sessionId');
       return sid ? `/mentora/dashboard/sessions/${sid}` : '/mentora/dashboard/sessions';
     }
+    case 'CALL_STARTED': {
+      const sid = get('sessionId');
+      return sid ? `/mentora/dashboard/sessions/${sid}/live` : '/mentora/dashboard/sessions';
+    }
     case 'NEW_MESSAGE': {
       const mid = get('mentorshipId');
       return mid

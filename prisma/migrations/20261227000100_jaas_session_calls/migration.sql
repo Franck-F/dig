@@ -1,0 +1,5 @@
+ALTER TYPE "NotificationType" ADD VALUE IF NOT EXISTS 'CALL_STARTED';
+
+ALTER TABLE "Session"
+  ADD COLUMN "callStartedAt" TIMESTAMP(3),
+  ADD COLUMN "callStartedByUserId" TEXT;

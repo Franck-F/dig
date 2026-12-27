@@ -191,7 +191,11 @@
         "just": "just now",
         "minutesAgo": "{n} min ago",
         "hoursAgo": "{n} h ago",
-        "daysAgo": "{n} d ago"
+        "daysAgo": "{n} d ago",
+        "callStartedTitle": "Your call is starting",
+        "callStartedBody": "{name} just started your video call.",
+        "joinCall": "Join call",
+        "dismissCall": "Dismiss invitation"
       }
     }
   },
@@ -2864,6 +2868,31 @@
               "privacy": { "question": "Who can see my information?", "answer": "Your account information is used to operate Mentora. Check the privacy pages or contact the Digizelle team with questions." },
               "mentor": { "question": "How can I become a mentor?", "answer": "Start the Become a mentor journey in Mentora and submit your application to the team." }
             },
+            "mentor": {
+              "title": "Support for your mentoring work",
+              "subtitle": "Review requests, support your mentees, and prepare your sessions.",
+              "topics": {
+                "requestsTitle": "Review requests",
+                "requestsBody": "Review profiles and goals, then accept or decline new requests.",
+                "menteesTitle": "Follow my mentees",
+                "menteesBody": "See active mentorships, goals, and upcoming sessions.",
+                "sessionsBody": "Prepare meetings, view their details, and manage your agenda.",
+                "profileTitle": "Profile and availability",
+                "profileBody": "Update your introduction, skills, and the times you offer."
+              },
+              "faq": {
+                "requests": { "question": "Where do I review a mentorship request?", "answer": "Open Mentorship requests and choose Received. You can review the mentee’s goals and message before responding." },
+                "mentees": { "question": "Where can I see my active mentorships?", "answer": "My mentees brings together your active relationships, tracked goals, and upcoming sessions." },
+                "sessions": { "question": "How do I prepare for a session?", "answer": "Open Sessions or My bookings, then open a session to review its details and add your notes." },
+                "profile": { "question": "How do I update my mentor profile?", "answer": "From Edit profile, you can update your introduction, skills, education, and availability." }
+              }
+            },
+            "mentee": {
+              "title": "Support for your journey",
+              "subtitle": "Find a mentor, plan sessions, and track your mentorship goals.",
+              "learningTitle": "Track my goals",
+              "learningBody": "Review your goals, progress, and resources for your career journey."
+            },
             "contactTitle": "Didn’t find your answer?",
             "contactBody": "The Digizelle team can help with your account or mentorship journey."
           },
@@ -2944,10 +2973,23 @@
           "savedSubtitle": "Keep the mentors you want to come back to in one place.",
           "savedEmptyTitle": "Your saved list is empty",
           "savedEmptyBody": "Save a mentor profile from Explore to compare your options later.",
-          "savedMentorTitle": "Mentors to follow",
-          "savedMentorSubtitle": "Keep mentor profiles you want to follow, compare, or reconnect with close at hand.",
+          "savedMentorTitle": "My mentees",
+          "savedMentorSubtitle": "Track active mentorships, upcoming sessions, and requests to review.",
           "savedMentorEmptyTitle": "No saved profiles yet",
-          "savedMentorEmptyBody": "Save profiles from Explore to find peers and learn from their career paths.",
+          "savedMentorEmptyBody": "Mentees whose requests you accept will be tracked here.",
+          "savedMentorRequests": "Requests to review · {count}",
+          "savedMentorRosterTitle": "Active mentees",
+          "savedMentorRosterBody": "Review progress, upcoming sessions, and conversations for each mentorship.",
+          "savedMentorRosterEmptyTitle": "No active mentorships",
+          "savedMentorRosterEmptyBody": "Mentees whose request you accept will appear here with their goals and upcoming sessions.",
+          "savedMentorLocationFallback": "Location not provided",
+          "savedMentorActive": "Active",
+          "savedMentorGoals": "Goals: {achieved}/{total} achieved",
+          "savedMentorNoSession": "No session scheduled",
+          "savedMentorOpenSupport": "View mentorship",
+          "savedMentorMessage": "Message {name}",
+          "savedMentorNextSession": "Open session",
+          "savedMentorManageSessions": "Manage sessions",
           "reviewsTitle": "Reviews",
           "reviewsReceivedTitle": "Received reviews",
           "reviewsGivenTitle": "My reviews",
@@ -3366,6 +3408,7 @@
         "SESSION_CANCELLED": "A session has been cancelled.",
         "SESSION_RESCHEDULED": "A session has been rescheduled.",
         "SESSION_COMPLETED": "Session completed: leave a review",
+        "CALL_STARTED": "Your video call has started",
         "MENTORSHIP_PAUSED": "Your mentorship has been paused.",
         "MENTORSHIP_RESUMED": "Your mentorship has resumed.",
         "MENTORSHIP_COMPLETED": "Your mentorship is complete. Thank you for the journey you shared.",
@@ -3447,6 +3490,7 @@
         "SESSION_CANCELLED": "A session has been cancelled. You can schedule another from your agenda.",
         "SESSION_RESCHEDULED": "A session has been rescheduled. Check the new time slot in your agenda.",
         "SESSION_COMPLETED": "Your session is over. Leave a review: it helps your mentor and other mentees.",
+        "CALL_STARTED": "Your partner just started the video call for your session. Join them to get started.",
         "MENTORSHIP_PAUSED": "Your mentorship has been paused by your partner.",
         "MENTORSHIP_RESUMED": "Your partner resumed the mentorship. You can continue your conversations and schedule sessions.",
         "MENTORSHIP_COMPLETED": "Your mentorship is complete. Open the details to review past goals and sessions.",

@@ -59,6 +59,10 @@ export type AppShellProps = {
     hoursAgo: string;
     daysAgo: string;
     ariaLabel: string;
+    callStartedTitle?: string;
+    callStartedBody?: string;
+    joinCall?: string;
+    dismissCall?: string;
   };
   signOutAction?: () => void | Promise<void>;
   topbarExtra?: ReactNode;
@@ -617,9 +621,12 @@ export default function AppShell({
                       minutesAgo: 'il y a {n} min',
                       hoursAgo: 'il y a {n} h',
                       daysAgo: 'il y a {n} j',
+                      callStartedTitle: 'Votre appel démarre',
+                      callStartedBody: '{name} vient de démarrer votre appel vidéo.',
+                      joinCall: 'Rejoindre l’appel',
+                      dismissCall: 'Fermer l’invitation',
                     }
                   }
-                  isDark={isDark}
                 />
               )}
               {topbarExtra}

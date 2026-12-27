@@ -1260,6 +1260,31 @@
               "privacy": { "question": "Qui peut voir mes informations ?", "answer": "Vos informations de compte servent au fonctionnement de Mentora. Consultez les pages de confidentialité ou contactez l’équipe Digizelle pour toute question." },
               "mentor": { "question": "Comment devenir mentor ?", "answer": "Utilisez le parcours Devenir mentor depuis Mentora et soumettez votre candidature à l’équipe." }
             },
+            "mentor": {
+              "title": "Aide pour votre activité de mentor",
+              "subtitle": "Traitez les demandes, accompagnez vos mentoré·es et préparez vos sessions.",
+              "topics": {
+                "requestsTitle": "Examiner les demandes",
+                "requestsBody": "Consultez les profils et objectifs, puis acceptez ou refusez les nouvelles demandes.",
+                "menteesTitle": "Suivre mes mentoré·es",
+                "menteesBody": "Retrouvez les accompagnements actifs, les objectifs et les prochaines sessions.",
+                "sessionsBody": "Préparez vos rendez-vous, consultez leur détail et gérez votre agenda.",
+                "profileTitle": "Profil et disponibilités",
+                "profileBody": "Mettez à jour votre présentation, vos compétences et vos créneaux proposés."
+              },
+              "faq": {
+                "requests": { "question": "Où traiter une demande de mentorat ?", "answer": "Ouvrez Demandes de mentorat puis l’onglet Reçues. Vous pouvez consulter les objectifs et le message avant de répondre." },
+                "mentees": { "question": "Où retrouver les accompagnements actifs ?", "answer": "La rubrique Mes mentoré·es rassemble vos relations actives, les objectifs suivis et les prochaines sessions." },
+                "sessions": { "question": "Comment préparer une session ?", "answer": "Ouvrez Sessions ou Mes réservations, puis accédez au détail du rendez-vous pour consulter les informations et ajouter vos notes." },
+                "profile": { "question": "Comment mettre à jour mon profil mentor ?", "answer": "Depuis Modifier le profil, vous pouvez actualiser votre présentation, vos compétences, votre formation et vos disponibilités." }
+              }
+            },
+            "mentee": {
+              "title": "Aide pour votre parcours",
+              "subtitle": "Trouvez un mentor, organisez vos sessions et suivez les objectifs de votre accompagnement.",
+              "learningTitle": "Suivre mes objectifs",
+              "learningBody": "Consultez vos objectifs, leur avancement et les ressources adaptées à votre parcours."
+            },
             "contactTitle": "Vous n’avez pas trouvé votre réponse ?",
             "contactBody": "L’équipe Digizelle peut vous aider pour votre compte ou votre parcours de mentorat."
           },
@@ -1340,10 +1365,23 @@
           "savedSubtitle": "Retrouvez en un seul endroit les mentors que vous souhaitez recontacter.",
           "savedEmptyTitle": "Votre liste est vide",
           "savedEmptyBody": "Enregistrez un profil depuis Explorer pour retrouver et comparer vos mentors plus tard.",
-          "savedMentorTitle": "Mentors à suivre",
-          "savedMentorSubtitle": "Gardez sous la main les profils de mentors que vous souhaitez suivre, comparer ou recontacter.",
+          "savedMentorTitle": "Mes mentoré·es",
+          "savedMentorSubtitle": "Suivez vos accompagnements actifs, les prochains rendez-vous et les demandes à examiner.",
           "savedMentorEmptyTitle": "Aucun profil enregistré",
-          "savedMentorEmptyBody": "Enregistrez des profils depuis Explorer pour retrouver des pairs et vous inspirer de leurs parcours.",
+          "savedMentorEmptyBody": "Les mentoré·es dont vous acceptez la demande seront suivis dans cet espace.",
+          "savedMentorRequests": "Demandes à traiter · {count}",
+          "savedMentorRosterTitle": "Mentoré·es en cours d’accompagnement",
+          "savedMentorRosterBody": "Retrouvez l’avancement, les prochains rendez-vous et les échanges de chaque accompagnement.",
+          "savedMentorRosterEmptyTitle": "Aucun accompagnement actif",
+          "savedMentorRosterEmptyBody": "Les mentoré·es dont vous acceptez la demande apparaîtront ici avec leurs objectifs et leurs prochaines sessions.",
+          "savedMentorLocationFallback": "Lieu non renseigné",
+          "savedMentorActive": "Actif",
+          "savedMentorGoals": "Objectifs : {achieved}/{total} atteints",
+          "savedMentorNoSession": "Aucune session planifiée",
+          "savedMentorOpenSupport": "Suivre l’accompagnement",
+          "savedMentorMessage": "Écrire à {name}",
+          "savedMentorNextSession": "Ouvrir la session",
+          "savedMentorManageSessions": "Gérer mes sessions",
           "reviewsTitle": "Avis",
           "reviewsReceivedTitle": "Avis reçus",
           "reviewsGivenTitle": "Mes avis",
@@ -1762,6 +1800,7 @@
         "SESSION_CANCELLED": "Une session a été annulée.",
         "SESSION_RESCHEDULED": "Une session a été reprogrammée.",
         "SESSION_COMPLETED": "Session terminée : laissez votre avis",
+        "CALL_STARTED": "Votre appel vidéo a démarré",
         "MENTORSHIP_PAUSED": "Votre mentorat a été mis en pause.",
         "MENTORSHIP_RESUMED": "Votre mentorat a repris.",
         "MENTORSHIP_COMPLETED": "Votre mentorat est terminé. Merci pour ce parcours partagé.",
@@ -1843,6 +1882,7 @@
         "SESSION_CANCELLED": "Une session a été annulée. Vous pouvez en planifier une autre depuis votre agenda.",
         "SESSION_RESCHEDULED": "Une session a été replanifiée. Vérifiez le nouveau créneau dans votre agenda.",
         "SESSION_COMPLETED": "Votre session est terminée. Laissez votre avis : il aide votre mentor et les autres mentoré·es.",
+        "CALL_STARTED": "Votre partenaire vient de démarrer l’appel vidéo de votre session. Rejoignez-le pour commencer.",
         "MENTORSHIP_PAUSED": "Votre mentorat a été mis en pause par votre binôme.",
         "MENTORSHIP_RESUMED": "Votre binôme a repris le mentorat. Vous pouvez reprendre vos échanges et planifier vos sessions.",
         "MENTORSHIP_COMPLETED": "Votre mentorat est terminé. Consultez le détail pour revoir les objectifs et sessions passés.",
@@ -5019,7 +5059,11 @@
         "just": "à l’instant",
         "minutesAgo": "il y a {n} min",
         "hoursAgo": "il y a {n} h",
-        "daysAgo": "il y a {n} j"
+        "daysAgo": "il y a {n} j",
+        "callStartedTitle": "Votre appel démarre",
+        "callStartedBody": "{name} vient de démarrer votre appel vidéo.",
+        "joinCall": "Rejoindre l’appel",
+        "dismissCall": "Fermer l’invitation"
       }
     }
   },

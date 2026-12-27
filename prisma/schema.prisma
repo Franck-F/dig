@@ -419,6 +419,7 @@ enum NotificationType {
   MENTORSHIP_COMPLETED
   MENTOR_SUSPENDED
   MENTOR_REINSTATED
+  CALL_STARTED
 }
 
 // ─── Mentorat — Models ──────────────────────────────────────────────────
@@ -691,6 +692,8 @@ model Session {
   /// `Notification.payload.sessionId` (JSONB path predicate, no GIN index)
   /// with a single column predicate. Idempotency is now O(1) per session.
   reminderSentAt     DateTime?
+  callStartedAt      DateTime?
+  callStartedByUserId String?
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
 

@@ -91,7 +91,7 @@ const cspDirectives = [
   "default-src 'self'",
   // Scripts: Next.js + RSC inline scripts. `unsafe-eval` only kept in dev
   // for HMR; production strips it.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' http://localhost:8400" : ''} https://meet.jit.si https://va.vercel-scripts.com ${VERCEL_LIVE}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' http://localhost:8400" : ''} https://8x8.vc https://va.vercel-scripts.com ${VERCEL_LIVE}`,
   // Styles: every page uses `style={{…}}` and styled-jsx → unsafe-inline
   // is required. We compensate by hardening other directives.
   `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com ${VERCEL_LIVE}`,
@@ -99,11 +99,11 @@ const cspDirectives = [
   `font-src 'self' https://fonts.gstatic.com data: ${VERCEL_LIVE}`,
   // XHR / fetch: same origin + Supabase (REST + Realtime WS) + Resend +
   // Sentry (both EU and US ingestion regions) + Vercel.
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://meet.jit.si wss://meet.jit.si https://*.jit.si wss://*.jit.si https://api.resend.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io https://vitals.vercel-insights.com https://va.vercel-scripts.com ${VERCEL_LIVE} ${VERCEL_LIVE_WS}${isDev ? ' http://localhost:8400' : ''}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://8x8.vc https://*.8x8.vc wss://*.8x8.vc https://api.resend.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io https://vitals.vercel-insights.com https://va.vercel-scripts.com ${VERCEL_LIVE} ${VERCEL_LIVE_WS}${isDev ? ' http://localhost:8400' : ''}`,
   // Frames: same-origin embedding only, plus Vercel Live's iframe. The
   // legacy `frame-ancestors 'none'` (above) still blocks others from
   // framing US — `frame-src` is about what *we* may embed.
-  `frame-src 'self' https://meet.jit.si ${VERCEL_LIVE}`,
+  `frame-src 'self' https://8x8.vc ${VERCEL_LIVE}`,
   // Frame-ancestors: deny all (used to be X-Frame-Options: DENY).
   // OAuth providers never embed our pages.
   "frame-ancestors 'none'",
@@ -148,11 +148,11 @@ const securityHeaders = [
     key: 'Permissions-Policy',
     value: [
       'accelerometer=()',
-      'camera=(self "https://meet.jit.si")',
+      'camera=(self "https://8x8.vc")',
       'geolocation=()',
       'gyroscope=()',
       'magnetometer=()',
-      'microphone=(self "https://meet.jit.si")',
+      'microphone=(self "https://8x8.vc")',
       'payment=()',
       'usb=()',
       'interest-cohort=()',

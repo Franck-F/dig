@@ -37,9 +37,11 @@ type Props = {
     minutesAgo: string; // "il y a {n} min"
     hoursAgo: string; // "il y a {n} h"
     daysAgo: string; // "il y a {n} j"
+    callStartedTitle?: string;
+    callStartedBody?: string;
+    joinCall?: string;
+    dismissCall?: string;
   };
-  /** True when AppShell is in dark mode. */
-  isDark?: boolean;
 };
 
 /**
@@ -54,10 +56,12 @@ export default function NotificationsBell({
   items,
   unreadCount,
   copy,
-  isDark = false,
 }: Props) {
   const [open, setOpen] = useState(false);
+  const [liveUnreadCount, setLiveUnreadCount] = useState(unreadCount);
+  const [callInvite, setCallInvite] = useState<{ id: string; sessionId: string; starterName: string | null } | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const seenCallIds = useRef(new Set<string>());
   // Focus trap on the bell popover (WCAG 2.4.3).
   const dialogRef = useFocusTrap<HTMLDivElement>(open);
 
@@ -78,6 +82,42 @@ export default function NotificationsBell({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!notificationsHref.startsWith('/mentora')) return;
+    let active = true;
+    const poll = async () => {
+      try {
+        const response = await fetch('/api/mentora/notifications/unread-summary', { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json() as {
+          unreadCount?: number;
+          callInvite?: { id: string; sessionId: string; starterName: string | null } | null;
+        };
+        if (!active) return;
+        if (typeof data.unreadCount === 'number') setLiveUnreadCount(data.unreadCount);
+        const invite = data.callInvite;
+        if (invite && !seenCallIds.current.has(invite.id)) {
+          seenCallIds.current.add(invite.id);
+          const dismissed = window.sessionStorage.getItem(`mentora-call-invite:${invite.id}`);
+          if (!dismissed) setCallInvite(invite);
+        }
+      } catch {
+        // The server-rendered bell remains available when a poll cannot complete.
+      }
+    };
+    void poll();
+    const timer = window.setInterval(() => { void poll(); }, 10_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [notificationsHref]);
+
+  const dismissCallInvite = () => {
+    if (callInvite) window.sessionStorage.setItem(`mentora-call-invite:${callInvite.id}`, 'dismissed');
+    setCallInvite(null);
+  };
+
   return (
     <div ref={wrapperRef} style={{ position: 'relative' }}>
       <button
@@ -90,12 +130,10 @@ export default function NotificationsBell({
           width: 38,
           height: 38,
           borderRadius: 10,
-          border: isDark
-            ? '1px solid rgba(255,255,255,0.10)'
-            : '1px solid rgba(115,1,255,0.15)',
-          background: isDark ? 'rgba(255,255,255,0.05)' : 'white',
-          color: isDark ? 'white' : '#7301FF',
-          fontSize: 14,
+          border: '1px solid var(--app-border)',
+          background: 'var(--app-control)',
+          color: 'var(--app-accent)',
+          fontSize: 'var(--app-type-card-title)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -104,7 +142,7 @@ export default function NotificationsBell({
         }}
       >
         <Bell size={18} strokeWidth={1.8} aria-hidden />
-        {unreadCount > 0 && (
+        {liveUnreadCount > 0 && (
           <span
             aria-hidden
             style={{
@@ -114,8 +152,8 @@ export default function NotificationsBell({
               width: 8,
               height: 8,
               borderRadius: '50%',
-              background: '#F46FB1',
-              boxShadow: '0 0 0 2px ' + (isDark ? '#1a1240' : '#ffffff'),
+              background: 'var(--app-badge)',
+              outline: '2px solid var(--app-control)',
             }}
           />
         )}
@@ -133,15 +171,10 @@ export default function NotificationsBell({
             width: 'min(380px, 92vw)',
             maxHeight: 480,
             overflowY: 'auto',
-            background: isDark ? 'rgba(28,18,60,0.96)' : 'rgba(255,255,255,0.96)',
-            color: isDark ? 'white' : '#1a1f3a',
-            border: isDark
-              ? '1px solid rgba(255,255,255,0.10)'
-              : '1px solid rgba(115,1,255,0.12)',
+            background: 'var(--app-surface)',
+            color: 'var(--app-text)',
+            border: '1px solid var(--app-border)',
             borderRadius: 16,
-            boxShadow: '0 28px 70px -20px rgba(36,18,80,0.45), 0 1px 0 rgba(255,255,255,0.95) inset',
-            backdropFilter: 'blur(24px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(24px) saturate(180%)',
             zIndex: 50,
             padding: 8,
           }}
@@ -152,25 +185,23 @@ export default function NotificationsBell({
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '8px 12px 10px',
-              borderBottom: isDark
-                ? '1px solid rgba(255,255,255,0.08)'
-                : '1px solid rgba(115,1,255,0.08)',
+              borderBottom: '1px solid var(--app-border)',
             }}
           >
-            <strong style={{ fontSize: 14, fontWeight: 700 }}>{copy.title}</strong>
-            {unreadCount > 0 && (
+            <strong style={{ fontSize: 'var(--app-type-card-title)', fontWeight: 700 }}>{copy.title}</strong>
+            {liveUnreadCount > 0 && (
               <span
                 style={{
-                  fontSize: 11,
+                  fontSize: 'var(--app-type-overline)',
                   fontWeight: 700,
-                  color: '#F46FB1',
-                  background: 'rgba(244,111,177,0.12)',
-                  border: '1px solid rgba(244,111,177,0.20)',
+                  color: 'var(--app-badge)',
+                  background: 'var(--app-accent-wash)',
+                  border: '1px solid var(--app-border)',
                   padding: '2px 8px',
                   borderRadius: 999,
                 }}
               >
-                {unreadCount > 99 ? '99+' : unreadCount}
+                {liveUnreadCount > 99 ? '99+' : liveUnreadCount}
               </span>
             )}
           </div>
@@ -180,8 +211,8 @@ export default function NotificationsBell({
               style={{
                 padding: '28px 16px',
                 textAlign: 'center',
-                fontSize: 13,
-                color: isDark ? 'rgba(255,255,255,0.6)' : '#8b91ad',
+                fontSize: 'var(--app-type-label)',
+                color: 'var(--app-subtle)',
               }}
             >
               {copy.empty}
@@ -203,11 +234,7 @@ export default function NotificationsBell({
                         borderRadius: 10,
                         textDecoration: 'none',
                         color: 'inherit',
-                        background: n.unread
-                          ? isDark
-                            ? 'rgba(115,1,255,0.18)'
-                            : 'rgba(115,1,255,0.06)'
-                          : 'transparent',
+                        background: n.unread ? 'var(--app-accent-wash)' : 'transparent',
                       }}
                     >
                       <span
@@ -216,18 +243,18 @@ export default function NotificationsBell({
                           width: 8,
                           height: 8,
                           borderRadius: '50%',
-                          background: n.unread ? '#7301FF' : 'transparent',
+                          background: n.unread ? 'var(--app-accent-solid)' : 'transparent',
                           marginTop: 7,
                           flexShrink: 0,
                         }}
                       />
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 13, fontWeight: n.unread ? 700 : 600 }}>{n.title}</div>
+                        <div style={{ fontSize: 'var(--app-type-label)', fontWeight: n.unread ? 700 : 600 }}>{n.title}</div>
                         {n.body && (
                           <div
                             style={{
-                              fontSize: 12,
-                              color: isDark ? 'rgba(255,255,255,0.65)' : '#545b7a',
+                              fontSize: 'var(--app-type-caption)',
+                              color: 'var(--app-muted)',
                               marginTop: 2,
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
@@ -239,8 +266,8 @@ export default function NotificationsBell({
                         )}
                         <div
                           style={{
-                            fontSize: 11,
-                            color: isDark ? 'rgba(255,255,255,0.45)' : '#8b91ad',
+                            fontSize: 'var(--app-type-overline)',
+                            color: 'var(--app-subtle)',
                             marginTop: 4,
                           }}
                         >
@@ -257,9 +284,7 @@ export default function NotificationsBell({
           <div
             style={{
               padding: '8px 12px',
-              borderTop: isDark
-                ? '1px solid rgba(255,255,255,0.08)'
-                : '1px solid rgba(115,1,255,0.08)',
+              borderTop: '1px solid var(--app-border)',
               marginTop: 4,
             }}
           >
@@ -269,19 +294,57 @@ export default function NotificationsBell({
               style={{
                 display: 'block',
                 textAlign: 'center',
-                fontSize: 13,
+                fontSize: 'var(--app-type-label)',
                 fontWeight: 700,
                 padding: '8px 10px',
                 borderRadius: 10,
-                color: '#7301FF',
+                color: 'var(--app-accent)',
                 textDecoration: 'none',
-                background: 'rgba(115,1,255,0.06)',
+                background: 'var(--app-accent-wash)',
               }}
             >
               {copy.seeAll} →
             </Link>
           </div>
         </div>
+      )}
+
+      {callInvite && (
+        <aside
+          role="status"
+          aria-live="polite"
+          style={{
+            position: 'fixed',
+            right: 20,
+            bottom: 20,
+            zIndex: 120,
+            width: 'min(360px, calc(100vw - 32px))',
+            padding: 16,
+            border: '1px solid var(--app-border-strong, var(--app-border))',
+            borderRadius: 'var(--app-radius-card, 16px)',
+            background: 'var(--app-surface)',
+            color: 'var(--app-text)',
+            boxShadow: 'var(--app-shadow-card, 0 16px 40px rgb(23 20 44 / 18%))',
+          }}
+        >
+          <button
+            type="button"
+            onClick={dismissCallInvite}
+            aria-label={copy.dismissCall ?? 'Fermer l’invitation'}
+            style={{ position: 'absolute', top: 8, right: 10, border: 0, background: 'transparent', color: 'var(--app-muted)', cursor: 'pointer' }}
+          >×</button>
+          <strong style={{ display: 'block', paddingRight: 20, fontSize: 'var(--app-type-card-title)' }}>{copy.callStartedTitle ?? 'Votre appel démarre'}</strong>
+          <p style={{ margin: '6px 0 12px', color: 'var(--app-muted)', fontSize: 'var(--app-type-body-sm)' }}>
+            {(copy.callStartedBody ?? '{name} vient de démarrer votre appel vidéo.').replace('{name}', callInvite.starterName || 'Votre partenaire')}
+          </p>
+          <Link
+            href={`/mentora/dashboard/sessions/${callInvite.sessionId}/live`}
+            onClick={dismissCallInvite}
+            className="dz-btn dz-btn-primary dz-btn-sm"
+          >
+            {copy.joinCall ?? 'Rejoindre l’appel'}
+          </Link>
+        </aside>
       )}
     </div>
   );

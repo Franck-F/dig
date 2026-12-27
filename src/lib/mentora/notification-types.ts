@@ -25,4 +25,5 @@ export const MENTORA_NOTIFICATION_TYPES = [
   'MENTOR_REJECTED',
   'MENTOR_SUSPENDED',
   'MENTOR_REINSTATED',
+  'CALL_STARTED',
 ] as const satisfies readonly NotificationType[];
