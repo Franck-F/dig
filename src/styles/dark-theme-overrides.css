@@ -4,17 +4,51 @@
 .dz-app-shell[data-theme="dark"][data-product="mentora"] .dz-app-main :is(
   [class*="card"]:not(.dz-card-feature), [class*="Card"]:not(.dz-card-feature),
   [class*="panel"], [class*="Panel"], [class*="empty"], [class*="Empty"],
+  [class*="session"], [class*="Session"], [class*="banner"], [class*="Banner"],
+  [class*="welcome"], [class*="Welcome"], [class*="hero"], [class*="Hero"],
+  [class*="mentorStat"], [class*="mentorAction"],
+  [class*="sectionNav"], [class*="infoList"], [class*="stats"] > div,
   .dz-card:not(.dz-card-feature), .dz-glass, .dz-glass-strong
 ),
 .dz-app-shell[data-theme="dark"][data-product="community"] .dz-app-main :is(
   [class*="card"]:not(.dz-card-feature), [class*="Card"]:not(.dz-card-feature),
   [class*="panel"], [class*="Panel"], [class*="empty"], [class*="Empty"],
+  [class*="session"], [class*="Session"], [class*="banner"], [class*="Banner"],
+  [class*="welcome"], [class*="Welcome"], [class*="hero"], [class*="Hero"],
+  [class*="mentorStat"], [class*="mentorAction"],
+  [class*="sectionNav"], [class*="infoList"], [class*="stats"] > div,
   .dz-card:not(.dz-card-feature), .dz-glass, .dz-glass-strong
 ) {
   background-color: var(--app-surface) !important;
   border-color: var(--app-border) !important;
   color: var(--app-text);
   box-shadow: none !important;
+}
+
+/* A few legacy route modules name their surfaces after their purpose
+   (profile banner, session row, information list) instead of `card`/`panel`.
+   Include those surfaces in the same semantic treatment so a dark shell never
+   leaves a white island behind. */
+.dz-app-shell[data-theme="dark"][data-product="mentora"] .dz-app-main :is(
+  [class*="profileBanner"], [class*="session"], [class*="welcome"], [class*="Welcome"],
+  [class*="mentorStat"], [class*="mentorAction"]
+),
+.dz-app-shell[data-theme="dark"][data-product="community"] .dz-app-main :is(
+  [class*="profileBanner"], [class*="session"], [class*="welcome"], [class*="Welcome"],
+  [class*="mentorStat"], [class*="mentorAction"]
+) {
+  color: var(--app-text) !important;
+}
+
+.dz-app-shell[data-theme="dark"][data-product="mentora"] .dz-app-main :is(
+  [class*="profileBanner"], [class*="session"], [class*="welcome"], [class*="Welcome"],
+  [class*="mentorStat"], [class*="mentorAction"]
+) :is(strong, b, dt, dd),
+.dz-app-shell[data-theme="dark"][data-product="community"] .dz-app-main :is(
+  [class*="profileBanner"], [class*="session"], [class*="welcome"], [class*="Welcome"],
+  [class*="mentorStat"], [class*="mentorAction"]
+) :is(strong, b, dt, dd) {
+  color: var(--app-text) !important;
 }
 
 .dz-app-shell[data-theme="dark"][data-product="mentora"] .dz-app-main :is(h1, h2, h3, h4, h5, label),
