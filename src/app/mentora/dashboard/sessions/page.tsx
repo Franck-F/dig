@@ -9,6 +9,7 @@ import { fmtParts } from '../_components/format';
 import { getViewerFormat } from '@/lib/mentora/viewer-format';
 import { getCurrentRoleProfile } from '@/lib/mentora/current-profile';
 import MentoraPageHeader from '@/components/app-shell/MentoraPageHeader';
+import ProfileWorkspaceHeader from '../_components/ProfileWorkspaceHeader';
 import styles from './sessions.module.css';
 
 function displayName(user: { name: string | null; firstName: string | null; lastName: string | null; email: string }) {
@@ -38,6 +39,7 @@ export default async function SessionsListingPage() {
   ]);
 
   return <main className={styles.page}>
+    <ProfileWorkspaceHeader active="sessions" />
     <MentoraPageHeader title={isMentor ? 'Mes sessions de mentorat' : 'Mes sessions'} description={isMentor ? 'Préparez vos prochains échanges et retrouvez les mentoré·es que vous accompagnez.' : 'Votre agenda de mentorat : retrouvez les prochaines sessions et rejoignez-les en un clic.'} />
     <div className={styles.agendaHeading}><div><span><CalendarDays size={16} /> {sessions.length} session{sessions.length > 1 ? 's' : ''} à venir</span></div><Link href={isMentor ? '/mentora/dashboard/mentorships' : '/mentora/dashboard/sessions/new'} className={styles.newButton}>{isMentor ? <CalendarDays size={16} /> : <Plus size={16} />} {isMentor ? 'Voir mes réservations' : 'Réserver une session'}</Link></div>
     {sessions.length === 0 ? <section className={styles.empty}>
@@ -62,7 +64,7 @@ export default async function SessionsListingPage() {
             </div>
           </div>
           <div className={styles.sessionActions}>
-            {item.meetingUrl ? <a className={styles.join} href={item.meetingUrl} target="_blank" rel="noopener noreferrer"><Video size={15} /> {t('card.joinCta')}</a> : null}
+            {item.meetingUrl ? <Link className={styles.join} href={`/mentora/dashboard/sessions/${item.id}/live`}><Video size={15} /> {t('card.joinCta')}</Link> : null}
             <Link className={styles.details} href={`/mentora/dashboard/sessions/${item.id}`}>{t('card.detailsCta')} <ArrowRight size={14} /></Link>
           </div>
         </article>;

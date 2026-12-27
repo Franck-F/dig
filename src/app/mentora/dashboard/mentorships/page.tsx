@@ -119,7 +119,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
               <div className={styles.meta}>{item.format === 'IN_PERSON' ? <MapPin size={14} /> : <Video size={14} />}<span>{item.format === 'IN_PERSON' ? item.location || t('formatLabels.inPerson') : item.format === 'PHONE' ? t('formatLabels.phone') : t('formatLabels.remoteVideo')} · {item.durationMinutes} min</span></div>
             </div>
           </div>
-          {tab === 'upcoming' && item.meetingUrl ? <a className={styles.meeting} href={item.meetingUrl} target="_blank" rel="noopener noreferrer"><Video size={15} /> {tb('join')}</a> : null}
+          {tab === 'upcoming' && item.meetingUrl ? <Link className={styles.meeting} href={`/mentora/dashboard/sessions/${item.id}/live`}><Video size={15} /> {tb('join')}</Link> : null}
           {tab === 'completed' && review ? <span className={styles.rating}><Star size={15} fill="currentColor" /> {review.rating}/5</span> : null}
           <div className={styles.actions}>
             {tab === 'completed' && !review && !iAmMentor && <Link className={styles.secondary} href={`/mentora/dashboard/sessions/${item.id}/review`}>{tb('leaveReview')}</Link>}

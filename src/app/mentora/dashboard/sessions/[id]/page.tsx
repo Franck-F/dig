@@ -83,7 +83,7 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
       </div>
       <div className={styles.barMeta}><CalendarDays size={15} /><span>{fmtDate(s.scheduledAt, viewerFormat)}</span></div>
       <div className={styles.barMeta}><Clock3 size={15} /><span>{fmtDateTime(s.scheduledAt, viewerFormat).split('·').pop()?.trim()} · {tShared('card.duration', { minutes: s.durationMinutes })}</span></div>
-      {next?.meetingUrl && <a className={styles.detailsLink} href={next.meetingUrl} target="_blank" rel="noopener noreferrer">{t('joinCta')} <ArrowUpRight size={14} /></a>}
+      {next?.meetingUrl && <Link className={styles.detailsLink} href={`/mentora/dashboard/sessions/${next.id}/live`}>{t('joinCta')} <ArrowUpRight size={14} /></Link>}
     </section>
 
     <div className={styles.columns}>
@@ -112,7 +112,7 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
             <div className={styles.mentorMini}><span className={styles.avatar}>{mentor.photoUrl ? <Image src={mentor.photoUrl} alt="" fill unoptimized sizes="42px" /> : initials(mentorName)}</span><div><strong>{mentorName}</strong><small>{mentor.headline || formatLabel}</small></div><span className={styles.upcomingPill}>{next.id === s.id ? 'Session' : 'À venir'}</span></div>
             <div className={styles.sideMeta}><CalendarDays size={14} /><span>{fmtDate(next.scheduledAt, viewerFormat)}</span></div><div className={styles.sideMeta}><Clock3 size={14} /><span>{fmtDateTime(next.scheduledAt, viewerFormat).split('·').pop()?.trim()} · {tShared('card.duration', { minutes: next.durationMinutes })}</span></div>
             <div className={styles.sideMeta}><Video size={14} /><span>{next.format === 'IN_PERSON' ? next.location || tShared('formatLabels.inPerson') : next.format === 'PHONE' ? tShared('formatLabels.phone') : 'Visio'}</span></div>
-            {next.meetingUrl && <a className={styles.meetingLink} href={next.meetingUrl} target="_blank" rel="noopener noreferrer"><Video size={15} /><span><strong>Rejoindre la visio</strong><small>Ouvrir le lien de la session</small></span><ArrowUpRight size={14} /></a>}
+            {next.meetingUrl && <Link className={styles.meetingLink} href={`/mentora/dashboard/sessions/${next.id}/live`}><Video size={15} /><span><strong>Rejoindre la visio</strong><small>Ouvrir la salle dans Mentora</small></span><ArrowUpRight size={14} /></Link>}
             <div className={styles.sideActions}>{next.meetingUrl && <Link className={styles.primaryAction} href={liveHref}><Video size={14} /> Rejoindre</Link>}<Link className={styles.secondaryAction} href={`/mentora/dashboard/sessions/${next.id}`}>Détails</Link></div>
           </> : <p className={styles.emptyInline}>Aucune autre session planifiée.</p>}
         </section>

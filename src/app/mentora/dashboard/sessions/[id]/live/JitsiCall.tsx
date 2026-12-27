@@ -1,0 +1,93 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Video } from '@/components/icons';
+import styles from './live.module.css';
+
+type JitsiApi = {
+  addListener: (event: string, callback: (payload?: unknown) => void) => void;
+  dispose: () => void;
+};
+
+declare global {
+  interface Window {
+    JitsiMeetExternalAPI?: new (domain: string, options: Record<string, unknown>) => JitsiApi;
+  }
+}
+
+let apiScriptPromise: Promise<void> | null = null;
+
+function loadJitsiApi() {
+  if (window.JitsiMeetExternalAPI) return Promise.resolve();
+  if (apiScriptPromise) return apiScriptPromise;
+
+  apiScriptPromise = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-jitsi-api]');
+    const script = existing ?? document.createElement('script');
+    const onLoad = () => resolve();
+    const onError = () => reject(new Error('Impossible de charger le service vidéo.'));
+    script.addEventListener('load', onLoad, { once: true });
+    script.addEventListener('error', onError, { once: true });
+    if (!existing) {
+      script.src = 'https://meet.jit.si/external_api.js';
+      script.async = true;
+      script.dataset.jitsiApi = 'true';
+      document.head.appendChild(script);
+    }
+  }).catch((error: unknown) => {
+    apiScriptPromise = null;
+    throw error;
+  });
+
+  return apiScriptPromise;
+}
+
+export default function JitsiCall({ roomName, displayName }: { roomName: string; displayName: string }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState('Préparation de la salle vidéo…');
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let api: JitsiApi | null = null;
+
+    loadJitsiApi().then(() => {
+      if (!active || !hostRef.current || !window.JitsiMeetExternalAPI) return;
+      api = new window.JitsiMeetExternalAPI('meet.jit.si', {
+        roomName,
+        parentNode: hostRef.current,
+        width: '100%',
+        height: '100%',
+        userInfo: { displayName },
+        configOverwrite: {
+          prejoinPageEnabled: true,
+          startWithAudioMuted: true,
+          startWithVideoMuted: true,
+        },
+        interfaceConfigOverwrite: { DEFAULT_LANGUAGE: 'fr' },
+      });
+      api.addListener('videoConferenceJoined', () => setStatus('Vous êtes dans la salle vidéo.'));
+      api.addListener('videoConferenceLeft', () => setStatus('Vous avez quitté la salle vidéo.'));
+      api.addListener('readyToClose', () => setStatus('La salle vidéo est terminée.'));
+      api.addListener('cameraError', () => setError('La caméra est inaccessible. Vérifiez les autorisations de votre navigateur.'));
+      api.addListener('micError', () => setError('Le microphone est inaccessible. Vérifiez les autorisations de votre navigateur.'));
+      setStatus('Salle vidéo prête. Autorisez la caméra et le microphone si votre navigateur le demande.');
+    }).catch(() => {
+      if (active) setError('La salle vidéo ne peut pas être chargée. Vérifiez votre connexion puis actualisez cette page.');
+    });
+
+    return () => {
+      active = false;
+      api?.dispose();
+    };
+  }, [displayName, roomName]);
+
+  return <section className={styles.callCard} aria-label="Salle vidéo Mentora">
+    <div className={styles.callFrame} ref={hostRef} />
+    <div className={styles.callControls}>
+      <span><Video size={15} />{error ? 'Connexion vidéo indisponible' : status}</span>
+      {error && <button type="button" onClick={() => window.location.reload()}>Réessayer</button>}
+    </div>
+    <p className={styles.callNotice} role={error ? 'alert' : 'status'}>{error ?? 'Votre caméra et votre microphone démarrent coupés. Activez-les depuis les commandes de la salle.'}</p>
+  </section>;
+}
