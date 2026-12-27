@@ -1,0 +1,108 @@
+/* Shared dark palette: soft plum neutrals, restrained lavender, and readable
+   text. Keep this token layer after the older product skins. */
+:root {
+  --surface-panel-dark: #171622;
+  --surface-card-dark: #211f2c;
+  --surface-border-dark: rgba(224, 218, 237, 0.11);
+  --dark-ink: #e9e5ef;
+  --dark-muted: #bbb5c7;
+  --dark-subtle: #a9a2b7;
+  --dark-accent: #c6b7e5;
+  --dark-action: #75618f;
+  --dark-action-hover: #826d9d;
+  --dark-control: #1d1b27;
+  --dark-border: rgba(224, 218, 237, 0.12);
+}
+
+body.dz-theme-dark {
+  --ink: var(--dark-ink);
+  --ink-soft: var(--dark-muted);
+  --surface-border-dark: var(--dark-border);
+  background-color: var(--surface-panel-dark);
+  color: var(--dark-ink);
+}
+
+.dz-app-shell[data-theme="dark"] {
+  --app-canvas: var(--surface-panel-dark);
+  --app-surface: var(--surface-card-dark);
+  --app-sidebar: #1d1b28;
+  --app-border: var(--dark-border);
+  --app-text: var(--dark-ink);
+  --app-muted: var(--dark-muted);
+  --app-subtle: var(--dark-subtle);
+  --app-accent: var(--dark-accent);
+  --app-accent-solid: var(--dark-action);
+  --app-accent-on: #fbf9ff;
+  --app-accent-soft: #302b3b;
+  --app-accent-wash: #282432;
+  --app-accent-overlay: rgba(236, 228, 248, 0.10);
+  --app-control: var(--dark-control);
+  --app-focus: rgba(198, 183, 229, 0.38);
+  --app-disabled: #4b4654;
+  --app-backdrop: rgba(13, 12, 20, 0.58);
+  --app-success: #9acbb1;
+  --app-success-soft: #22352e;
+  --app-success-border: #395748;
+  --app-danger: #e2a2a8;
+  --app-danger-soft: #38252c;
+  --app-danger-border: #60404a;
+  --app-warning: #dbc18c;
+  --app-warning-soft: #362e22;
+  --app-warning-border: #594b35;
+  --app-info: var(--dark-accent);
+  --app-info-soft: var(--app-accent-soft);
+  --app-info-border: #494154;
+  background-color: var(--app-canvas);
+  color: var(--app-text);
+}
+
+.dz-app-shell[data-theme="dark"] .dz-app-main {
+  background-color: var(--app-canvas) !important;
+  background-image:
+    radial-gradient(ellipse at 10% 0%, rgba(153, 126, 190, 0.045), transparent 42%),
+    radial-gradient(ellipse at 88% 18%, rgba(120, 103, 158, 0.035), transparent 38%);
+}
+
+.dz-app-shell[data-theme="dark"] :is(.dz-app-sidebar, .dz-app-topbar) {
+  background-color: var(--app-sidebar) !important;
+}
+
+/* Auth is outside AppShell but uses the same palette and avoids pure white
+   controls that flash against the dark public header. */
+body.dz-theme-dark .dz-frame[data-screen-label="login"] .dz-login-form-pane,
+body.dz-theme-dark .dz-frame[data-screen-label="signup"] .dz-login-form-pane {
+  color: var(--dark-ink);
+}
+
+body.dz-theme-dark :is(.dz-input, .dz-oauth-btn, .dz-btn-ghost) {
+  border-color: var(--dark-border) !important;
+  background-color: var(--surface-card-dark) !important;
+  color: var(--dark-ink) !important;
+  box-shadow: none !important;
+}
+
+body.dz-theme-dark .dz-input {
+  background-color: var(--dark-control) !important;
+}
+
+body.dz-theme-dark .dz-input::placeholder { color: #a49daf; }
+body.dz-theme-dark .dz-divider { color: var(--dark-subtle); }
+body.dz-theme-dark .dz-divider::before,
+body.dz-theme-dark .dz-divider::after { background-color: var(--dark-border); }
+
+/* Keep theme changes calm without adding motion to the content itself. */
+body,
+.dz-app-shell,
+.dz-app-shell :is(.dz-app-main, .dz-app-sidebar, .dz-app-topbar, .dz-card, .dz-glass, [class*="panel"], [class*="Panel"], [class*="card"], [class*="Card"]) {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .dz-app-shell,
+  .dz-app-shell :is(.dz-app-main, .dz-app-sidebar, .dz-app-topbar, .dz-card, .dz-glass, [class*="panel"], [class*="Panel"], [class*="card"], [class*="Card"]) {
+    transition-duration: 0.01ms;
+  }
+}
