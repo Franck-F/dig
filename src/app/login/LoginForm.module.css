@@ -100,6 +100,35 @@
 .signupConsent { display: flex; align-items: flex-start; gap: 8px; padding-bottom: 10px; color: #555d7c; font-size: 11px; line-height: 1.45; }
 .signupConsent input { margin-top: 2px; accent-color: #5142bb; flex: 0 0 auto; }
 
+/* Auth form colors are deliberately scoped here: this screen uses a public
+   header, not the connected shell that normally supplies dark surfaces. */
+:global(body.dz-theme-dark) .title { color: #f5f2ff; }
+:global(body.dz-theme-dark) .formCard :global(form > p.dz-small),
+:global(body.dz-theme-dark) .switchPrompt { color: #c7c1dc; }
+:global(body.dz-theme-dark) .formCard :global(.dz-label),
+:global(body.dz-theme-dark) .signupConsent { color: #d3cde4; }
+:global(body.dz-theme-dark) .formCard :global(.dz-input) {
+  border-color: #403a5c;
+  background: #171331;
+  color: #f5f2ff;
+}
+:global(body.dz-theme-dark) .formCard :global(.dz-input::placeholder) { color: #9f99b8; }
+:global(body.dz-theme-dark) .formCard :global(.dz-btn-ghost) {
+  border-color: #403a5c;
+  background: #211d39;
+  color: #f5f2ff;
+}
+:global(body.dz-theme-dark) .formCard :global(.dz-divider) { color: #9f99b8; }
+:global(body.dz-theme-dark) .formCard :global(.dz-divider::before),
+:global(body.dz-theme-dark) .formCard :global(.dz-divider::after) { background: #403a5c; }
+:global(body.dz-theme-dark) .formCard :global(.dz-oauth-btn) {
+  border: 1px solid #403a5c !important;
+  background: #171331 !important;
+  color: #f5f2ff !important;
+  box-shadow: none !important;
+}
+:global(body.dz-theme-dark) .switchPrompt a { color: #c9b4ff; }
+
 @media (max-width: 760px) {
   .title { font-size: 25px; }
   .switchPrompt { margin-top: 16px; }

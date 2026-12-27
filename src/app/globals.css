@@ -1,5 +1,6 @@
 @import "../styles/design-system.css";
 @import "../styles/mentora-redesign.css";
+@import "../styles/dark-theme-overrides.css";
 
 @tailwind base;
 @tailwind components;

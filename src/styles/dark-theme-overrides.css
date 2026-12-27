@@ -1,0 +1,36 @@
+/* Shared dark-mode guardrails for cards implemented by route CSS modules.
+   Keep this after product skins so local page rules cannot restore a white
+   surface inside the connected Mentora or Community shells. */
+.dz-app-shell[data-theme="dark"][data-product="mentora"] .dz-app-main :is(
+  [class*="card"]:not(.dz-card-feature), [class*="Card"]:not(.dz-card-feature),
+  [class*="panel"], [class*="Panel"], [class*="empty"], [class*="Empty"],
+  .dz-card:not(.dz-card-feature), .dz-glass, .dz-glass-strong
+),
+.dz-app-shell[data-theme="dark"][data-product="community"] .dz-app-main :is(
+  [class*="card"]:not(.dz-card-feature), [class*="Card"]:not(.dz-card-feature),
+  [class*="panel"], [class*="Panel"], [class*="empty"], [class*="Empty"],
+  .dz-card:not(.dz-card-feature), .dz-glass, .dz-glass-strong
+) {
+  background-color: var(--app-surface) !important;
+  border-color: var(--app-border) !important;
+  color: var(--app-text);
+  box-shadow: none !important;
+}
+
+.dz-app-shell[data-theme="dark"][data-product="mentora"] .dz-app-main :is(h1, h2, h3, h4, h5, label),
+.dz-app-shell[data-theme="dark"][data-product="community"] .dz-app-main :is(h1, h2, h3, h4, h5, label) {
+  color: var(--app-text) !important;
+}
+
+.dz-app-shell[data-theme="dark"][data-product="mentora"] .dz-app-main :is(p, small, summary),
+.dz-app-shell[data-theme="dark"][data-product="community"] .dz-app-main :is(p, small, summary) {
+  color: var(--app-muted) !important;
+}
+
+.dz-app-shell[data-theme="dark"][data-product="mentora"] .dz-app-main :is(input, select, textarea),
+.dz-app-shell[data-theme="dark"][data-product="community"] .dz-app-main :is(input, select, textarea) {
+  color-scheme: dark;
+  background-color: var(--app-control) !important;
+  border-color: var(--app-border) !important;
+  color: var(--app-text) !important;
+}
