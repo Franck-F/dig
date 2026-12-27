@@ -22,7 +22,8 @@ body.dz-theme-dark {
   color: var(--dark-ink);
 }
 
-.dz-app-shell[data-theme="dark"] {
+.dz-app-shell[data-theme="dark"],
+body.dz-theme-dark .dz-app-shell {
   --app-canvas: var(--surface-panel-dark);
   --app-surface: var(--surface-card-dark);
   --app-sidebar: #1d1b28;
@@ -56,14 +57,16 @@ body.dz-theme-dark {
   color: var(--app-text);
 }
 
-.dz-app-shell[data-theme="dark"] .dz-app-main {
+.dz-app-shell[data-theme="dark"] .dz-app-main,
+body.dz-theme-dark .dz-app-shell .dz-app-main {
   background-color: var(--app-canvas) !important;
   background-image:
     radial-gradient(ellipse at 10% 0%, rgba(153, 126, 190, 0.045), transparent 42%),
     radial-gradient(ellipse at 88% 18%, rgba(120, 103, 158, 0.035), transparent 38%);
 }
 
-.dz-app-shell[data-theme="dark"] :is(.dz-app-sidebar, .dz-app-topbar) {
+.dz-app-shell[data-theme="dark"] :is(.dz-app-sidebar, .dz-app-topbar),
+body.dz-theme-dark .dz-app-shell :is(.dz-app-sidebar, .dz-app-topbar) {
   background-color: var(--app-sidebar) !important;
 }
 
